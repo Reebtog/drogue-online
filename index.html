@@ -641,7 +641,13 @@ h2 .fold { display: inline-block; width: 1.2em; }
 /* Echoes and any choice between cards: the cards side by side, click one */
 .cardopts { display: flex; gap: 10px; flex-wrap: wrap; margin-bottom: 10px; }
 .cardopts .copt { display: flex; flex-direction: column; align-items: center; gap: 6px; padding: 8px; width: auto; }
-.cardopts .copt .cfcard { --u: 5.2px; }
+.cardopts .copt .cfcard { --u: 5.6px; }
+/* a dungeon card offered as a choice (Ominous Silence: which goes on top) grows to its text, like a drawn card (Jason, 21 Dec) */
+.cardopts { align-items: stretch; }
+.cardopts .copt { justify-content: flex-start; }
+.cardopts .copt .cfcard.half { height: auto; min-height: calc(var(--u) * 63.5); }
+.cardopts .copt .cfcard .c-rules, .cardopts .copt .cfcard .rwrap { min-height: auto; overflow: visible; }
+.cardopts .copt .cfcard .c-rules.ovf::after { display: none; }
 /* dice: white = Focus (your favour), blue-grey = the neutral die, red = Muddle (the enemy's favour) */
 .cc-d6.dz-neutral, .die.dimg.dz-neutral { background: #b9c6d3; }
 .cc-d6.dz-focus, .die.dimg.dz-focus { background: #ffffff; }
