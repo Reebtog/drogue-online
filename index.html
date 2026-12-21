@@ -712,11 +712,14 @@ h2 .fold { display: inline-block; width: 1.2em; }
 .pitchlist .btn{white-space:normal;text-align:left;line-height:1.2;padding:5px 8px;width:100%}
 
 /* Hide hand / Show hand (Jason, 21 Dec): the button sits at the right end of the action bar */
-#hand-toggle { margin-left: auto; }
+.hh-col { flex: 0 0 auto; align-self: flex-start; }   /* the Hide hand button: left of the log, in the hand row (Jason, 21 Dec), so it takes no line of its own */
 #hand-toggle .hh-show { display: none; }
 html.hand-hidden #hand-toggle .hh-show { display: inline; }
 html.hand-hidden #hand-toggle .hh-hide { display: none; }
-html.hand-hidden #handbar .handrow { display: none; }   /* everything below the action bar: cards, pitch list, log (Jason, 21 Dec) */
+html.hand-hidden #handbar .handrow > :not(.hh-col) { display: none; }
+html.hand-hidden #handbar .handrow { height: 0; }
+html.hand-hidden #handbar .hh-col { position: absolute; right: 14px; top: 8px; }   /* hidden: Show hand sits on the action bar's line, no line of its own */
+html.hand-hidden #handbar .actions { padding-right: 150px; }   /* everything below the action bar: cards, pitch list, log (Jason, 21 Dec) */
 
 .cfcard{
   
@@ -13960,8 +13963,8 @@ function renderHand() {
   const logOpen = store.get('handLog') !== false;
   // Hide hand / Show hand (Jason, 21 Dec: small laptop screens): hides the hand's cards, like the log's Hide; set on each device (a class on <html>, never mirrored online)
   const handBtn = `<button class="btn small" id="hand-toggle" data-tip="Hide or show everything below this bar: your cards, the pitch list and the log (for small screens)."><span class="hh-hide">Hide hand</span><span class="hh-show">Show hand (${h.hand.length})</span></button>`;
-  bar.innerHTML = `<div class="actions">${row}${handBtn}</div><div class="handrow">${pitchList ? `<div class="pitchlist">${pitchList}</div>` : ''}<div class="hand ${UI.compact && !(window.MP && MP.host) ? 'compact' : 'faces'}" style="--hu:${HAND_U[handSize()] || (UI.compact ? 2.8 : 4.6)}px">${h.hand.map(handCard).join('') || '<span class="hint">No cards in hand.</span>'}</div>
-    <div class="handlog ${logOpen ? '' : 'collapsed'}"><div class="hl-head"><b>LOG</b><button class="btn small" id="hl-toggle" aria-expanded="${logOpen}">${logOpen ? 'Hide' : 'Show log'}</button></div>${logOpen ? `<div class="hl-body" id="hl-body">${S.log.slice(-40).map(logLine).join('')}</div>` : ''}</div></div>`;
+  bar.innerHTML = `<div class="actions">${row}</div><div class="handrow">${pitchList ? `<div class="pitchlist">${pitchList}</div>` : ''}<div class="hand ${UI.compact && !(window.MP && MP.host) ? 'compact' : 'faces'}" style="--hu:${HAND_U[handSize()] || (UI.compact ? 2.8 : 4.6)}px">${h.hand.map(handCard).join('') || '<span class="hint">No cards in hand.</span>'}</div>
+    <div class="hh-col">${handBtn}</div><div class="handlog ${logOpen ? '' : 'collapsed'}"><div class="hl-head"><b>LOG</b><button class="btn small" id="hl-toggle" aria-expanded="${logOpen}">${logOpen ? 'Hide' : 'Show log'}</button></div>${logOpen ? `<div class="hl-body" id="hl-body">${S.log.slice(-40).map(logLine).join('')}</div>` : ''}</div></div>`;
   if (window.CF && (!UI.compact || (window.MP && MP.host))) { const hd = bar.querySelector('.hand'); if (hd) try { CF.autofit(hd, { grow: 1.6 }); } catch (e) {} }
   const htg = bar.querySelector('#hand-toggle'); if (htg) htg.onclick = () => { const v = !document.documentElement.classList.contains('hand-hidden'); store.set('handHidden', v); document.documentElement.classList.toggle('hand-hidden', v); };
   const hlt = bar.querySelector('#hl-toggle'); if (hlt) hlt.onclick = () => { store.set('handLog', !logOpen); renderHand(); };
