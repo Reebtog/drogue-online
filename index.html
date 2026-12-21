@@ -11798,8 +11798,14 @@ function openTable(fresh) {
   peer.on('disconnected', () => { H.status = 'Lost the broker, reconnecting…'; renderPanel(turnInfo(), true); setTimeout(() => { try { peer.reconnect(); } catch (e) { /* ignore */ } }, 2000); });
   peer.on('connection', conn => {
     let name = String((conn.metadata && conn.metadata.name) || 'Player').slice(0, 24).trim() || 'Player';
-    const taken = new Set(players()); let n = 2; const base = name; while (taken.has(name)) name = base + ' ' + (n++);
-    const c = { conn, name };
+    // Rejoining (Jason, 21 Dec): the same browser (its pid) takes back its place and name, so its hero, even while the host
+    // still holds the dropped connection as open; the old one is told it was replaced and stops retrying. A new name is only
+    // for a different person with the same name.
+    const pid = String((conn.metadata && conn.metadata.pid) || '').slice(0, 40);
+    const old = pid && [...H.conns.entries()].find(([, x]) => x.pid === pid);
+    if (old) { name = old[1].name; H.conns.delete(old[0]); if (old[1].conn !== conn) { try { old[1].conn.send({ t: 'replaced' }); } catch (e) { /* gone */ } setTimeout(() => { try { old[1].conn.close(); } catch (e) { /* gone */ } }, 300); } }
+    else { const taken = new Set(players()); let n = 2; const base = name; while (taken.has(name)) name = base + ' ' + (n++); }
+    const c = { conn, name, pid };
     conn.on('open', () => {
       H.conns.set(conn.peer, c);
       conn.send({ t: 'you', name });
@@ -11809,8 +11815,8 @@ function openTable(fresh) {
       renderPanel(turnInfo(), true); schedule();
     });
     conn.on('data', d => onData(c, d));
-    conn.on('close', () => { H.conns.delete(conn.peer); renderPanel(turnInfo(), true); schedule(); voteUpdate(); });
-    conn.on('error', () => { H.conns.delete(conn.peer); renderPanel(turnInfo(), true); });
+    conn.on('close', () => { if (H.conns.get(conn.peer) === c) H.conns.delete(conn.peer); renderPanel(turnInfo(), true); schedule(); voteUpdate(); });
+    conn.on('error', () => { if (H.conns.get(conn.peer) === c) H.conns.delete(conn.peer); renderPanel(turnInfo(), true); });
   });
   new MutationObserver(muts => { if (muts.some(m => !isLocal(m.target))) schedule(); }).observe(document.body, { subtree: true, childList: true, attributes: true, characterData: true });
   schedule();
@@ -11990,11 +11996,12 @@ function setTS(d) {
   document.documentElement.style.setProperty('--ts', String(v));
 }
 function send(d) { if (Cl.conn && Cl.conn.open) Cl.conn.send(d); }
+function myPid() { let p = ls.get('pid'); if (!p) { p = Math.random().toString(36).slice(2) + Date.now().toString(36); ls.set('pid', p); } return p; }
 function connect() {
   clearTimeout(Cl.retry);
   renderBar('Connecting to the table ' + JOIN + '…');
   const go = () => {
-    const conn = Cl.conn = Cl.peer.connect(PFX + JOIN, { reliable: true, metadata: { name: Cl.name } });
+    const conn = Cl.conn = Cl.peer.connect(PFX + JOIN, { reliable: true, metadata: { name: Cl.name, pid: myPid() } });
     conn.on('open', () => renderBar());
     conn.on('data', d => {
       if (d.t === 'z') { Cl.chain = Cl.chain.then(() => unpack(d.z)).then(m => { if (m.t === 'camp') onCamp(m.camp); else if (m.t === 'townRes') townRes(m); else apply(m); }).catch(e => console.error('online apply', e)); }
@@ -12003,9 +12010,11 @@ function connect() {
       else if (d.t === 'you') { Cl.name = d.name; renderBar(); }
       else if (d.t === 'tip') showTip(d);
       else if (d.t === 'deny') toast(d.why);
+      else if (d.t === 'replaced') { Cl.replaced = true; clearTimeout(Cl.retry); }
     });
-    conn.on('close', () => { renderBar('The table closed or the connection dropped. Trying again…'); Cl.retry = setTimeout(go, 3000); });
-    conn.on('error', () => { renderBar('Cannot reach the table. Trying again…'); Cl.retry = setTimeout(go, 4000); });
+    conn.on('close', () => {
+      if (Cl.replaced) { renderBar('You rejoined from another tab or window: this page has stopped. Reload it to play here instead.'); return; } renderBar('The table closed or the connection dropped. Trying again…'); Cl.retry = setTimeout(go, 3000); });
+    conn.on('error', () => { if (Cl.replaced) return; renderBar('Cannot reach the table. Trying again…'); Cl.retry = setTimeout(go, 4000); });
   };
   if (Cl.peer && Cl.peer.open) go();
   else {
