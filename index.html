@@ -604,6 +604,10 @@ h2 .fold { display: inline-block; width: 1.2em; }
 .shop { grid-template-columns: repeat(auto-fill, minmax(262px, 1fr)); }
 .item.itemcard { background: transparent; padding: 0; align-items: flex-start; font-size: calc(15px * var(--ts)); }
 .item.itemcard .cfcard, .itemtip .cfcard, .drawncard .itemtip .cfcard { --u: 5.8px; }
+.drawncard > .cfcard { --u: 6.6px; }   /* a drawn treasure or dungeon card: big enough to read (Jason, 21 Dec comment) */
+.drawncard > .cfcard.half { height: auto; min-height: calc(var(--u) * 63.5); }   /* and as tall as its text needs: long rules no longer spill over the top */
+.drawncard > .cfcard .c-rules, .drawncard > .cfcard .rwrap { min-height: auto; overflow: visible; }
+.drawncard > .cfcard .c-rules.ovf::after { display: none; }
 .item.itemcard .btn { font-size: calc(15px * var(--ts)); }
 .itemtip { display: flex; flex-direction: column; gap: 6px; max-width: 300px; }
 .itemmeta { font-size: calc(15px * var(--ts)); line-height: 1.35; }
