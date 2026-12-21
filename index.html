@@ -4158,6 +4158,9 @@ E.Game = class {
   restoreForward() { if (!(this.redo || []).length) return false; this.undo.push(JSON.stringify(this.S)); const s = JSON.parse(this.redo.pop()); for (const k of Object.keys(this.S)) delete this.S[k]; Object.assign(this.S, s); this.io.update(); return true; }
   d6() { this.S.stats.dice = (this.S.stats.dice || 0) + 1; return C.d6(this.S); }
   get hero() { return E.hero(this.S); }
+  // D916 (Jason, 21 Dec): a prompt belongs to the hero it is about. this.focus holds that hero while the engine works on them
+  // (online: their player answers). askFor asks on behalf of a named hero.
+  async askFor(h, ...args) { (this.focus = this.focus || []).push(h.id); try { return await this.io.ask(...args); } finally { this.focus.pop(); } }
 
   // ------------------------------------------------------------ flow
   async start() {
@@ -8502,7 +8505,7 @@ E.Game = class {
       }
       for (const h of (noOA && E.DISENGAGE_NO_OA ? [] : E.heroes(S))) {
         if (E.adj(h, m) && C.dist(nxt, [h.q, h.r]) > 1 && !h.deb.stun && E.weapon(h).range >= 1 && !/Ranged/.test(E.weapon(h).atype)) {
-          const ok = await this.io.ask('Opportunity Attack', `${m.name} is leaving your reach. Make a free Opportunity Attack?`, [{ label: 'Attack', value: true }, { label: 'Let it go', value: false }], { frame: this.frame('Opportunity Attack', h, m, `${m.name} is leaving your reach. Make a free attack against it?`, ['Free attack']) });
+          const ok = await this.askFor(h, 'Opportunity Attack', `${m.name} is leaving your reach. Make a free Opportunity Attack?`, [{ label: 'Attack', value: true }, { label: 'Let it go', value: false }], { frame: this.frame('Opportunity Attack', h, m, `${m.name} is leaving your reach. Make a free attack against it?`, ['Free attack']) });
           if (ok) {
             const sp = this.basicSpec(h), sent = h.inPlay.find(p => p.perm && p.perm.oaDam);
             // Stage A, YOU STRIKE (DURING): you make an Opportunity Attack; the Reaction's (DAM +N) is applied, its (HIT) rider is yours to apply
@@ -8593,10 +8596,10 @@ E.Game = class {
         const tr = p.perm ? p.perm.triggers.filter(t => t.on === 'allyAttacked') : [];
         const icpt = (p.buff && p.buff.mods.find(x => x.k === 'intercept' && !x.used)) || null;
         for (const t of tr) {
-          if (t.fx.some(f => f.k === 'oaFirst') && E.adj(o, m)) { if (await this.io.ask(E.card(p).name, `${m.name} attacks ${target.name}. Make an Opportunity Attack against it first?`, [{ label: 'Attack first', value: true }, { label: 'No', value: false }], { frame: this.frame(E.card(p).name, o, m, `${m.name} attacks ${target.name}. Make a free attack against it first?`, ['Free attack']) })) { await this.firePerm(o, p, t, {}); await this.resolveAttack(o, m, this.basicSpec(o), { oa: true }); if (m.hp <= 0) return; } }
-          if (t.fx.some(f => f.k === 'intercept') && E.adj(o, target)) { if (await this.io.ask(E.card(p).name, `${m.name} attacks ${target.name}. Become the defender instead?`, [{ label: 'Defend', value: true }, { label: 'No', value: false }], { frame: this.frame(E.card(p).name, o, m, `${m.name} attacks ${target.name}. Step in and become the defender instead?`, ['Intercept']) })) { await this.firePerm(o, p, t, {}); this.log('react', `${o.name} steps in: ${o.name} is the defender.`); target = o; } }
+          if (t.fx.some(f => f.k === 'oaFirst') && E.adj(o, m)) { if (await this.askFor(o, E.card(p).name, `${m.name} attacks ${target.name}. Make an Opportunity Attack against it first?`, [{ label: 'Attack first', value: true }, { label: 'No', value: false }], { frame: this.frame(E.card(p).name, o, m, `${m.name} attacks ${target.name}. Make a free attack against it first?`, ['Free attack']) })) { await this.firePerm(o, p, t, {}); await this.resolveAttack(o, m, this.basicSpec(o), { oa: true }); if (m.hp <= 0) return; } }
+          if (t.fx.some(f => f.k === 'intercept') && E.adj(o, target)) { if (await this.askFor(o, E.card(p).name, `${m.name} attacks ${target.name}. Become the defender instead?`, [{ label: 'Defend', value: true }, { label: 'No', value: false }], { frame: this.frame(E.card(p).name, o, m, `${m.name} attacks ${target.name}. Step in and become the defender instead?`, ['Intercept']) })) { await this.firePerm(o, p, t, {}); this.log('react', `${o.name} steps in: ${o.name} is the defender.`); target = o; } }
         }
-        if (icpt && E.adj(o, target) && target !== o && await this.io.ask(E.card(p).name, `${m.name} attacks ${target.name}. Become the defender instead (once)?`, [{ label: 'Defend', value: true }, { label: 'No', value: false }], { frame: this.frame(E.card(p).name, o, m, `${m.name} attacks ${target.name}. Step in and become the defender instead (once)?`, ['Intercept']) })) { icpt.used = true; this.log('react', `${E.card(p).name}: ${o.name} is the defender.`); target = o; }
+        if (icpt && E.adj(o, target) && target !== o && await this.askFor(o, E.card(p).name, `${m.name} attacks ${target.name}. Become the defender instead (once)?`, [{ label: 'Defend', value: true }, { label: 'No', value: false }], { frame: this.frame(E.card(p).name, o, m, `${m.name} attacks ${target.name}. Step in and become the defender instead (once)?`, ['Intercept']) })) { icpt.used = true; this.log('react', `${E.card(p).name}: ${o.name} is the defender.`); target = o; }
       }
     }
     if (m.deb.hidden) { delete m.deb.hidden; m._wasHidden = true; this.log('monster', `${m.name} attacks from hiding: it is no longer Hidden.`); }   // D905
@@ -8684,6 +8687,30 @@ E.Game = class {
 
 };
 })();
+
+// D916 (Jason, 21 Dec): whoever's hero (or ally) is affected answers. While a monster attacks a hero or an ally, that hero
+// (the ally's owner) is the current hero, so reactions and defence prompts go to them; damage and checks to a hero or an
+// ally mark that hero as the one the prompt is about (this.focus).
+(function () {
+const E = window.DE;
+E.heroOf = (S, f) => !f ? null : f.side === 'hero' ? f : (f.side === 'summon' && f.owner && S.figs[f.owner] && S.figs[f.owner].side === 'hero') ? S.figs[f.owner] : null;
+{
+  const P = E.Game.prototype;
+  const wrap = (name, idx, makeCurrent) => {
+    const orig = P[name];
+    P[name] = async function (...args) {
+      const S = this.S, h = E.heroOf(S, args[idx]);
+      if (!h) return orig.apply(this, args);
+      const was = S.activeHero, sw = makeCurrent && S.phase === 'monsters' && h.hp > 0 && was !== h.id;
+      (this.focus = this.focus || []).push(h.id);
+      if (sw) S.activeHero = h.id;
+      try { return await orig.apply(this, args); } finally { this.focus.pop(); if (sw && S.activeHero === h.id) S.activeHero = was; }
+    };
+  };
+  wrap('monsterAttack', 2, true); wrap('damage', 0, false); wrap('skillCheck', 0, false);
+}
+})();
+
 
 
 /* Drogue playtest – the Soulbinder (step 5, D707–D729): Doom, Reap, Souls, the Soul Vault, Vestiges as AI Units,
@@ -11485,6 +11512,8 @@ st.textContent = `
 #mp-bar { left: 50%; transform: translateX(-50%); top: 6px; padding: 6px 14px; display: flex; gap: 14px; align-items: center; }
 #mp-bar.mine { border-color: #f0c75e; box-shadow: 0 0 0 3px #f0c75e66, 0 6px 24px #000a; }
 #mp-join { left: 50%; top: 30%; transform: translate(-50%, -30%); padding: 22px 26px; width: min(520px, 92vw); }
+#mp-vote { left: 50%; top: 10%; transform: translateX(-50%); width: min(640px, 94vw); padding: 16px 20px; max-height: 80vh; overflow: auto; z-index: 95; border-width: 3px; }
+#mp-vote button { min-width: 180px; text-align: left; }
 #mp-toast { left: 50%; bottom: 90px; transform: translateX(-50%); padding: 8px 16px; display: none; border-color: #e0543e; }
 html.mp-local [data-mpm] { display: none !important; }
 html.mp-client:not(.mp-local) #app:not([data-mpm]) { display: none !important; }
@@ -11530,6 +11559,18 @@ function resolve(p) {
 }
 const finger = el => el ? el.tagName + '.' + (el.getAttribute('class') || '') : '';
 const TIPSEL = '[data-kw],[data-tip],[data-fig],[data-item],[data-mon],[data-card],[data-hex]';
+
+// ------------------------------------------------------------------ party votes (D917, Jason 21 Dec): one vote per player, majority rules, a tie offers Roll off
+function renderVote(v, me, cast) {
+  if (!v) { const el = document.getElementById('mp-vote'); if (el) el.remove(); return; }
+  const mine = v.votes[me], names = c => Object.entries(v.votes).filter(([, x]) => x === c).map(([n]) => n);
+  const b = box('mp-vote', `<h3>Party vote: ${esc(v.title)}</h3>${v.text ? `<div class="muted" style="margin-bottom:8px">${esc(v.text)}</div>` : ''}
+    ${v.opts.map((o, i) => `<div class="row"><button data-vote="${i}" class="${mine === i ? 'primary' : ''}" ${o.disabled || v.result ? 'disabled' : ''}>${mine === i ? '✓ ' : ''}${esc(o.label)}</button><span>${names(i).map(esc).join(', ')}</span></div>`).join('')}
+    ${v.tied ? `<div class="row"><button data-vote="roll" class="${mine === 'roll' ? 'primary' : ''}" ${v.result ? 'disabled' : ''}>${mine === 'roll' ? '✓ ' : ''}Roll off: ${v.tied.map(i => esc(v.opts[i].label)).join(' vs ')}</button><span>${names('roll').map(esc).join(', ')}</span></div>
+      <div class="muted">A tie. Change your vote, or choose Roll off: when most players do, a die is rolled for each tied option.</div>` : ''}
+    <div class="row now">${v.result ? esc(v.result) : v.waiting.length ? 'Waiting for: ' + v.waiting.map(esc).join(', ') : ''}</div>`);
+  b.onclick = e => { const t = e.target.closest && e.target.closest('[data-vote]'); if (!t || t.disabled) return; cast(t.dataset.vote === 'roll' ? 'roll' : +t.dataset.vote); };
+}
 
 // ================================================================== HOST
 const H = MP.H = { lobby: new Map(), ready: new Set(), campJ: '', lastPhase: '', min: ls.get('min') !== false, peer: null, conns: new Map(), sent: {}, meta: '', seats: ls.get('seats') || {}, override: false, name: ls.get('name') || 'Host', code: ls.get('code') || null, remote: false, chain: Promise.resolve(), timer: null, panelKey: '' };
@@ -11578,6 +11619,40 @@ function mayAct(name, el) {
   return turnInfo().owner === name;
 }
 // D915 (Jason, 21 Dec): the lobby (every player builds a hero at once) and Town (every player shops at once)
+MP.voteActive = () => MP.host && players().length > 1;
+MP.voteAsk = (title, text, opts) => new Promise(resolve => {
+  H.vote = { id: Date.now(), title: String(title || ''), text: String(text || '').replace(/<BR>/gi, ' ').replace(/<[^>]+>/g, ''), opts: opts.map(o => ({ label: String(o.label), disabled: !!o.disabled, value: o.value })), votes: {}, tied: null, result: null, resolve };
+  voteUpdate();
+});
+function voteView() { const v = H.vote; if (!v) return null; return { id: v.id, title: v.title, text: v.text, opts: v.opts.map(o => ({ label: o.label, disabled: o.disabled })), votes: v.votes, tied: v.tied, waiting: players().filter(n => !(n in v.votes)), result: v.result }; }
+function castVote(name, c) {
+  const v = H.vote; if (!v || v.result) return;
+  if (c === 'roll' ? !v.tied : !(v.opts[c] && !v.opts[c].disabled)) return;
+  v.votes[name] = c; voteUpdate();
+}
+function voteUpdate() {
+  const v = H.vote; if (!v) return;
+  const pl = players();
+  for (const n of Object.keys(v.votes)) if (!pl.includes(n)) delete v.votes[n];
+  if (!v.result && pl.every(n => n in v.votes)) {
+    const count = {}; for (const n of pl) { const c = String(v.votes[n]); count[c] = (count[c] || 0) + 1; }
+    const top = Math.max(...Object.values(count)), best = Object.keys(count).filter(k => count[k] === top);
+    if (best.length === 1 && best[0] === 'roll' && v.tied) {   // the roll off: a die for each tied option, highest wins, ties roll again
+      let cand = v.tied.slice(); const lines = [];
+      for (;;) { const r = cand.map(() => 1 + Math.floor(Math.random() * 6)), hi = Math.max(...r); lines.push(cand.map((c, i) => `${v.opts[c].label} ${r[i]}`).join(', ')); const w = cand.filter((c, i) => r[i] === hi); if (w.length === 1) { cand = w; break; } cand = w; }
+      return voteFinish(cand[0], `Roll off: ${lines.join('; again: ')}. ${v.opts[cand[0]].label} wins.`);
+    }
+    if (best.length === 1) return voteFinish(+best[0], `Decided: ${v.opts[+best[0]].label} (${top} of ${pl.length} votes).`);
+    const tied = best.filter(k => k !== 'roll').map(Number);
+    if (tied.length > 1) v.tied = tied; else if (!v.tied) v.tied = Object.keys(count).filter(k => k !== 'roll').map(Number);
+  }
+  voteSend();
+}
+function voteSend() { const vv = voteView(); renderVote(vv, H.name, c => castVote(H.name, c)); const open = [...H.conns.values()].filter(c => c.conn.open); for (const c of open) try { c.conn.send({ t: 'vote', v: vv }); } catch (e) { /* closed */ } }
+function voteFinish(i, text) {
+  const v = H.vote; v.result = text; voteSend();
+  setTimeout(() => { H.vote = null; voteSend(); v.resolve(v.opts[i].value); }, 2500);
+}
 MP.lobbyDefs = () => [...H.lobby.values()].filter(x => [...H.conns.values()].some(c => c.name === x.name && c.conn.open));
 MP.seatPlayers = (nOwn, names) => { for (let i = 0; i < nOwn; i++) H.seats[i] = H.name; names.forEach((n, j) => { H.seats[nOwn + j] = n; }); ls.set('seats', H.seats); H.lobby.clear(); schedule(); };
 MP.campOut = camp => {
@@ -11594,12 +11669,13 @@ function onData(c, d) {
     return;
   }
   if (d.t === 'hero') { if (d.def && d.def.cls) { H.lobby.set(c.name, { name: c.name, def: d.def }); c.conn.send({ t: 'heroOk' }); renderPanel(turnInfo(), true); schedule(); } return; }
+  if (d.t === 'voteCast') { if (H.vote && d.id === H.vote.id) castVote(c.name, d.c === 'roll' ? 'roll' : +d.c); return; }
   if (d.t === 'ready') { if (d.v) H.ready.add(c.name); else H.ready.delete(c.name); renderPanel(turnInfo(), true); schedule(); return; }
   if (d.t === 'town') {
     if (seatOwner(+d.seat) !== c.name) { c.conn.send({ t: 'townRes', err: 'That hero is not yours.' }); return; }
     const r = hooks() ? hooks().townApply(+d.seat, String(d.op), Array.isArray(d.args) ? d.args : []) : { err: 'Not ready.' };
     if (r.gone && H.campJ) sendTo([c], { t: 'camp', camp: JSON.parse(H.campJ) });   // the market as it is now
-    c.conn.send({ t: 'townRes', err: r.err || null, note: r.note || null });
+    sendTo([c], { t: 'townRes', err: r.err || null, note: r.note || null });   // after the camp, in order
     return;
   }
   if (d.t === 'board') {
@@ -11670,10 +11746,11 @@ function openTable(fresh) {
       conn.send({ t: 'you', name });
       if (H.campJ) sendTo([c], { t: 'camp', camp: JSON.parse(H.campJ) });
       sendTo([c], snapshot(true));
+      if (H.vote) voteUpdate();
       renderPanel(turnInfo(), true); schedule();
     });
     conn.on('data', d => onData(c, d));
-    conn.on('close', () => { H.conns.delete(conn.peer); renderPanel(turnInfo(), true); schedule(); });
+    conn.on('close', () => { H.conns.delete(conn.peer); renderPanel(turnInfo(), true); schedule(); voteUpdate(); });
     conn.on('error', () => { H.conns.delete(conn.peer); renderPanel(turnInfo(), true); });
   });
   new MutationObserver(muts => { if (muts.some(m => !isLocal(m.target))) schedule(); }).observe(document.body, { subtree: true, childList: true, attributes: true, characterData: true });
@@ -11800,17 +11877,19 @@ function onCamp(camp) {
   const seat = mySeats().includes(Cl.townSeat) ? Cl.townSeat : mySeats()[0];
   hooks().clientTown(camp, seat == null ? 0 : seat);
 }
+function townRes(d) { if (!(d.err || d.note)) return; Cl.townNote = { t: d.err || d.note, at: Date.now() }; hooks().townMsg(Cl.townNote.t); if (d.err) toast(d.err); }
 MP.townSend = (op, args, seat) => { if (!mySeats().includes(seat)) { hooks().townMsg('That hero is not yours.'); return; } send({ t: 'town', op, args, seat }); };
 MP.townDecorate = (root, camp) => {
+  if (Cl.townNote && Date.now() - Cl.townNote.at < 8000) { const m = root.querySelector('#tw-msg'); if (m) m.textContent = Cl.townNote.t; }   // a refresh keeps the last message
   Cl.townSeat = camp.hero.seat || 0;
   const mine = mySeats(), notMine = !mine.includes(Cl.townSeat);
   root.querySelectorAll('[data-tlead]').forEach(b => { if (!mine.includes(+b.dataset.tlead)) b.remove(); });
-  root.querySelectorAll('[data-tnext]').forEach(b => { b.disabled = true; b.title = 'The host chooses the next scenario.'; });
+  root.querySelectorAll('[data-tnext]').forEach(b => { b.disabled = true; b.title = 'The party votes on the next scenario when the host enters the dungeon.'; });
   for (const q of ['#tw-new', '#tw-seed']) { const el = root.querySelector(q); if (el) (el.closest('label') || el).style.display = 'none'; }
   const inner = root.querySelector('.inner');
   if (inner && !inner.querySelector('.mp-note')) { const n = document.createElement('div'); n.className = 'mp-note'; inner.insertBefore(n, inner.children[1] || null); }
   const note = inner && inner.querySelector('.mp-note');
-  if (note) note.innerHTML = notMine ? 'You are looking at a hero you do not play.' : `<b>Online Town:</b> everyone shops at the same time. Your buys and hires go to the shared market: whatever another player bought first is gone. Press <b>Ready</b> when you are done; the host enters the dungeon.`;
+  if (note) note.innerHTML = notMine ? 'You are looking at a hero you do not play.' : `<b>Online Town:</b> everyone shops at the same time. Your buys and hires go to the shared market: whatever another player bought first is gone. Press <b>Ready</b> when you are done. When the host enters the dungeon, the party votes on the next scenario if there is a choice.`;
   const go = root.querySelector('#tw-go');
   if (go) { go.textContent = Cl.ready ? 'Ready ✓ (click to cancel)' : 'Ready to enter the dungeon'; go.onclick = () => { Cl.ready = !Cl.ready; send({ t: 'ready', v: Cl.ready }); MP.townDecorate(root, camp); }; }
 };
@@ -11847,9 +11926,9 @@ function connect() {
     const conn = Cl.conn = Cl.peer.connect(PFX + JOIN, { reliable: true, metadata: { name: Cl.name } });
     conn.on('open', () => renderBar());
     conn.on('data', d => {
-      if (d.t === 'z') { Cl.chain = Cl.chain.then(() => unpack(d.z)).then(m => { if (m.t === 'camp') onCamp(m.camp); else apply(m); }).catch(e => console.error('online apply', e)); }
-      else if (d.t === 'townRes') { if (d.err || d.note) { hooks().townMsg(d.err || d.note); if (d.err) toast(d.err); } }
+      if (d.t === 'z') { Cl.chain = Cl.chain.then(() => unpack(d.z)).then(m => { if (m.t === 'camp') onCamp(m.camp); else if (m.t === 'townRes') townRes(m); else apply(m); }).catch(e => console.error('online apply', e)); }
       else if (d.t === 'heroOk') toast('Your hero is at the table.');
+      else if (d.t === 'vote') renderVote(d.v, Cl.name, ch => send({ t: 'voteCast', id: d.v.id, c: ch }));
       else if (d.t === 'you') { Cl.name = d.name; renderBar(); }
       else if (d.t === 'tip') showTip(d);
       else if (d.t === 'deny') toast(d.why);
@@ -14156,7 +14235,7 @@ function renderTown(camp) {
     UI.screen = 'townEvent';
     if (!TOWN.busy) {
       TOWN.busy = true; root.innerHTML = '<div class="create"><div class="inner"><h1>Town</h1><p class="lede">A town card is drawn…</p></div></div>';
-      const tio = { ask: io.ask, die: () => 1 + Math.floor(C.rand(camp) * 6), show: (title, text, tag, id) => io.ask(`Town Event: ${title}`, `${tag ? tag + ' · ' : ''}${text}`, [{ label: 'OK', value: true }], id ? { pic: id } : undefined) };   // 19 Dec: the town card's picture
+      const tio = { ask: (t, x, o, e) => (window.MP && MP.voteActive && MP.voteActive()) ? MP.voteAsk(`Town Event: ${t}`, x, o) : io.ask(t, x, o, e), /* D917: online, the party votes */ die: () => 1 + Math.floor(C.rand(camp) * 6), show: (title, text, tag, id) => io.ask(`Town Event: ${title}`, `${tag ? tag + ' · ' : ''}${text}`, [{ label: 'OK', value: true }], id ? { pic: id } : undefined) };   // 19 Dec: the town card's picture
       DK.townEvent(camp, tio).catch(e => { console.error(e); camp.town.eventDone = true; }).then(() => { TOWN.busy = false; store.set('campaign', camp); renderTown(camp); });
     }
     return;
@@ -14268,7 +14347,11 @@ function renderTown(camp) {
   root.querySelector('#tw-settings').onclick = () => settingsModal(null);
   root.querySelectorAll('[data-tlead]').forEach(b => b.onclick = () => { DK.switchLead(camp, +b.dataset.tlead); renderTown(camp); });   // D914
   root.querySelector('#tw-new').onclick = () => confirmModal('Start a new campaign?', 'You will build a new hero. The current campaign is replaced when the new one begins.', () => { CR.step = 'settings'; renderCreate(); });
-  root.querySelector('#tw-go').onclick = () => {
+  root.querySelector('#tw-go').onclick = async () => {
+    if (window.MP && MP.voteActive && MP.voteActive() && nextOpts.length > 1) {   // D917: online, the party votes on the next scenario
+      camp.next = await MP.voteAsk('Next scenario', 'Which scenario does the party play next?', nextOpts.map(sc => ({ label: C.SCENARIOS[sc].name + (camp.results[sc] ? ` (${camp.results[sc]})` : ''), value: sc })));
+      store.set('campaign', camp);
+    }
     DK.adjustFiller(h); // step 7
     const sv = root.querySelector('#tw-seed').value.trim();
     const seed = sv ? (parseInt(sv, 10) >>> 0) || hashStr(sv) : null;
@@ -14325,7 +14408,8 @@ window.__mpHooks = {
     const seatOf = x => (x && x.seat) || 0;
     if (G) {
       const S = G.S, hs = E.heroes(S).slice().sort((a, b) => seatOf(a) - seatOf(b));
-      const a = S.figs[S.activeHero] || G.hero;
+      const fid = G.focus && G.focus.length ? G.focus[G.focus.length - 1] : null;   // D916: the hero the open prompt is about
+      const a = (fid && S.figs[fid]) || S.figs[S.activeHero] || G.hero;
       if (S.status === 'playing') return { phase: 'play', heroes: hs.map(h => ({ seat: seatOf(h), name: h.name })), ownerSeat: seatOf(a) };
     }
     if (CAMP && CAMP.hero && UI.screen !== 'create') return { phase: UI.screen || 'town', heroes: DK.allHeroes(CAMP).slice().sort((a, b) => seatOf(a) - seatOf(b)).map(h => ({ seat: seatOf(h), name: h.name })), ownerSeat: seatOf(CAMP.hero) };
