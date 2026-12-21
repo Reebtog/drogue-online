@@ -711,6 +711,13 @@ h2 .fold { display: inline-block; width: 1.2em; }
 .pitchlist .pl-head{font-size:calc(12px * var(--ts,1));color:var(--rail-soft);text-transform:uppercase;letter-spacing:.05em}
 .pitchlist .btn{white-space:normal;text-align:left;line-height:1.2;padding:5px 8px;width:100%}
 
+/* Hide hand / Show hand (Jason, 21 Dec): the button sits at the right end of the action bar */
+#hand-toggle { margin-left: auto; }
+#hand-toggle .hh-show { display: none; }
+html.hand-hidden #hand-toggle .hh-show { display: inline; }
+html.hand-hidden #hand-toggle .hh-hide { display: none; }
+html.hand-hidden #handbar .hand { display: none; }
+
 .cfcard{
   
   --face:#F7F4ED; --face2:#EFEADE; --face-ink:#191813; --face-mute:#6A6456;
@@ -11775,7 +11782,7 @@ for (const ty of ['click', 'dblclick', 'keydown', 'input', 'change', 'submit', '
   window.addEventListener(ty, e => {
     if (!MP.host || H.remote || H.override) return;
     const t = e.target;
-    if (isLocal(t) || (t && t.closest && t.closest('.zoom, .peek, #t-hand'))) return;
+    if (isLocal(t) || (t && t.closest && t.closest('.zoom, .peek, #t-hand, #hand-toggle'))) return;
     if (ty === 'keydown' && (e.key === 'Alt' || e.key === 'Shift' || e.key === 'Control')) return;
     if (mayAct(H.name, t)) return;
     e.stopImmediatePropagation(); e.preventDefault();
@@ -12066,6 +12073,7 @@ if (MP.client) {
     if (isLocal(t)) { const b = t.closest('[data-mpc]'); if (b && b.dataset.mpc === 'ts-') setTS(-0.1); if (b && b.dataset.mpc === 'ts+') setTS(0.1); return; }
     if (Cl.mode !== 'mirror') return;   // creation and Town run on this page
     stop(e); e.preventDefault();
+    if (t.closest && t.closest('#hand-toggle')) { const v = !document.documentElement.classList.contains('hand-hidden'); try { localStorage.setItem('drogue:handHidden', JSON.stringify(v)); } catch (err) { /* ignore */ } document.documentElement.classList.toggle('hand-hidden', v); localHand(); return; }   // this player's own (Jason, 21 Dec)
     if (t.closest && t.closest('#t-hand')) { const v = localHand(), n = HAND_ORDER[(HAND_ORDER.indexOf(v) + 1) % HAND_ORDER.length]; try { localStorage.setItem('drogue:mpHand', JSON.stringify(n)); } catch (err) { /* ignore */ } localHand(); return; }
     const svg = document.getElementById('svg');
     if (t.closest && t.closest('#z-in')) { if (svg) zoomBy(svg, 1 / 1.25); return; }
@@ -12309,6 +12317,7 @@ function toggleFlag(key) {
 // reason is this tag must NOT reset the Workshop review status (the D554/D555 lesson): the Debrief report lists it under `reminder`, not `pending`.
 const REMINDER_NOTE = 'Needs reminder text';
 const reminderOnly = note => { const n = String(note || '').split(/;\s*/).map(x => x.trim()).filter(Boolean); return n.length > 0 && n.every(x => x === REMINDER_NOTE); };
+document.documentElement.classList.toggle('hand-hidden', !!store.get('handHidden'));   // Hide hand (Jason, 21 Dec)
 window.__game = () => G;   // test hook: the running game (D874 check, 16 Dec)
 window.__reminderOnly = reminderOnly;   // test hook (flow.js): the pure rule that keeps a reminder-only flag from resetting the Workshop status
 const addReminderNote = note => !note ? REMINDER_NOTE : note.includes(REMINDER_NOTE) ? note : (note + '; ' + REMINDER_NOTE).slice(0, 160);
@@ -13949,9 +13958,12 @@ function renderHand() {
     : cardHTML(E.card(c), { flag: true, cls: `${UI.sel.has(c.uid) ? 'sel' : ''} ${psCls}`, attrs: `data-u="${c.uid}" tabindex="0" role="button" aria-pressed="${UI.sel.has(c.uid)}"` });
   };
   const logOpen = store.get('handLog') !== false;
-  bar.innerHTML = `<div class="actions">${row}</div><div class="handrow">${pitchList ? `<div class="pitchlist">${pitchList}</div>` : ''}<div class="hand ${UI.compact && !(window.MP && MP.host) ? 'compact' : 'faces'}" style="--hu:${HAND_U[handSize()] || (UI.compact ? 2.8 : 4.6)}px">${h.hand.map(handCard).join('') || '<span class="hint">No cards in hand.</span>'}</div>
+  // Hide hand / Show hand (Jason, 21 Dec: small laptop screens): hides the hand's cards, like the log's Hide; set on each device (a class on <html>, never mirrored online)
+  const handBtn = `<button class="btn small" id="hand-toggle" data-tip="Hide or show your hand's cards (for small screens). The action buttons stay."><span class="hh-hide">Hide hand</span><span class="hh-show">Show hand (${h.hand.length})</span></button>`;
+  bar.innerHTML = `<div class="actions">${row}${handBtn}</div><div class="handrow">${pitchList ? `<div class="pitchlist">${pitchList}</div>` : ''}<div class="hand ${UI.compact && !(window.MP && MP.host) ? 'compact' : 'faces'}" style="--hu:${HAND_U[handSize()] || (UI.compact ? 2.8 : 4.6)}px">${h.hand.map(handCard).join('') || '<span class="hint">No cards in hand.</span>'}</div>
     <div class="handlog ${logOpen ? '' : 'collapsed'}"><div class="hl-head"><b>LOG</b><button class="btn small" id="hl-toggle" aria-expanded="${logOpen}">${logOpen ? 'Hide' : 'Show log'}</button></div>${logOpen ? `<div class="hl-body" id="hl-body">${S.log.slice(-40).map(logLine).join('')}</div>` : ''}</div></div>`;
   if (window.CF && (!UI.compact || (window.MP && MP.host))) { const hd = bar.querySelector('.hand'); if (hd) try { CF.autofit(hd, { grow: 1.6 }); } catch (e) {} }
+  const htg = bar.querySelector('#hand-toggle'); if (htg) htg.onclick = () => { const v = !document.documentElement.classList.contains('hand-hidden'); store.set('handHidden', v); document.documentElement.classList.toggle('hand-hidden', v); };
   const hlt = bar.querySelector('#hl-toggle'); if (hlt) hlt.onclick = () => { store.set('handLog', !logOpen); renderHand(); };
   const hlb = bar.querySelector('#hl-body'); if (hlb) hlb.scrollTop = hlb.scrollHeight;
   bar.querySelectorAll('[data-flag]').forEach(b => b.onclick = ev => { ev.stopPropagation(); toggleFlag(b.dataset.flag); renderHand(); });
