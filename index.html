@@ -11527,6 +11527,12 @@ st.textContent = `
 #mp-panel.min { width: auto; padding: 4px 8px; opacity: .85; }
 #mp-panel.min:hover { opacity: 1; }
 #mp-panel.min .body { display: none; }
+#mp-panel.docked { left: auto; right: 12px; top: var(--mp-top, 64px); bottom: auto; }
+#mp-panel.docked.min, #mp-panel.hide { display: none; }
+#mp-bar.hide { display: none; }
+.chip.mp-chip { border: 2px solid #6b3fa0; font-weight: 700; cursor: pointer; display: inline-flex; gap: 6px; align-items: center; }
+.chip.mp-chip.mine { background: #f0c75e; color: #1d1a16; border-color: #f0c75e; }
+.chip.mp-chip button { font: inherit; font-size: .9em; padding: 0 6px; border-radius: 5px; border: 1px solid #6b3fa0; background: #2b2620; color: #f3ead8; cursor: pointer; }
 #mp-bar { left: 50%; transform: translateX(-50%); top: 6px; padding: 6px 14px; display: flex; gap: 14px; align-items: center; }
 #mp-bar.mine { border-color: #f0c75e; box-shadow: 0 0 0 3px #f0c75e66, 0 6px 24px #000a; }
 #mp-join { left: 50%; top: 30%; transform: translate(-50%, -30%); padding: 22px 26px; width: min(520px, 92vw); }
@@ -11536,14 +11542,41 @@ st.textContent = `
 html.mp-local [data-mpm] { display: none !important; }
 html.mp-client:not(.mp-local) #app:not([data-mpm]) { display: none !important; }
 .mp-note { font-size: calc(17px * var(--ts, 1)); padding: 8px 12px; border: 2px solid #6b3fa0; border-radius: 8px; margin: 8px 0; }
-html.mp-watch .modal-back { pointer-events: none; background: transparent !important; justify-content: flex-end; align-items: flex-start; padding: 64px 14px 14px 14px; }
-html.mp-watch .modal-back .modal { width: min(460px, 36vw); max-width: none; max-height: calc(100vh - 80px); overflow: auto; pointer-events: auto; box-shadow: 0 0 0 3px #6b3fa0, 0 8px 30px #000c; }
+html.mp-watch .modal-back { pointer-events: none; background: transparent !important; justify-content: flex-end; align-items: flex-start; padding: var(--mp-top, 64px) 14px 14px 14px; }
+html.mp-watch .modal-back .modal { width: min(460px, 36vw); max-width: none; max-height: calc(100vh - var(--mp-top, 64px) - 16px); overflow: auto; pointer-events: auto; box-shadow: 0 0 0 3px #6b3fa0, 0 8px 30px #000c; }
 html.mp-watch .modal-back .modal button { cursor: not-allowed; }
 html.mp-watch .modal-back .peek { display: none; }
 html.mp-watch .modal-back .modal::before { content: attr(data-mp-who); display: block; font: 700 17px Inter, sans-serif; color: #6b3fa0; margin-bottom: 6px; }
 `;
 document.head.appendChild(st);
 
+// The online status sits in the play screen's status line, next to the Seed (Jason, 21 Dec): a chip, not a floating bar.
+function statusLine() { const s = document.getElementById('status'); return s && s.isConnected && s.offsetParent !== null ? s : null; }
+function dockChip(html, cls, tip) {
+  const s = statusLine(); if (!s) { const c = document.getElementById('mp-chip'); if (c) c.remove(); return false; }
+  let c = document.getElementById('mp-chip');
+  if (!c || c.parentNode !== s) { if (c) c.remove(); c = document.createElement('span'); c.id = 'mp-chip'; c.setAttribute('data-mp-local', ''); s.appendChild(c); }
+  c.className = 'chip mp-chip' + (cls ? ' ' + cls : ''); c.title = tip || ''; c.innerHTML = html;
+  document.documentElement.style.setProperty('--mp-top', Math.round(s.getBoundingClientRect().bottom + 10) + 'px');   // side pop-ups and the panel open below the status line, never over the chip
+  return true;
+}
+// what the host sends leaves out this page's own pieces inside the mirrored ones (the chip)
+function outerNoLocal(el) { if (!el.querySelector('[data-mp-local]')) return el.outerHTML; const c = el.cloneNode(true); c.querySelectorAll('[data-mp-local]').forEach(x => x.remove()); return c.outerHTML; }
+// Hand size is each player's own (Jason, 21 Dec): a client sizes the mirrored hand on its own page
+const HAND_ORDER = ['compact', 'small', 'medium', 'large'], HAND_PX = { compact: 2.8, small: 3.8, medium: 4.6, large: 5.6 };
+function localHand() {
+  if (!MP.client) return;
+  let v = null; try { v = JSON.parse(localStorage.getItem('drogue:mpHand')); } catch (e) { /* ignore */ }
+  v = HAND_ORDER.includes(v) ? v : 'medium';
+  const hd = document.querySelector('#handbar .hand'), want = HAND_PX[v] + 'px';
+  if (hd && hd.style.getPropertyValue('--hu').trim() !== want) {   // the host's size differs from this player's: resize and refit (only then)
+    hd.style.setProperty('--hu', want);
+    if (window.CF && !hd.classList.contains('compact')) try { CF.autofit(hd, { grow: 1.6 }); } catch (e) { /* ignore */ }
+  }
+  const b = document.getElementById('t-hand'); if (b && b.textContent !== 'Hand: ' + v) b.textContent = 'Hand: ' + v;
+  const hb = document.getElementById('handbar'); if (hb && Cl.mode === 'mirror') document.documentElement.style.setProperty('--hand-h', hb.offsetHeight + 'px');
+  return v;
+}
 function box(id, html) {
   let el = document.getElementById(id);
   if (!el) { el = document.createElement('div'); el.id = id; el.className = 'mp-box'; el.setAttribute('data-mp-local', ''); document.body.appendChild(el); }
@@ -11602,13 +11635,17 @@ function turnInfo() {
   if (s.phase === 'create' && hooks()) t.lc = hooks().lobbyCfg();
   return t;
 }
+MP.dock = () => {
+  if (MP.host) { const ti = turnInfo(), was = H.panelKey; renderPanel(ti); if (was === H.panelKey && H.chip) { const p = document.getElementById('mp-panel'); if (p) p.classList.toggle('docked', dockChip(...H.chip)); } }
+  else if (MP.client) renderBar();
+};
 MP.localBlocked = () => MP.host && !H.remote && !H.override && turnInfo().owner !== H.name;
 
 function snapshot(full) {
   const kids = mirrorKids(), order = kids.map(keyOf), parts = {};
-  for (const el of kids) { const k = el.__mpk, h = el.outerHTML; if (full || H.sent[k] !== h) parts[k] = h; if (!full) H.sent[k] = h; }
+  for (const el of kids) { const k = el.__mpk, h = outerNoLocal(el); if (full || H.sent[k] !== h) parts[k] = h; if (!full) H.sent[k] = h; }
   if (!full) for (const k of Object.keys(H.sent)) if (!order.includes(k)) delete H.sent[k];
-  return { t: 'dom', order, parts, body: { cls: document.body.className, style: document.body.getAttribute('style') || '' }, root: (document.documentElement.getAttribute('style') || '').replace(/--ts:[^;]*;?/, ''), turn: turnInfo() };
+  return { t: 'dom', order, parts, body: { cls: document.body.className, style: document.body.getAttribute('style') || '' }, root: (document.documentElement.getAttribute('style') || '').replace(/--ts:[^;]*;?/, '').replace(/--mp-top:[^;]*;?/, ''), turn: turnInfo() };
 }
 function sendTo(conns, msg) {
   H.chain = H.chain.then(async () => { const z = await pack(msg); for (const c of conns) if (c.conn.open) try { c.conn.send({ t: 'z', z }); } catch (e) { /* closed */ } }).catch(e => console.error('online send', e));
@@ -11728,7 +11765,7 @@ for (const ty of ['click', 'dblclick', 'keydown', 'input', 'change', 'submit', '
   window.addEventListener(ty, e => {
     if (!MP.host || H.remote || H.override) return;
     const t = e.target;
-    if (isLocal(t) || (t && t.closest && t.closest('.zoom, .peek'))) return;
+    if (isLocal(t) || (t && t.closest && t.closest('.zoom, .peek, #t-hand'))) return;
     if (ty === 'keydown' && (e.key === 'Alt' || e.key === 'Shift' || e.key === 'Control')) return;
     if (mayAct(H.name, t)) return;
     e.stopImmediatePropagation(); e.preventDefault();
@@ -11788,6 +11825,8 @@ function renderPanel(ti, force) {
   H.panelKey = key;
   const p = box('mp-panel');
   p.classList.toggle('min', !!H.min);
+  H.chip = MP.host ? [`Online <b>${esc(H.code || '')}</b> · ${ti.players.length} · now: ${esc(ti.owner || '')} ${H.min ? '▾' : '▴'}`, ti.owner === H.name ? 'mine' : '', 'The online table: click for the players, the join link and who plays each hero'] : null;
+  p.classList.toggle('docked', !!(H.chip && dockChip(...H.chip)));
   if (!MP.host) {
     p.innerHTML = `<div class="row">${H.min ? '<button data-mp="min">Play online ▴</button>' : '<b>Play online</b><button data-mp="min">▾</button>'}</div><div class="body">
       <div class="muted">Friends join from a link, no account needed. Your page runs the game; build the party here as usual, then give each hero to a player.</div>
@@ -11808,6 +11847,7 @@ function renderPanel(ti, force) {
 }
 if (!MP.client) {
   document.addEventListener('click', e => {
+    if (e.target.closest && e.target.closest('#mp-chip')) { H.min = !H.min; ls.set('min', H.min); renderPanel(turnInfo(), true); return; }
     const b = e.target.closest && e.target.closest('#mp-panel [data-mp]'); if (!b) return;
     const a = b.dataset.mp;
     if (a === 'min') { H.min = !H.min; ls.set('min', H.min); renderPanel(turnInfo(), true); }
@@ -11866,8 +11906,8 @@ function apply(msg) {
   let prev = Cl.anchor;
   if (mode === 'mirror') for (const k of msg.order) { const el = Cl.keys.get(k); if (!el) continue; if (prev.nextSibling !== el) document.body.insertBefore(el, prev.nextSibling); prev = el; }
   if (mode === 'mirror') { document.body.className = msg.body.cls; if (msg.body.style) document.body.setAttribute('style', msg.body.style); else document.body.removeAttribute('style');
-  { const de = document.documentElement, ts = de.style.getPropertyValue('--ts');   // the host's layout variables (--hand-h...), this player's own text size
-    de.setAttribute('style', msg.root || ''); if (ts) de.style.setProperty('--ts', ts); } }
+  { const de = document.documentElement, ts = de.style.getPropertyValue('--ts'), mt = de.style.getPropertyValue('--mp-top');   // the host's layout variables (--hand-h...), this player's own text size
+    de.setAttribute('style', msg.root || ''); if (ts) de.style.setProperty('--ts', ts); if (mt) de.style.setProperty('--mp-top', mt); } }
   const hl = document.getElementById('hl-body');
   if (hl && (!Cl.hlUp || hl !== hl0)) hl.scrollTop = hl.scrollHeight;
   if (Cl.view) { const svg = document.getElementById('svg'); if (svg) svg.setAttribute('viewBox', `${Cl.view.x} ${Cl.view.y} ${Cl.view.w} ${Cl.view.h}`); }
@@ -11875,6 +11915,7 @@ function apply(msg) {
   setMode(mode);
   document.documentElement.classList.toggle('mp-watch', Cl.mode === 'mirror' && !mine());
   renderBar();
+  localHand();
 }
 // D915 (Jason, 21 Dec): character creation and Town run on this page, at the same time as everyone else's; the rest mirrors the host
 const mySeats = () => Cl.turn ? Cl.turn.heroes.filter(h => h.player === Cl.name).map(h => h.seat) : [];
@@ -11922,7 +11963,13 @@ MP.createDecorate = (root, CR) => {
   if (st) { st.textContent = Cl.heroSent ? 'Send my hero again (replaces it)' : 'Send my hero to the table'; st.onclick = () => { send({ t: 'hero', def: hooks().heroDef() }); Cl.heroSent = true; MP.createDecorate(root, CR); }; }
 };
 function renderBar(note) {
-  const t = Cl.turn, b = box('mp-bar');
+  const t = Cl.turn;
+  if (Cl.mode === 'mirror' && Cl.conn && Cl.conn.open && t) {
+    const me = t.heroes.filter(h => h.player === Cl.name).map(h => h.name);
+    const now = mine() ? 'Your turn' + (t.hero ? ': ' + esc(t.hero) : '') : 'Now: ' + (t.hero ? esc(t.hero) + ' (' + esc(t.owner) + ')' : esc(t.owner || ''));
+    if (dockChip(`Table <b>${esc(JOIN)}</b> · ${esc(Cl.name)}${me.length ? ' (' + me.map(esc).join(', ') + ')' : ''} · ${now} <button data-mpc="ts-">A−</button><button data-mpc="ts+">A+</button>`, mine() ? 'mine' : '', 'Online table ' + JOIN)) { box('mp-bar').classList.add('hide'); return; }
+  }
+  const b = box('mp-bar'); b.classList.remove('hide');
   const me = t && t.heroes.filter(h => h.player === Cl.name).map(h => h.name);
   b.classList.toggle('mine', Cl.mode === 'mirror' && !!mine());
   b.innerHTML = !Cl.conn || !Cl.conn.open ? `<span>${esc(note || 'Connecting to the table…')}</span>`
@@ -11998,6 +12045,7 @@ if (MP.client) {
     if (isLocal(t)) { const b = t.closest('[data-mpc]'); if (b && b.dataset.mpc === 'ts-') setTS(-0.1); if (b && b.dataset.mpc === 'ts+') setTS(0.1); return; }
     if (Cl.mode !== 'mirror') return;   // creation and Town run on this page
     stop(e); e.preventDefault();
+    if (t.closest && t.closest('#t-hand')) { const v = localHand(), n = HAND_ORDER[(HAND_ORDER.indexOf(v) + 1) % HAND_ORDER.length]; try { localStorage.setItem('drogue:mpHand', JSON.stringify(n)); } catch (err) { /* ignore */ } localHand(); return; }
     const svg = document.getElementById('svg');
     if (t.closest && t.closest('#z-in')) { if (svg) zoomBy(svg, 1 / 1.25); return; }
     if (t.closest && t.closest('#z-out')) { if (svg) zoomBy(svg, 1.25); return; }
@@ -12653,6 +12701,9 @@ function renderCreate() {
         ${sel('cfg-heroes', [1, 2, 3, 4], CR.cfg.heroes || 1, 'Heroes in the party (D914: you play them all)')}
         <button class="btn" id="cr-settings">Rule settings</button>
       </div>
+      <p class="lede" style="font-size:calc(17px * var(--ts));border:2px solid #6b3fa0;border-radius:8px;padding:8px 12px" data-mp-local>${window.DROGUE_HOSTED
+        ? '<b>Playing online with friends?</b> Click <b>Play online</b> at the bottom left, then <b>Open the table</b> and send your friends the join link. Each of them builds a hero at the same time as you.'
+        : '<b>Playing online with friends?</b> Online play runs on the online copy of the Sandbox (this page cannot connect players): <a href="https://reebtog.github.io/drogue-online/" target="_blank" rel="noopener">open the online table</a>, start a campaign there, then click <b>Play online</b> at the bottom left.'}</p>
       <h2>Game mode</h2>
       <div class="row" style="gap:12px;flex-wrap:wrap;margin-bottom:14px">${DK.MODES.map(m => `<button class="classbtn ${(CR.cfg.mode || 'goblin') === m.id ? 'on' : ''}" data-mode="${m.id}" ${m.disabled ? 'disabled style="max-width:360px;opacity:.55;cursor:not-allowed"' : 'style="max-width:360px"'}><b>${esc(m.name)}</b><span>${esc(m.text)}</span></button>`).join('')}</div>
       ${CR.cfg.mode === 'rogue' ? rogueOptionsHTML() : ''}
@@ -13397,6 +13448,7 @@ function renderStatus() {
   const cost = G.xpCost(h);
   const goal = goalChip(S);
   root.querySelector('#status').innerHTML = `<span class="chip phase">${esc(phase)}</span><span class="chip" data-tip="${esc(C.SCENARIOS[S.scenario].objective)}">${esc(C.SCENARIOS[S.scenario].name)}</span>${S.rogue ? `<span class="chip" data-tip="Hardcore ROGUE: the floor you are on (D911)">Floor ${S.rogue.floor}</span>` : ''}<span class="chip" data-tip="Dungeon level: sets monster, trap and loot levels.">DL ${S.dungeonLevel}</span><span class="chip">Round ${S.round}</span><span class="chip" data-tip="XP pool / cost of the next level-up (${h.levelUps < 4 ? 'Minor ' + (h.levelUps + 1) + ' of 4' : 'Major'}). Checked at the end of each round.">XP ${S.xp} / ${cost}</span><span class="chip">Level ${h.level}</span>${goal}<span class="chip">Seed ${S.seed}</span>`;
+  if (window.MP && MP.dock) MP.dock();   // the online status chip, next to the Seed (Jason, 21 Dec)
   root.querySelector('#t-undo').disabled = UI.busy || !G.undo.length;
   root.querySelector('#t-redo').disabled = UI.busy || !(G.redo || []).length;
 }
@@ -13867,15 +13919,15 @@ function renderHand() {
   const handCard = c => {
     const ps = cardPlayState(c, h, act);
     const psCls = ps === true ? 'playable' : ps === false ? 'dim' : '';
-    return UI.compact
+    return UI.compact && !(window.MP && MP.host)   // hosting online: everyone gets card faces, each player sizes them on their own page
     ? `<div class="card compact ck-${cardKind(E.card(c))} ${UI.sel.has(c.uid) ? 'sel' : ''} ${psCls}" data-u="${c.uid}" data-card="${c.id}" tabindex="0" role="button" aria-pressed="${UI.sel.has(c.uid)}"><div class="top"><span class="nm">${esc(E.card(c).name)}</span>${flagBtn('card:' + c.id)}${C.isStatCard(E.card(c)) || E.card(c).type === 'Resource' ? '' : `<span class="cost">${esc(E.card(c).cost)} · CD ${esc(E.card(c).cdText || E.card(c).cd)}</span>`}</div><div class="bot"><span class="pips">${pips(E.card(c).res)}</span><span>L${E.card(c).level} · ${esc(E.card(c).type)}</span></div></div>`
     : window.CF ? `<div class="pcard ${UI.sel.has(c.uid) ? 'sel' : ''} ${psCls}" data-u="${c.uid}" data-card="${c.id}" data-face="1" tabindex="0" role="button" aria-pressed="${UI.sel.has(c.uid)}">${faceHTML(E.card(c))}<div class="pc-flag">${flagBtn('card:' + c.id)}</div></div>`
     : cardHTML(E.card(c), { flag: true, cls: `${UI.sel.has(c.uid) ? 'sel' : ''} ${psCls}`, attrs: `data-u="${c.uid}" tabindex="0" role="button" aria-pressed="${UI.sel.has(c.uid)}"` });
   };
   const logOpen = store.get('handLog') !== false;
-  bar.innerHTML = `<div class="actions">${row}</div><div class="handrow">${pitchList ? `<div class="pitchlist">${pitchList}</div>` : ''}<div class="hand ${UI.compact ? 'compact' : 'faces'}" style="--hu:${HAND_U[handSize()] || 4.6}px">${h.hand.map(handCard).join('') || '<span class="hint">No cards in hand.</span>'}</div>
+  bar.innerHTML = `<div class="actions">${row}</div><div class="handrow">${pitchList ? `<div class="pitchlist">${pitchList}</div>` : ''}<div class="hand ${UI.compact && !(window.MP && MP.host) ? 'compact' : 'faces'}" style="--hu:${HAND_U[handSize()] || (UI.compact ? 2.8 : 4.6)}px">${h.hand.map(handCard).join('') || '<span class="hint">No cards in hand.</span>'}</div>
     <div class="handlog ${logOpen ? '' : 'collapsed'}"><div class="hl-head"><b>LOG</b><button class="btn small" id="hl-toggle" aria-expanded="${logOpen}">${logOpen ? 'Hide' : 'Show log'}</button></div>${logOpen ? `<div class="hl-body" id="hl-body">${S.log.slice(-40).map(logLine).join('')}</div>` : ''}</div></div>`;
-  if (window.CF && !UI.compact) { const hd = bar.querySelector('.hand'); if (hd) try { CF.autofit(hd, { grow: 1.6 }); } catch (e) {} }
+  if (window.CF && (!UI.compact || (window.MP && MP.host))) { const hd = bar.querySelector('.hand'); if (hd) try { CF.autofit(hd, { grow: 1.6 }); } catch (e) {} }
   const hlt = bar.querySelector('#hl-toggle'); if (hlt) hlt.onclick = () => { store.set('handLog', !logOpen); renderHand(); };
   const hlb = bar.querySelector('#hl-body'); if (hlb) hlb.scrollTop = hlb.scrollHeight;
   bar.querySelectorAll('[data-flag]').forEach(b => b.onclick = ev => { ev.stopPropagation(); toggleFlag(b.dataset.flag); renderHand(); });
