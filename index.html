@@ -11632,6 +11632,8 @@ function turnInfo() {
   const owner = s.ownerSeat == null ? H.name : seatOwner(s.ownerSeat);
   const hero = (s.heroes.find(h => h.seat === s.ownerSeat) || {}).name || '';
   const t = { phase: s.phase, owner, hero, heroes: s.heroes.map(h => ({ seat: h.seat, name: h.name, player: seatOwner(h.seat) })), players: players(), ready: [...H.ready], lobby: [...H.lobby.values()].map(x => x.name + ' (' + x.def.name + ' the ' + x.def.cls + ')') };
+  t.waiting = s.phase === 'create' ? MP.waitingFor() : [];
+  t.watching = s.phase === 'create' ? [] : t.players.filter(n => n !== H.name && !t.heroes.some(h => h.player === n));
   if (s.phase === 'create' && hooks()) t.lc = hooks().lobbyCfg();
   return t;
 }
@@ -11708,6 +11710,8 @@ function voteFinish(i, text) {
   const v = H.vote; v.result = text; voteSend();
   setTimeout(() => { H.vote = null; voteSend(); v.resolve(v.opts[i].value); }, 2500);
 }
+// Jason, 21 Dec: a player at the table who has not sent a hero yet is named before the host starts (else they only watch)
+MP.waitingFor = () => [...new Set([...H.conns.values()].filter(c => c.conn.open && c.name && !H.lobby.has(c.name)).map(c => c.name))];
 MP.lobbyDefs = () => [...H.lobby.values()].filter(x => [...H.conns.values()].some(c => c.name === x.name && c.conn.open));
 MP.seatPlayers = (nOwn, names) => { for (let i = 0; i < nOwn; i++) H.seats[i] = H.name; names.forEach((n, j) => { H.seats[nOwn + j] = n; }); ls.set('seats', H.seats); H.lobby.clear(); schedule(); };
 MP.campOut = camp => {
@@ -11839,6 +11843,8 @@ function renderPanel(ti, force) {
       <div class="row"><b>Players:</b> ${pl.map(esc).join(', ')}</div>
       ${ti.heroes.length ? `<div><b>Who plays each hero</b></div>${ti.heroes.map(h => `<div class="row">${esc(h.name)} <select data-mp-seat="${h.seat}">${pl.concat(pl.includes(h.player) ? [] : [h.player]).map(n => `<option${n === h.player ? ' selected' : ''}>${esc(n)}</option>`).join('')}</select></div>`).join('')}` : '<div class="muted">Build the party (Settings: Heroes in the party), then give each hero to a player here.</div>'}
       ${ti.phase === 'create' ? `<div class="row"><b>Heroes sent:</b> ${ti.lobby.length ? ti.lobby.map(esc).join(', ') : 'none yet'}</div><div class="muted">Friends build their heroes at the same time; theirs join your party when you start.</div>` : ''}
+      ${ti.phase === 'create' && ti.waiting.length ? `<div class="row" style="color:#f0c75e"><b>Still building:</b> ${ti.waiting.map(esc).join(', ')}</div>` : ''}
+      ${ti.phase !== 'create' && ti.watching.length ? `<div class="row"><b>Watching (no hero):</b> ${ti.watching.map(esc).join(', ')} <span class="muted">give them a hero below, or they join with a new campaign</span></div>` : ''}
       ${ti.phase === 'town' ? `<div class="row"><b>Ready:</b> ${[...new Set(ti.heroes.map(h => h.player))].filter(n => n !== H.name).map(n => esc(n) + (H.ready.has(n) ? ' ✓' : ' …')).join(', ') || 'only you'}</div>` : ''}
       <div class="row now">Now: ${ti.phase === 'create' ? 'building heroes' : ti.phase === 'town' ? 'Town (everyone shops at once)' : (ti.hero ? esc(ti.hero) + ' · ' : '') + esc(ti.owner) + (ti.owner === H.name ? ' (you)' : '')}</div>
       <div class="row"><label><input type="checkbox" data-mp="override"${H.override ? ' checked' : ''}> I can act for every hero (to free a stuck prompt)</label></div>
@@ -11891,7 +11897,7 @@ function morph(a, b) {
   if (selV != null && !focused) a.value = selV;
 }
 function apply(msg) {
-  const ph = msg.turn.phase, mode = ph === 'create' ? 'lobby' : ph === 'town' ? 'town' : 'mirror';
+  const ph = msg.turn.phase, noHero = !msg.turn.heroes.some(h => h.player === Cl.name), mode = ph === 'create' ? 'lobby' : ph === 'town' && !noHero ? 'town' : 'mirror';   // no hero: watch the host's Town (Jason, 21 Dec)
   if (mode !== 'mirror') for (const el of Cl.keys.values()) if (el.isConnected) el.remove();   // own screens: the mirror is kept off the page (no doubled ids)
   const hl0 = document.getElementById('hl-body');
   for (const k of msg.order) {
@@ -11928,13 +11934,13 @@ function setMode(m) {
   if (was === 'town') Cl.ready = false;
   if (m === 'mirror') { hooks().leaveLocal(); hideTip(); }
   else if (m === 'lobby') { Cl.heroSent = false; Cl.lc = Cl.turn.lc || null; if (Cl.lc) hooks().clientCreate(Cl.lc); }
-  else if (m === 'town') { const seat = mySeats().includes(Cl.townSeat) ? Cl.townSeat : mySeats()[0]; if (Cl.camp && seat != null) hooks().clientTown(Cl.camp, seat); else if (Cl.camp) hooks().clientTown(Cl.camp, 0); }
+  else if (m === 'town') { const seat = mySeats().includes(Cl.townSeat) ? Cl.townSeat : mySeats()[0]; if (Cl.camp && seat != null) hooks().clientTown(Cl.camp, seat); }
 }
 function onCamp(camp) {
   Cl.camp = camp;
   if (Cl.mode !== 'town') return;
   const seat = mySeats().includes(Cl.townSeat) ? Cl.townSeat : mySeats()[0];
-  hooks().clientTown(camp, seat == null ? 0 : seat);
+  if (seat != null) hooks().clientTown(camp, seat);
 }
 function townRes(d) { if (!(d.err || d.note)) return; Cl.townNote = { t: d.err || d.note, at: Date.now() }; hooks().townMsg(Cl.townNote.t); if (d.err) toast(d.err); }
 MP.townSend = (op, args, seat) => { if (!mySeats().includes(seat)) { hooks().townMsg('That hero is not yours.'); return; } send({ t: 'town', op, args, seat }); };
@@ -11967,7 +11973,7 @@ function renderBar(note) {
   if (Cl.mode === 'mirror' && Cl.conn && Cl.conn.open && t) {
     const me = t.heroes.filter(h => h.player === Cl.name).map(h => h.name);
     const now = mine() ? 'Your turn' + (t.hero ? ': ' + esc(t.hero) : '') : 'Now: ' + (t.hero ? esc(t.hero) + ' (' + esc(t.owner) + ')' : esc(t.owner || ''));
-    if (dockChip(`Table <b>${esc(JOIN)}</b> · ${esc(Cl.name)}${me.length ? ' (' + me.map(esc).join(', ') + ')' : ''} · ${now} <button data-mpc="ts-">A−</button><button data-mpc="ts+">A+</button>`, mine() ? 'mine' : '', 'Online table ' + JOIN)) { box('mp-bar').classList.add('hide'); return; }
+    if (dockChip(`Table <b>${esc(JOIN)}</b> · ${esc(Cl.name)}${me.length ? ' (' + me.map(esc).join(', ') + ')' : ' · <span title="You joined after the start or did not send a hero: the host can give you one in the Play online panel">watching, no hero</span>'} · ${now} <button data-mpc="ts-">A−</button><button data-mpc="ts+">A+</button>`, mine() ? 'mine' : '', 'Online table ' + JOIN)) { box('mp-bar').classList.add('hide'); return; }
   }
   const b = box('mp-bar'); b.classList.remove('hide');
   const me = t && t.heroes.filter(h => h.player === Cl.name).map(h => h.name);
@@ -12831,7 +12837,10 @@ function wireCreate() {
       // gear, then choose when to enter Tutorial Escape (the market is level 0 only until then).
       camp.status = 'town'; renderTown(camp);
     };
-    if (store.get('campaign')) confirmModal('Start a new campaign?', 'This replaces the campaign saved in this browser.', go); else go();
+    const saved = () => { if (store.get('campaign')) confirmModal('Start a new campaign?', 'This replaces the campaign saved in this browser.', go); else go(); };
+    const wait = window.MP && MP.host && MP.waitingFor ? MP.waitingFor() : [];   // online (Jason, 21 Dec): nobody at the table is left out by accident
+    if (wait.length) confirmModal(`Start without ${wait.join(', ')}?`, `${wait.join(', ')} ${wait.length > 1 ? 'are' : 'is'} at the table but ${wait.length > 1 ? 'have' : 'has'} not sent a hero yet. Start now and ${wait.length > 1 ? 'they' : 'that player'} only watch${wait.length > 1 ? '' : 'es'}. Cancel to wait: the Play online panel lists each hero as it arrives under "Heroes sent".`, saved);
+    else saved();
   });
 }
 const hashStr = s => { let h = 2166136261; for (const c of s) h = Math.imul(h ^ c.charCodeAt(0), 16777619); return h >>> 0; };
