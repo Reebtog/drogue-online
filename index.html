@@ -11478,7 +11478,7 @@ st.textContent = `
 .mp-box .muted { opacity: .75; font-size: 16px; }
 .mp-box .code { font: 700 26px/1 'JetBrains Mono', monospace; letter-spacing: 3px; color: #f0c75e; }
 .mp-box .now { font-weight: 700; color: #f0c75e; }
-#mp-panel { left: 12px; bottom: 12px; width: min(440px, 92vw); padding: 12px 14px; max-height: 80vh; overflow: auto; }
+#mp-panel { left: 12px; bottom: 12px; width: min(440px, 92vw); padding: 12px 14px; max-height: 60vh; overflow: auto; }
 #mp-panel.min { width: auto; padding: 4px 8px; opacity: .85; }
 #mp-panel.min:hover { opacity: 1; }
 #mp-panel.min .body { display: none; }
@@ -11486,6 +11486,9 @@ st.textContent = `
 #mp-bar.mine { border-color: #f0c75e; box-shadow: 0 0 0 3px #f0c75e66, 0 6px 24px #000a; }
 #mp-join { left: 50%; top: 30%; transform: translate(-50%, -30%); padding: 22px 26px; width: min(520px, 92vw); }
 #mp-toast { left: 50%; bottom: 90px; transform: translateX(-50%); padding: 8px 16px; display: none; border-color: #e0543e; }
+html.mp-local [data-mpm] { display: none !important; }
+html.mp-client:not(.mp-local) #app:not([data-mpm]) { display: none !important; }
+.mp-note { font-size: calc(17px * var(--ts, 1)); padding: 8px 12px; border: 2px solid #6b3fa0; border-radius: 8px; margin: 8px 0; }
 html.mp-watch .modal-back { pointer-events: none; background: transparent !important; justify-content: flex-end; align-items: flex-start; padding: 64px 14px 14px 14px; }
 html.mp-watch .modal-back .modal { width: min(460px, 36vw); max-width: none; max-height: calc(100vh - 80px); overflow: auto; pointer-events: auto; box-shadow: 0 0 0 3px #6b3fa0, 0 8px 30px #000c; }
 html.mp-watch .modal-back .modal button { cursor: not-allowed; }
@@ -11529,14 +11532,16 @@ const finger = el => el ? el.tagName + '.' + (el.getAttribute('class') || '') : 
 const TIPSEL = '[data-kw],[data-tip],[data-fig],[data-item],[data-mon],[data-card],[data-hex]';
 
 // ================================================================== HOST
-const H = MP.H = { min: ls.get('min') !== false, peer: null, conns: new Map(), sent: {}, meta: '', seats: ls.get('seats') || {}, override: false, name: ls.get('name') || 'Host', code: ls.get('code') || null, remote: false, chain: Promise.resolve(), timer: null, panelKey: '' };
+const H = MP.H = { lobby: new Map(), ready: new Set(), campJ: '', lastPhase: '', min: ls.get('min') !== false, peer: null, conns: new Map(), sent: {}, meta: '', seats: ls.get('seats') || {}, override: false, name: ls.get('name') || 'Host', code: ls.get('code') || null, remote: false, chain: Promise.resolve(), timer: null, panelKey: '' };
 const seatOwner = seat => H.seats[seat] || H.name;
 function players() { return [H.name].concat([...H.conns.values()].filter(c => c.conn.open).map(c => c.name)); }
 function turnInfo() {
-  const s = hooks() ? hooks().state() : { phase: 'setup', heroes: [], ownerSeat: null };
+  const s = hooks() ? hooks().state() : { phase: 'create', heroes: [], ownerSeat: null };
   const owner = s.ownerSeat == null ? H.name : seatOwner(s.ownerSeat);
   const hero = (s.heroes.find(h => h.seat === s.ownerSeat) || {}).name || '';
-  return { phase: s.phase, owner, hero, heroes: s.heroes.map(h => ({ seat: h.seat, name: h.name, player: seatOwner(h.seat) })), players: players() };
+  const t = { phase: s.phase, owner, hero, heroes: s.heroes.map(h => ({ seat: h.seat, name: h.name, player: seatOwner(h.seat) })), players: players(), ready: [...H.ready], lobby: [...H.lobby.values()].map(x => x.name + ' (' + x.def.name + ' the ' + x.def.cls + ')') };
+  if (s.phase === 'create' && hooks()) t.lc = hooks().lobbyCfg();
+  return t;
 }
 MP.localBlocked = () => MP.host && !H.remote && !H.override && turnInfo().owner !== H.name;
 
@@ -11544,7 +11549,7 @@ function snapshot(full) {
   const kids = mirrorKids(), order = kids.map(keyOf), parts = {};
   for (const el of kids) { const k = el.__mpk, h = el.outerHTML; if (full || H.sent[k] !== h) parts[k] = h; if (!full) H.sent[k] = h; }
   if (!full) for (const k of Object.keys(H.sent)) if (!order.includes(k)) delete H.sent[k];
-  return { order, parts, body: { cls: document.body.className, style: document.body.getAttribute('style') || '' }, root: (document.documentElement.getAttribute('style') || '').replace(/--ts:[^;]*;?/, ''), turn: turnInfo() };
+  return { t: 'dom', order, parts, body: { cls: document.body.className, style: document.body.getAttribute('style') || '' }, root: (document.documentElement.getAttribute('style') || '').replace(/--ts:[^;]*;?/, ''), turn: turnInfo() };
 }
 function sendTo(conns, msg) {
   H.chain = H.chain.then(async () => { const z = await pack(msg); for (const c of conns) if (c.conn.open) try { c.conn.send({ t: 'z', z }); } catch (e) { /* closed */ } }).catch(e => console.error('online send', e));
@@ -11552,6 +11557,7 @@ function sendTo(conns, msg) {
 function flush() {
   H.timer = null;
   const ti = turnInfo();
+  if (ti.phase !== H.lastPhase) { if (H.lastPhase === 'town') H.ready.clear(); H.lastPhase = ti.phase; }
   document.documentElement.classList.toggle('mp-watch', MP.host && !H.override && ti.owner !== H.name);
   markModal(ti);
   renderPanel(ti);
@@ -11567,18 +11573,33 @@ function schedule() { if (!H.timer) H.timer = setTimeout(flush, 110); }
 function markModal(ti) { for (const m of document.querySelectorAll('.modal-back .modal')) { const w = `${ti.hero ? ti.hero + ' · ' : ''}${ti.owner} is answering`; if (m.getAttribute('data-mp-who') !== w) m.setAttribute('data-mp-who', w); } }
 
 function mayAct(name, el) {
-  const ti = turnInfo();
-  if (ti.owner === name) return true;
-  const tl = el && el.closest && el.closest('[data-tlead]');   // the Town's hero switcher: any hero you play
-  if (tl && seatOwner(+tl.dataset.tlead) === name) return true;
-  return false;
+  const tl = el && el.closest && el.closest('[data-tlead]');   // the Town's hero switcher: only the heroes you play
+  if (tl) return seatOwner(+tl.dataset.tlead) === name;
+  return turnInfo().owner === name;
 }
+// D915 (Jason, 21 Dec): the lobby (every player builds a hero at once) and Town (every player shops at once)
+MP.lobbyDefs = () => [...H.lobby.values()].filter(x => [...H.conns.values()].some(c => c.name === x.name && c.conn.open));
+MP.seatPlayers = (nOwn, names) => { for (let i = 0; i < nOwn; i++) H.seats[i] = H.name; names.forEach((n, j) => { H.seats[nOwn + j] = n; }); ls.set('seats', H.seats); H.lobby.clear(); schedule(); };
+MP.campOut = camp => {
+  if (!MP.host) return;
+  const j = JSON.stringify(camp); if (j === H.campJ) return; H.campJ = j;
+  const open = [...H.conns.values()].filter(c => c.conn.open); if (open.length) sendTo(open, { t: 'camp', camp });
+};
 function onData(c, d) {
   if (!d || typeof d !== 'object') return;
   if (d.t === 'tip') {
     const el = resolve(d.p); let html = '';
     try { if (el && hooks()) html = hooks().tipFor(el) || ''; } catch (e) { html = ''; }
     c.conn.send({ t: 'tip', id: d.id, html });
+    return;
+  }
+  if (d.t === 'hero') { if (d.def && d.def.cls) { H.lobby.set(c.name, { name: c.name, def: d.def }); c.conn.send({ t: 'heroOk' }); renderPanel(turnInfo(), true); schedule(); } return; }
+  if (d.t === 'ready') { if (d.v) H.ready.add(c.name); else H.ready.delete(c.name); renderPanel(turnInfo(), true); schedule(); return; }
+  if (d.t === 'town') {
+    if (seatOwner(+d.seat) !== c.name) { c.conn.send({ t: 'townRes', err: 'That hero is not yours.' }); return; }
+    const r = hooks() ? hooks().townApply(+d.seat, String(d.op), Array.isArray(d.args) ? d.args : []) : { err: 'Not ready.' };
+    if (r.gone && H.campJ) sendTo([c], { t: 'camp', camp: JSON.parse(H.campJ) });   // the market as it is now
+    c.conn.send({ t: 'townRes', err: r.err || null, note: r.note || null });
     return;
   }
   if (d.t === 'board') {
@@ -11621,6 +11642,11 @@ for (const ty of ['click', 'dblclick', 'keydown', 'input', 'change', 'submit', '
   }, true);
 }
 
+window.addEventListener('click', e => {
+  if (!MP.host || !e.target.closest || !e.target.closest('#tw-go')) return;
+  const ti = turnInfo(), waiting = [...new Set(ti.heroes.map(h => h.player))].filter(n => n !== H.name && !H.ready.has(n));
+  if (waiting.length && !confirm(`Not ready yet: ${waiting.join(', ')}. Enter the dungeon anyway?`)) { e.stopImmediatePropagation(); e.preventDefault(); }
+}, true);
 function newCode() { const A = 'ABCDEFGHJKMNPQRSTUVWXYZ23456789'; let s = ''; for (let i = 0; i < 5; i++) s += A[Math.floor(Math.random() * A.length)]; return s; }
 const joinLink = () => location.origin + location.pathname + '?join=' + H.code;
 function openTable(fresh) {
@@ -11642,6 +11668,7 @@ function openTable(fresh) {
     conn.on('open', () => {
       H.conns.set(conn.peer, c);
       conn.send({ t: 'you', name });
+      if (H.campJ) sendTo([c], { t: 'camp', camp: JSON.parse(H.campJ) });
       sendTo([c], snapshot(true));
       renderPanel(turnInfo(), true); schedule();
     });
@@ -11677,7 +11704,9 @@ function renderPanel(ti, force) {
       <div class="row"><button data-mp="copy">Copy the join link</button><span class="muted" style="word-break:break-all">${esc(joinLink())}</span></div>
       <div class="row"><b>Players:</b> ${pl.map(esc).join(', ')}</div>
       ${ti.heroes.length ? `<div><b>Who plays each hero</b></div>${ti.heroes.map(h => `<div class="row">${esc(h.name)} <select data-mp-seat="${h.seat}">${pl.concat(pl.includes(h.player) ? [] : [h.player]).map(n => `<option${n === h.player ? ' selected' : ''}>${esc(n)}</option>`).join('')}</select></div>`).join('')}` : '<div class="muted">Build the party (Settings: Heroes in the party), then give each hero to a player here.</div>'}
-      <div class="row now">Now: ${ti.hero ? esc(ti.hero) + ' · ' : ''}${esc(ti.owner)}${ti.owner === H.name ? ' (you)' : ''}</div>
+      ${ti.phase === 'create' ? `<div class="row"><b>Heroes sent:</b> ${ti.lobby.length ? ti.lobby.map(esc).join(', ') : 'none yet'}</div><div class="muted">Friends build their heroes at the same time; theirs join your party when you start.</div>` : ''}
+      ${ti.phase === 'town' ? `<div class="row"><b>Ready:</b> ${[...new Set(ti.heroes.map(h => h.player))].filter(n => n !== H.name).map(n => esc(n) + (H.ready.has(n) ? ' ✓' : ' …')).join(', ') || 'only you'}</div>` : ''}
+      <div class="row now">Now: ${ti.phase === 'create' ? 'building heroes' : ti.phase === 'town' ? 'Town (everyone shops at once)' : (ti.hero ? esc(ti.hero) + ' · ' : '') + esc(ti.owner) + (ti.owner === H.name ? ' (you)' : '')}</div>
       <div class="row"><label><input type="checkbox" data-mp="override"${H.override ? ' checked' : ''}> I can act for every hero (to free a stuck prompt)</label></div>
       <div class="row"><button data-mp="close">Close the table</button></div></div>`;
   }
@@ -11702,7 +11731,7 @@ if (!MP.client) {
 }
 
 // ================================================================== CLIENT
-const Cl = MP.Cl = { peer: null, conn: null, name: ls.get('joinName') || '', keys: new Map(), anchor: null, turn: null, view: null, hostVB: null, tipN: 0, tipT: null, chain: Promise.resolve(), hlUp: false, retry: null };
+const Cl = MP.Cl = { mode: 'mirror', camp: null, townSeat: null, ready: false, heroSent: false, lc: null, peer: null, conn: null, name: ls.get('joinName') || '', keys: new Map(), anchor: null, turn: null, view: null, hostVB: null, tipN: 0, tipT: null, chain: Promise.resolve(), hlUp: false, retry: null };
 const mine = () => Cl.turn && Cl.turn.owner === Cl.name;
 
 function morph(a, b) {
@@ -11712,7 +11741,7 @@ function morph(a, b) {
   const svgVB = a.id === 'svg';
   if (svgVB) Cl.hostVB = b.getAttribute('viewBox');
   const keepVB = svgVB && Cl.view;
-  for (const at of [...a.attributes]) if (!b.hasAttribute(at.name) && !(keepVB && at.name === 'viewBox')) a.removeAttribute(at.name);
+  for (const at of [...a.attributes]) if (!b.hasAttribute(at.name) && at.name !== 'data-mpm' && !(keepVB && at.name === 'viewBox')) a.removeAttribute(at.name);
   for (const at of [...b.attributes]) {
     if (keepVB && at.name === 'viewBox') continue;
     if (a.getAttribute(at.name) !== at.value) { if (at.namespaceURI) a.setAttributeNS(at.namespaceURI, at.name, at.value); else a.setAttribute(at.name, at.value); }
@@ -11727,6 +11756,8 @@ function morph(a, b) {
   if (selV != null && !focused) a.value = selV;
 }
 function apply(msg) {
+  const ph = msg.turn.phase, mode = ph === 'create' ? 'lobby' : ph === 'town' ? 'town' : 'mirror';
+  if (mode !== 'mirror') for (const el of Cl.keys.values()) if (el.isConnected) el.remove();   // own screens: the mirror is kept off the page (no doubled ids)
   const hl0 = document.getElementById('hl-body');
   for (const k of msg.order) {
     if (!(k in msg.parts)) continue;
@@ -11734,28 +11765,72 @@ function apply(msg) {
     const nu = tpl.content.firstElementChild; if (!nu) continue;
     const el = Cl.keys.get(k);
     if (el && el.tagName === nu.tagName) morph(el, nu);
-    else { if (el) el.remove(); nu.__mpk = k; Cl.keys.set(k, nu); }
+    else { if (el) el.remove(); nu.__mpk = k; nu.setAttribute('data-mpm', ''); Cl.keys.set(k, nu); }
   }
   for (const [k, el] of [...Cl.keys]) if (!msg.order.includes(k)) { el.remove(); Cl.keys.delete(k); }
   let prev = Cl.anchor;
-  for (const k of msg.order) { const el = Cl.keys.get(k); if (!el) continue; if (prev.nextSibling !== el) document.body.insertBefore(el, prev.nextSibling); prev = el; }
-  document.body.className = msg.body.cls; if (msg.body.style) document.body.setAttribute('style', msg.body.style); else document.body.removeAttribute('style');
+  if (mode === 'mirror') for (const k of msg.order) { const el = Cl.keys.get(k); if (!el) continue; if (prev.nextSibling !== el) document.body.insertBefore(el, prev.nextSibling); prev = el; }
+  if (mode === 'mirror') { document.body.className = msg.body.cls; if (msg.body.style) document.body.setAttribute('style', msg.body.style); else document.body.removeAttribute('style');
   { const de = document.documentElement, ts = de.style.getPropertyValue('--ts');   // the host's layout variables (--hand-h...), this player's own text size
-    de.setAttribute('style', msg.root || ''); if (ts) de.style.setProperty('--ts', ts); }
+    de.setAttribute('style', msg.root || ''); if (ts) de.style.setProperty('--ts', ts); } }
   const hl = document.getElementById('hl-body');
   if (hl && (!Cl.hlUp || hl !== hl0)) hl.scrollTop = hl.scrollHeight;
   if (Cl.view) { const svg = document.getElementById('svg'); if (svg) svg.setAttribute('viewBox', `${Cl.view.x} ${Cl.view.y} ${Cl.view.w} ${Cl.view.h}`); }
   Cl.turn = msg.turn;
-  document.documentElement.classList.toggle('mp-watch', !mine());
+  setMode(mode);
+  document.documentElement.classList.toggle('mp-watch', Cl.mode === 'mirror' && !mine());
   renderBar();
 }
+// D915 (Jason, 21 Dec): character creation and Town run on this page, at the same time as everyone else's; the rest mirrors the host
+const mySeats = () => Cl.turn ? Cl.turn.heroes.filter(h => h.player === Cl.name).map(h => h.seat) : [];
+function setMode(m) {
+  const was = Cl.mode;
+  if (m === was && m !== 'lobby') return;
+  if (m === 'lobby' && was === 'lobby') { if (!Cl.lc && Cl.turn.lc) { Cl.lc = Cl.turn.lc; hooks().clientCreate(Cl.lc); } return; }
+  Cl.mode = m;
+  document.documentElement.classList.toggle('mp-local', m !== 'mirror');
+  if (was === 'town') Cl.ready = false;
+  if (m === 'mirror') { hooks().leaveLocal(); hideTip(); }
+  else if (m === 'lobby') { Cl.heroSent = false; Cl.lc = Cl.turn.lc || null; if (Cl.lc) hooks().clientCreate(Cl.lc); }
+  else if (m === 'town') { const seat = mySeats().includes(Cl.townSeat) ? Cl.townSeat : mySeats()[0]; if (Cl.camp && seat != null) hooks().clientTown(Cl.camp, seat); else if (Cl.camp) hooks().clientTown(Cl.camp, 0); }
+}
+function onCamp(camp) {
+  Cl.camp = camp;
+  if (Cl.mode !== 'town') return;
+  const seat = mySeats().includes(Cl.townSeat) ? Cl.townSeat : mySeats()[0];
+  hooks().clientTown(camp, seat == null ? 0 : seat);
+}
+MP.townSend = (op, args, seat) => { if (!mySeats().includes(seat)) { hooks().townMsg('That hero is not yours.'); return; } send({ t: 'town', op, args, seat }); };
+MP.townDecorate = (root, camp) => {
+  Cl.townSeat = camp.hero.seat || 0;
+  const mine = mySeats(), notMine = !mine.includes(Cl.townSeat);
+  root.querySelectorAll('[data-tlead]').forEach(b => { if (!mine.includes(+b.dataset.tlead)) b.remove(); });
+  root.querySelectorAll('[data-tnext]').forEach(b => { b.disabled = true; b.title = 'The host chooses the next scenario.'; });
+  for (const q of ['#tw-new', '#tw-seed']) { const el = root.querySelector(q); if (el) (el.closest('label') || el).style.display = 'none'; }
+  const inner = root.querySelector('.inner');
+  if (inner && !inner.querySelector('.mp-note')) { const n = document.createElement('div'); n.className = 'mp-note'; inner.insertBefore(n, inner.children[1] || null); }
+  const note = inner && inner.querySelector('.mp-note');
+  if (note) note.innerHTML = notMine ? 'You are looking at a hero you do not play.' : `<b>Online Town:</b> everyone shops at the same time. Your buys and hires go to the shared market: whatever another player bought first is gone. Press <b>Ready</b> when you are done; the host enters the dungeon.`;
+  const go = root.querySelector('#tw-go');
+  if (go) { go.textContent = Cl.ready ? 'Ready ✓ (click to cancel)' : 'Ready to enter the dungeon'; go.onclick = () => { Cl.ready = !Cl.ready; send({ t: 'ready', v: Cl.ready }); MP.townDecorate(root, camp); }; }
+};
+MP.createDecorate = (root, CR) => {
+  if (CR.step === 'settings' && Cl.lc) { hooks().clientCreate(Cl.lc); return; }
+  for (const q of ['#cr-resume', '#cr-nexthero', '#cr-restart', '#cr-settings']) { const el = root.querySelector(q); if (el) el.style.display = 'none'; }
+  for (const q of ['#cr-seed', '#cr-level']) { const el = root.querySelector(q); if (el) (el.closest('label') || el).style.display = 'none'; }
+  if (CR.step === 'class') { const bk = root.querySelector('#cr-back'); if (bk) bk.style.display = 'none'; }
+  const inner = root.querySelector('.inner');
+  if (inner) { const n = document.createElement('div'); n.className = 'mp-note'; n.innerHTML = Cl.heroSent ? '<b>Your hero is at the table.</b> You can change it and send it again until the host starts.' : `<b>Table ${esc(JOIN)}:</b> build your hero (the host's settings). At the end, <b>Send my hero to the table</b>; the host starts when everyone has.`; inner.insertBefore(n, inner.children[1] || null); }
+  const st = root.querySelector('#cr-start');
+  if (st) { st.textContent = Cl.heroSent ? 'Send my hero again (replaces it)' : 'Send my hero to the table'; st.onclick = () => { send({ t: 'hero', def: hooks().heroDef() }); Cl.heroSent = true; MP.createDecorate(root, CR); }; }
+};
 function renderBar(note) {
   const t = Cl.turn, b = box('mp-bar');
   const me = t && t.heroes.filter(h => h.player === Cl.name).map(h => h.name);
-  b.classList.toggle('mine', !!mine());
+  b.classList.toggle('mine', Cl.mode === 'mirror' && !!mine());
   b.innerHTML = !Cl.conn || !Cl.conn.open ? `<span>${esc(note || 'Connecting to the table…')}</span>`
     : `<span>Table <b>${esc(JOIN)}</b> · you: <b>${esc(Cl.name)}</b>${me && me.length ? ' (' + me.map(esc).join(', ') + ')' : ''}</span>
-       <span class="now">${mine() ? 'Your turn' + (t.hero ? ': ' + esc(t.hero) : '') : 'Now: ' + (t && t.hero ? esc(t.hero) + ' · ' : '') + esc(t ? t.owner : '')}</span>
+       <span class="now">${Cl.mode === 'lobby' ? 'Building heroes' + (t.lobby.length ? ' · sent: ' + t.lobby.length : '') : Cl.mode === 'town' ? 'Town · ready: ' + t.ready.length + (Cl.ready ? ' (you ✓)' : '') : mine() ? 'Your turn' + (t.hero ? ': ' + esc(t.hero) : '') : 'Now: ' + (t && t.hero ? esc(t.hero) + ' · ' : '') + esc(t ? t.owner : '')}</span>
        <span><button data-mpc="ts-">A−</button> <button data-mpc="ts+">A+</button></span>`;
 }
 function setTS(d) {
@@ -11772,7 +11847,9 @@ function connect() {
     const conn = Cl.conn = Cl.peer.connect(PFX + JOIN, { reliable: true, metadata: { name: Cl.name } });
     conn.on('open', () => renderBar());
     conn.on('data', d => {
-      if (d.t === 'z') { Cl.chain = Cl.chain.then(() => unpack(d.z)).then(apply).catch(e => console.error('online apply', e)); }
+      if (d.t === 'z') { Cl.chain = Cl.chain.then(() => unpack(d.z)).then(m => { if (m.t === 'camp') onCamp(m.camp); else apply(m); }).catch(e => console.error('online apply', e)); }
+      else if (d.t === 'townRes') { if (d.err || d.note) { hooks().townMsg(d.err || d.note); if (d.err) toast(d.err); } }
+      else if (d.t === 'heroOk') toast('Your hero is at the table.');
       else if (d.t === 'you') { Cl.name = d.name; renderBar(); }
       else if (d.t === 'tip') showTip(d);
       else if (d.t === 'deny') toast(d.why);
@@ -11822,6 +11899,7 @@ if (MP.client) {
   window.addEventListener('click', e => {
     const t = e.target;
     if (isLocal(t)) { const b = t.closest('[data-mpc]'); if (b && b.dataset.mpc === 'ts-') setTS(-0.1); if (b && b.dataset.mpc === 'ts+') setTS(0.1); return; }
+    if (Cl.mode !== 'mirror') return;   // creation and Town run on this page
     stop(e); e.preventDefault();
     const svg = document.getElementById('svg');
     if (t.closest && t.closest('#z-in')) { if (svg) zoomBy(svg, 1 / 1.25); return; }
@@ -11831,9 +11909,9 @@ if (MP.client) {
     if (!mine() && !(t.closest && t.closest('[data-tlead]'))) { toast(Cl.turn ? `Not your turn: ${Cl.turn.hero ? Cl.turn.hero + ' (' + Cl.turn.owner + ')' : Cl.turn.owner} is playing.` : 'Waiting for the table.'); return; }
     send({ t: 'click', p: pathOf(t), f: finger(t) });
   }, true);
-  for (const ty of ['dblclick', 'contextmenu', 'submit', 'keyup', 'focusin']) window.addEventListener(ty, e => { if (!isLocal(e.target)) stop(e); }, true);
+  for (const ty of ['dblclick', 'contextmenu', 'submit', 'keyup', 'focusin']) window.addEventListener(ty, e => { if (Cl.mode === 'mirror' && !isLocal(e.target)) stop(e); }, true);
   window.addEventListener('keydown', e => {
-    if (isLocal(e.target)) return;
+    if (isLocal(e.target) || Cl.mode !== 'mirror') return;
     stop(e);
     if (e.key === 'Alt') { e.preventDefault(); const mb = document.querySelector('.modal-back'); if (mb) mb.classList.add('peeking'); return; }
     const tg = e.target && e.target.tagName;
@@ -11841,13 +11919,13 @@ if (MP.client) {
     if (e.ctrlKey || e.metaKey) return;
     if (mine()) { e.preventDefault(); send({ t: 'key', key: e.key, code: e.code }); }
   }, true);
-  window.addEventListener('keyup', e => { if (e.key === 'Alt') { const mb = document.querySelector('.modal-back'); if (mb) mb.classList.remove('peeking'); } }, true);
+  window.addEventListener('keyup', e => { if (Cl.mode === 'mirror' && e.key === 'Alt') { const mb = document.querySelector('.modal-back'); if (mb) mb.classList.remove('peeking'); } }, true);
   for (const ty of ['input', 'change']) window.addEventListener(ty, e => {
-    const t = e.target; if (isLocal(t)) return; stop(e);
+    const t = e.target; if (isLocal(t) || Cl.mode !== 'mirror') return; stop(e);
     if (ty === 'change' || t.type === 'range') { if (mine()) send({ t: 'input', p: pathOf(t), f: finger(t), v: t.value, checked: t.checked }); else toast('Not your turn.'); }
   }, true);
   window.addEventListener('mouseover', e => {
-    const t = e.target; if (isLocal(t)) return; stop(e);
+    const t = e.target; if (isLocal(t) || Cl.mode !== 'mirror') return; stop(e);
     const el = t.closest && t.closest(TIPSEL);
     clearTimeout(Cl.tipT);
     if (!el) { hideTip(); return; }
@@ -11855,15 +11933,15 @@ if (MP.client) {
     Cl.tipEl = el;
     Cl.tipT = setTimeout(() => { const id = ++Cl.tipN; send({ t: 'tip', id, p: pathOf(el), f: finger(el) }); }, 250);
   }, true);
-  window.addEventListener('mousedown', e => { if (!isLocal(e.target)) hideTip(); }, true);
+  window.addEventListener('mousedown', e => { if (Cl.mode === 'mirror' && !isLocal(e.target)) hideTip(); }, true);
   window.addEventListener('pointerdown', e => {
-    const t = e.target; if (isLocal(t)) return; stop(e);
+    const t = e.target; if (isLocal(t) || Cl.mode !== 'mirror') return; stop(e);
     const pk = t.closest && t.closest('.peek'); if (pk) { const mb = pk.closest('.modal-back'); if (mb) mb.classList.add('peeking'); return; }
     const svg = t.closest && t.closest('#svg');
     if (svg) { drag = { x: e.clientX, y: e.clientY, moved: false, v: Object.assign({}, viewOf(svg)), svg }; }
   }, true);
   window.addEventListener('pointermove', e => {
-    if (isLocal(e.target)) return; stop(e);
+    if (isLocal(e.target) || Cl.mode !== 'mirror') return; stop(e);
     if (!drag) return;
     const dx = e.clientX - drag.x, dy = e.clientY - drag.y;
     if (Math.abs(dx) + Math.abs(dy) > 5) drag.moved = true;
@@ -11871,17 +11949,17 @@ if (MP.client) {
   }, true);
   window.addEventListener('pointerup', e => {
     for (const mb of document.querySelectorAll('.modal-back.peeking')) mb.classList.remove('peeking');
-    if (isLocal(e.target)) return; stop(e);
+    if (isLocal(e.target) || Cl.mode !== 'mirror') return; stop(e);
     const d = drag; drag = null;
     if (d && !d.moved) {
       if (!mine()) { toast('Not your turn.'); return; }
       try { send({ t: 'board', k: hooks().hexAt(d.svg, e.clientX, e.clientY) }); } catch (err) { console.error(err); }
     }
   }, true);
-  window.addEventListener('wheel', e => { const svg = e.target.closest && e.target.closest('#svg'); if (!svg) return; stop(e); e.preventDefault(); zoomBy(svg, e.deltaY > 0 ? 1.15 : 1 / 1.15); }, { capture: true, passive: false });
+  window.addEventListener('wheel', e => { if (Cl.mode !== 'mirror') return; const svg = e.target.closest && e.target.closest('#svg'); if (!svg) return; stop(e); e.preventDefault(); zoomBy(svg, e.deltaY > 0 ? 1.15 : 1 / 1.15); }, { capture: true, passive: false });
   window.addEventListener('scroll', e => { const t = e.target; if (t && t.id === 'hl-body') Cl.hlUp = t.scrollTop + t.clientHeight < t.scrollHeight - 12; }, true);
   const boot = () => {
-    const app = document.getElementById('app'); if (app) app.remove();
+    document.documentElement.classList.add('mp-client');
     Cl.anchor = document.createComment('mp'); document.body.insertBefore(Cl.anchor, document.body.firstChild);
     if (Cl.name && params.get('name') !== '') { /* remembered name: still ask, prefilled */ }
     joinScreen();
@@ -11902,8 +11980,8 @@ const esc = s => String(s == null ? '' : s).replace(/[&<>"]/g, c => ({ '&': '&am
 window.addEventListener("unhandledrejection", e => console.error("Unhandled: " + ((e.reason && e.reason.stack) || e.reason)));
 const store = {
   get(k) { try { return JSON.parse(localStorage.getItem('drogue:' + k)); } catch (e) { return null; } },
-  set(k, v) { try { localStorage.setItem('drogue:' + k, JSON.stringify(v)); } catch (e) { /* storage unavailable */ } },
-  del(k) { try { localStorage.removeItem('drogue:' + k); } catch (e) { /* ignore */ } },
+  set(k, v) { if (window.MP && MP.client && /^(campaign|run|floorStart)$/.test(k)) return; try { localStorage.setItem('drogue:' + k, JSON.stringify(v)); } catch (e) { /* storage unavailable */ } },   // D915: a joined page plays the host's campaign, never saves it over its own
+  del(k) { if (window.MP && MP.client && /^(campaign|run|floorStart)$/.test(k)) return; try { localStorage.removeItem('drogue:' + k); } catch (e) { /* ignore */ } },
 };
 // D365: Rulebook (PDF) and keyword cheat-sheet links. Fill in the URLs when the documents exist (shared with the Workshop).
 const DOC_LINKS = { rulebook: 'https://claude.ai/artifact/4uDYzt1C1krwTRQHkcceRu', cheat: 'https://claude.ai/artifact/1sW3u9GXYddX9ysV2TZ9sx' };
@@ -12463,7 +12541,7 @@ function heroDef() {
 const crHp = lvl => { const da = derivedAttrs(); if (lvl !== 0 && CR.major && CR.major.attr) applyPoint(da.v, da.p, CR.major.attr); return C.maxHp({ attrs: da.v, cls: CR.cls, level: lvl == null ? 1 : lvl }); };
 
 function renderCreate() {
-  G = null;
+  G = null; UI.screen = 'create';   // D915: which screen is up (online: create and town run on every page at once)
   const steps = [['settings', 'Settings'], ['class', 'Class'], ['draft', 'Draft'], ['attrs', 'Attributes'], ['major', 'Level 1'], ['review', 'Review']];
   const idx = steps.findIndex(s => s[0] === CR.step);
   const camp = store.get('campaign');
@@ -12552,6 +12630,7 @@ function renderCreate() {
     <p style="color:var(--rail-soft);font-size:calc(12px * var(--ts));margin-top:28px">Data built ${esc(D.built)} from ${esc(Object.values(D.sources).join(', '))}.</p>
   </div></div>`;
   wireCreate();
+  if (window.MP && MP.client && MP.createDecorate) MP.createDecorate(root, CR);   // D915: a joined page builds one hero and sends it to the table
 }
 function wireCreate() {
   const on = (sel, fn) => { const el = root.querySelector(sel); if (el) el.onclick = fn; };
@@ -12593,8 +12672,11 @@ function wireCreate() {
     const sv = root.querySelector('#cr-seed').value.trim();
     const seed = sv ? (parseInt(sv, 10) >>> 0) || hashStr(sv) : ((Date.now() ^ (Math.random() * 1e9)) >>> 0);
     const go = () => {
-      const defs = (CR.party || []).concat([heroDef()]);   // D914: hero 1 leads; the rest sit in seats 1..n-1
-      const camp = DK.newCampaign(defs[0], seed, CR.cfg, defs.slice(1)); CR.party = [];
+      const own = (CR.party || []).concat([heroDef()]);   // D914: hero 1 leads; the rest sit in seats 1..n-1
+      const extra = window.MP && MP.host && MP.lobbyDefs ? MP.lobbyDefs() : [];   // D915: the heroes the online players built, after the host's
+      const defs = own.concat(extra.map(x => x.def));
+      const camp = DK.newCampaign(defs[0], seed, Object.assign({}, CR.cfg, { heroes: defs.length }), defs.slice(1)); CR.party = [];
+      if (window.MP && MP.host && MP.seatPlayers) MP.seatPlayers(own.length, extra.map(x => x.name));
       if (CR.startLevel > 1) { for (const hh of DK.allHeroes(camp)) { DK.autoLevel(hh, CR.startLevel, camp); DK.adjustFiller(hh); } DK.log(camp, `Testing: the hero${camp.party ? 'es start' : ' starts'} at level ${CR.startLevel} (automatic picks).`); }
       store.set('campaign', camp); store.del('run');
       // QoL (D441): a proper town phase before the first Run – spend attribute cards, check
@@ -12650,7 +12732,7 @@ function resumeCampaign() {
   else { camp.status = 'town'; renderTown(camp); }
 }
 function startGame(camp, S, resumed) {
-  closeModal();
+  closeModal(); UI.screen = 'play';
   CAMP = camp;
   UI.sel.clear(); UI.inspect = null; UI.pickHex = null; UI.view = null;
   G = new E.Game(S, io, camp);
@@ -12741,6 +12823,7 @@ function rogueNext() {
   runReportScreen(camp);
 }
 function runReportScreen(camp) {
+  UI.screen = 'report';
   const r = DK.runReport(camp), runs = store.get('rogueRuns') || [];
   document.documentElement.style.setProperty('--hand-h', '0px');
   const row = x => `<tr><td>${esc(x.date || '')}</td><td>${esc(x.name)} the ${esc(x.cls)}</td><td>${x.won ? '<b>WON</b>' : x.cause === 'fallen' ? 'fell' : 'ended (' + esc(x.cause) + ')'}</td><td>floor ${x.floor}</td><td>level ${x.level}</td><td>${x.kills} kills</td></tr>`;
@@ -14035,16 +14118,42 @@ const TOWN = { tab: 'market', slot: 'all', busy: false, crude: false };
 const itemSlot = it => it.cat === 'Consumable' ? 'Consumable' : it.cat === 'Weapon' ? 'Weapon' : it.cat === 'Off-hand' ? 'Off-hand' : it.cat === 'Armour' ? 'Chest' : (it.slot || it.cat || 'Other');
 // D873 (Jason, 14 Dec): the Town opens with the hero's card (the one that shows on hover in the dungeon), full HP, and the gold large beside it
 function townHeroCard(h) { const hp = C.maxHp(h); return heroHTML(Object.assign({}, h, { hp, maxHp: hp })); }
+// D915: every Town action by name, so an online player's action can be sent to the host and applied there to the shared campaign
+const TOWN_OPS = {
+  buy: (camp, id) => DK.buy(camp, id, false),
+  crude: (camp, id) => {
+    const h = camp.hero, err = DK.buy(camp, id, true), it = C.ITEMS[id];
+    if (!err && camp.scenarioNo === 0 && it.cat !== 'Consumable') { // before the first Run: into an empty slot
+      const sl = DK.slotFor(it), empty = sl === 'hand' ? !h.gear.hand1 || !h.gear.hand2 : sl && !h.gear[sl] && !(sl === 'off' && h.gear.main && C.ITEMS[h.gear.main].hands === 2);
+      if (empty) DK.equip(h, id);
+    }
+    return err;
+  },
+  hire: (camp, id) => DK.hire(camp, id),
+  retain: camp => DK.retain(camp),
+  release: camp => { DK.release(camp, 'let go'); return null; },
+  sell: (camp, id) => DK.sell(camp, id),
+  equip: (camp, id) => DK.equip(camp.hero, id),
+  unequip: (camp, id) => { const m = DK.unequip(camp.hero, id); return m ? { note: m } : null; },
+  cash: (camp, id, st) => DK.cashIn(camp, id, st),
+};
+// the host checks first that a shared thing is still there (Jason, 21 Dec: one copy; the second buyer is told and sees the market refreshed)
+function townGone(camp, op, id) {
+  if (op === 'buy' && !camp.market.includes(id)) return `${(C.ITEMS[id] || {}).name || id} has already been bought by another player. The market is updated.`;
+  if (op === 'hire' && !DK.ensureAllies(camp).display.includes(id)) return `${DK.hireName(id)} has already been hired by another player. For Hire is updated.`;
+  return null;
+}
 function renderTown(camp) {
   if ((camp.pendingMoves || []).length && !TOWN.busy && !TOWN.ack && !(camp.debrief && !camp.debrief.done) && !DK.townEventDue(camp)) {   // playtest 14 Dec: never over the debrief or the Town Event (one modal replaced the other)
     TOWN.ack = true; setTimeout(() => showMoves(camp).then(() => { TOWN.ack = false; store.set('campaign', camp); }), 0); }   // D844
-  CAMP = camp; G = null;
-  if (camp.debrief && !camp.debrief.done) { debriefScreen(camp); return; }
+  CAMP = camp; G = null; UI.screen = 'town';
+  if (camp.debrief && !camp.debrief.done) { UI.screen = 'debrief'; debriefScreen(camp); return; }
   document.documentElement.style.setProperty('--hand-h', '0px');
   if (camp.status !== 'town') camp.status = 'town';
   // Campaign System 8.2 (D804): the Town Event comes first (one town card per visit, none before the first scenario), then the market refresh
   DK.ensureTown(camp);
   if (DK.townEventDue(camp)) {
+    UI.screen = 'townEvent';
     if (!TOWN.busy) {
       TOWN.busy = true; root.innerHTML = '<div class="create"><div class="inner"><h1>Town</h1><p class="lede">A town card is drawn…</p></div></div>';
       const tio = { ask: io.ask, die: () => 1 + Math.floor(C.rand(camp) * 6), show: (title, text, tag, id) => io.ask(`Town Event: ${title}`, `${tag ? tag + ' · ' : ''}${text}`, [{ label: 'OK', value: true }], id ? { pic: id } : undefined) };   // 19 Dec: the town card's picture
@@ -14132,26 +14241,23 @@ function renderTown(camp) {
   if (window.CF) try { CF.autofit(root, { grow: 1.6 }); } catch (e) {}   // D871: the item cards' text fits its box
   const msg = t => { const el = root.querySelector('#tw-msg'); if (el) el.textContent = t || ''; };
   const redo = e => { if (e) msg(e); else { save(); renderTown(camp); } };
+  const act = (op, ...args) => {   // D915: online, a joined page sends the action to the host
+    if (window.MP && MP.client && MP.townSend) { MP.townSend(op, args, camp.hero.seat || 0); return; }
+    const r = TOWN_OPS[op](camp, ...args);
+    if (r && r.note) { save(); renderTown(camp); msg(r.note); } else redo(r);
+  };
   root.querySelectorAll('[data-ttab]').forEach(b => b.onclick = () => { TOWN.tab = b.dataset.ttab; renderTown(camp); });
   root.querySelectorAll('[data-tslot]').forEach(b => b.onclick = () => { TOWN.slot = b.dataset.tslot; renderTown(camp); });
-  root.querySelectorAll('[data-tbuy]').forEach(b => b.onclick = e => { e.stopPropagation(); redo(DK.buy(camp, b.dataset.tbuy, false)); });
-  root.querySelectorAll('[data-thire]').forEach(b => b.onclick = e => { e.stopPropagation(); redo(DK.hire(camp, b.dataset.thire)); });   // D885
-  root.querySelectorAll('[data-tretain]').forEach(b => b.onclick = e => { e.stopPropagation(); redo(DK.retain(camp)); });
-  root.querySelectorAll('[data-trelease]').forEach(b => b.onclick = e => { e.stopPropagation(); DK.release(camp, 'let go'); redo(null); });
+  root.querySelectorAll('[data-tbuy]').forEach(b => b.onclick = e => { e.stopPropagation(); act('buy', b.dataset.tbuy); });
+  root.querySelectorAll('[data-thire]').forEach(b => b.onclick = e => { e.stopPropagation(); act('hire', b.dataset.thire); });   // D885
+  root.querySelectorAll('[data-tretain]').forEach(b => b.onclick = e => { e.stopPropagation(); act('retain'); });
+  root.querySelectorAll('[data-trelease]').forEach(b => b.onclick = e => { e.stopPropagation(); act('release'); });
   root.querySelectorAll('[data-tfold]').forEach(b => b.onclick = () => { TOWN.crude = !TOWN.crude; renderTown(camp); });
-  root.querySelectorAll('[data-tcrude]').forEach(b => b.onclick = e => {
-    e.stopPropagation();
-    const id = b.dataset.tcrude, err = DK.buy(camp, id, true), it = C.ITEMS[id];
-    if (!err && camp.scenarioNo === 0 && it.cat !== 'Consumable') { // before the first Run: into an empty slot
-      const sl = DK.slotFor(it), empty = sl === 'hand' ? !h.gear.hand1 || !h.gear.hand2 : sl && !h.gear[sl] && !(sl === 'off' && h.gear.main && C.ITEMS[h.gear.main].hands === 2);
-      if (empty) DK.equip(h, id);
-    }
-    redo(err);
-  });
-  root.querySelectorAll('[data-tsell]').forEach(b => b.onclick = e => { e.stopPropagation(); redo(DK.sell(camp, b.dataset.tsell)); });
-  root.querySelectorAll('[data-teq]').forEach(b => b.onclick = e => { e.stopPropagation(); redo(DK.equip(h, b.dataset.teq)); });
-  root.querySelectorAll('[data-tun]').forEach(b => b.onclick = e => { e.stopPropagation(); const um = DK.unequip(h, b.dataset.tun); save(); renderTown(camp); if (um) msg(um); });
-  root.querySelectorAll('[data-tcash]').forEach(b => b.onclick = e => { e.stopPropagation(); const [id, st] = b.dataset.tcash.split('|'); redo(DK.cashIn(camp, id, st)); });
+  root.querySelectorAll('[data-tcrude]').forEach(b => b.onclick = e => { e.stopPropagation(); act('crude', b.dataset.tcrude); });
+  root.querySelectorAll('[data-tsell]').forEach(b => b.onclick = e => { e.stopPropagation(); act('sell', b.dataset.tsell); });
+  root.querySelectorAll('[data-teq]').forEach(b => b.onclick = e => { e.stopPropagation(); act('equip', b.dataset.teq); });
+  root.querySelectorAll('[data-tun]').forEach(b => b.onclick = e => { e.stopPropagation(); act('unequip', b.dataset.tun); });
+  root.querySelectorAll('[data-tcash]').forEach(b => b.onclick = e => { e.stopPropagation(); const [id, st] = b.dataset.tcash.split('|'); act('cash', id, st); });
   root.querySelectorAll('[data-tnext]').forEach(b => b.onclick = () => { camp.next = b.dataset.tnext; save(); renderTown(camp); });
   root.querySelectorAll('[data-flag]').forEach(b => b.onclick = ev => { ev.stopPropagation(); toggleFlag(b.dataset.flag); renderTown(camp); });
   wireFlagNotes(root);
@@ -14168,6 +14274,8 @@ function renderTown(camp) {
     const seed = sv ? (parseInt(sv, 10) >>> 0) || hashStr(sv) : null;
     beginScenario(camp, camp.next, seed);
   };
+  if (window.MP && MP.host && MP.campOut) MP.campOut(camp);   // D915: every online player's Town shows the shared campaign
+  if (window.MP && MP.client && MP.townDecorate) MP.townDecorate(root, camp);
 }
 
 // Put everything back in the window: scroll to the top, re-fit the board.
@@ -14220,10 +14328,29 @@ window.__mpHooks = {
       const a = S.figs[S.activeHero] || G.hero;
       if (S.status === 'playing') return { phase: 'play', heroes: hs.map(h => ({ seat: seatOf(h), name: h.name })), ownerSeat: seatOf(a) };
     }
-    if (CAMP && CAMP.hero) return { phase: 'town', heroes: DK.allHeroes(CAMP).slice().sort((a, b) => seatOf(a) - seatOf(b)).map(h => ({ seat: seatOf(h), name: h.name })), ownerSeat: seatOf(CAMP.hero) };
-    return { phase: 'setup', heroes: [], ownerSeat: null };
+    if (CAMP && CAMP.hero && UI.screen !== 'create') return { phase: UI.screen || 'town', heroes: DK.allHeroes(CAMP).slice().sort((a, b) => seatOf(a) - seatOf(b)).map(h => ({ seat: seatOf(h), name: h.name })), ownerSeat: seatOf(CAMP.hero) };
+    return { phase: 'create', heroes: [], ownerSeat: null };
   },
+  screen: () => UI.screen,
   tipFor: el => tipFor(el),
+  // lobby: the host's settings for a joined page's own character creation
+  lobbyCfg: () => ({ cfg: Object.assign({}, CR.cfg, { heroes: 1 }), startLevel: CR.startLevel || 1 }),
+  clientCreate(lc) { closeModal(); CR.cfg = Object.assign({}, CR.cfg, lc.cfg, { heroes: 1 }); CR.startLevel = lc.startLevel || 1; CR.party = []; if (CR.step === 'settings') CR.step = 'class'; renderCreate(); },
+  heroDef: () => heroDef(),
+  // town: the host applies a player's action to the shared campaign; a joined page shows its own hero's Town
+  townApply(seat, op, args) {
+    if (!CAMP || UI.screen !== 'town' || !TOWN_OPS[op]) return { err: 'The table is not in Town.' };
+    const gone = townGone(CAMP, op, args[0]); if (gone) return { err: gone, gone: true };
+    const lead = CAMP.hero.seat || 0; if (seat !== lead) DK.switchLead(CAMP, seat);
+    let r; try { r = TOWN_OPS[op](CAMP, ...args); } finally { if ((CAMP.hero.seat || 0) !== lead) DK.switchLead(CAMP, lead); }
+    store.set('campaign', CAMP); renderTown(CAMP);
+    return r && r.note ? { note: r.note } : { err: r || null };
+  },
+  clientTown(camp, seat) { const c = JSON.parse(JSON.stringify(camp)); c.pendingMoves = []; if ((c.hero.seat || 0) !== seat && DK.allHeroes(c).some(x => (x.seat || 0) === seat)) DK.switchLead(c, seat); if (!(modalEl && UI.screen === 'town')) closeModal(); renderTown(c); },
+  townMsg(t) { const el = root.querySelector('#tw-msg'); if (el) el.textContent = t || ''; },
+  leaveLocal() { closeModal(); G = null; UI.screen = 'mirror'; root.innerHTML = ''; },
+  rerenderTown() { if (CAMP && UI.screen === 'town') renderTown(CAMP); },   // test hook (test/online_town.js)
+  camp: () => CAMP,   // test hook
   board: k => boardClick(null, k),
   hexAt(svg, x, y) { const pt = svg.createSVGPoint(); pt.x = x; pt.y = y; const p = pt.matrixTransform(svg.getScreenCTM().inverse()); const [fq, fr] = C.fromPixel(p.x, p.y, HEX); const hx = E.hexRound(fq, fr); return C.key(hx[0], hx[1]); },
 };
