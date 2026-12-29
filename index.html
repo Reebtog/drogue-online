@@ -3544,7 +3544,8 @@ E.CONDITIONS = {
     if (C.MONID[p.target]) return !!(S.appeared || {})[p.target] && !Object.values(S.figs).some(f => f.side === 'monster' && f.hp > 0 && f.cardId === p.target) && !esc(p.target);
     return !Object.values(S.figs).some(f => f.side === 'monster' && f.hp > 0 && f.mname === p.target);
   },
-  DECK_EMPTY: (S, p) => { const deck = { MDECK: S.monsterDeck, DDECK: S.dungeonDeck }[p.deck]; return !!deck && deck.length === 0; },
+  DECK_EMPTY: (S, p) => { if (p.deck === 'MDECK' && S.monsterSpent.some(id => id && (C.isReprieve(id) || (C.MONID[id] || {}).tier !== 'Unique'))) return false;   // D1018: the discard pile becomes the deck
+    const deck = { MDECK: S.monsterDeck, DDECK: S.dungeonDeck }[p.deck]; return !!deck && deck.length === 0; },
   BOARD_CLEAR: S => E.monsters(S).length === 0,
   ALL_HEROES_FALLEN: S => E.heroes(S).length === 0,
   // ---- 9b (2 Dec, docs/Drogue_Goblin_Arc.md section 5). EVENT conditions are true only while the event they name is being handled (S.event), so a trigger
@@ -4448,7 +4449,7 @@ E.Game = class {
   placeMerchant(t) {
     const S = this.S;
     const old = E.merchantKey(S); if (old) delete S.tokens[old];
-    const hk = this.nearestEmpty(this.spawnHexOnTile(t, 1), t.id);
+    let hk = this.nearestEmpty(this.spawnHexOnTile(t, 1), t.id); if (hk && this.merchantBlocks(hk)) hk = this.merchantAside(hk) || hk;
     if (!hk) { this.log('event', 'The Wandering Merchant finds no room and moves on.'); return; }
     S.tokens[hk] = { kind: 'merchant' };
     // D912 (Jason, 21 Dec): it joins the initiative track like any spawned model (no Surprise check) and moves 4 on each of its turns
@@ -4460,21 +4461,31 @@ E.Game = class {
   }
   // D912 (Jason, 21 Dec): on each of its turns it moves 4 hexes along the shortest path towards the dungeon token
   // (through figures, never ending on one or on the stairs). No token on the board: it stays put.
+  // He never ends next to a closed door or on an unexplored exit: no figure may end on his hex, so there he could shut the heroes in (29 Dec, 4 of 90 bot runs)
+  merchantBlocks(k) { const S = this.S, at = C.unkey(k); return C.neighbours(at).concat([at]).some(n => (S.doors || {})[C.key(n[0], n[1])]) || E.unexploredExits(S).some(e => C.key(e.hex[0], e.hex[1]) === k); }
+  merchantFree(k) { const S = this.S, at = C.unkey(k); return E.isFloor(S, ...at) && !E.occupant(S, ...at) && !(S.hexes[k] && S.hexes[k].feature === 'stairs') && !this.merchantBlocks(k); }
+  merchantAside(from) {   // the nearest hex he can stand on without blocking the way
+    const seen = new Set([from]), q = [C.unkey(from)];
+    while (q.length) { const cur = q.shift(), k = C.key(cur[0], cur[1]); if (k !== from && !E.isMerchant(this.S, k) && this.merchantFree(k)) return k; for (const n of C.neighbours(cur)) { const nk = C.key(n[0], n[1]); if (!seen.has(nk) && E.isFloor(this.S, n[0], n[1])) { seen.add(nk); q.push(n); } } }
+    return null;
+  }
+  merchantStepAside(mk) { const S = this.S, k = this.merchantBlocks(mk) && this.merchantAside(mk); if (!k) return; S.tokens[k] = S.tokens[mk]; delete S.tokens[mk]; this.log('event', 'The Wandering Merchant steps aside, so the way on is clear.'); }
   merchantWanders() {
-    const S = this.S, mk = E.merchantKey(S); if (!mk || !S.token) return;
-    const ex = E.unexploredExits(S).find(e => e.tile === S.token.tile && e.side === S.token.side); if (!ex) return;
+    const S = this.S, mk = E.merchantKey(S); if (!mk) return; if (!S.token) return this.merchantStepAside(mk);
+    const ex = E.unexploredExits(S).find(e => e.tile === S.token.tile && e.side === S.token.side); if (!ex) return this.merchantStepAside(mk);
     const goal = C.key(ex.hex[0], ex.hex[1]);
     const prev = { [mk]: null }, q = [C.unkey(mk)];
     while (q.length && !(goal in prev)) {
       const cur = q.shift();
       for (const n of C.neighbours(cur)) { const nk = C.key(n[0], n[1]); if (nk in prev || (nk !== goal && !E.isFloor(S, n[0], n[1]))) continue; prev[nk] = C.key(cur[0], cur[1]); q.push(n); }
     }
-    if (!(goal in prev)) return;
+    if (!(goal in prev)) return this.merchantStepAside(mk);
     const path = [goal]; while (prev[path[0]] !== null) path.unshift(prev[path[0]]);
-    const free = k => E.isFloor(S, ...C.unkey(k)) && !E.occupant(S, ...C.unkey(k)) && !(S.hexes[k] && S.hexes[k].feature === 'stairs');
+    const free = k => this.merchantFree(k);
     let to = mk;
     for (let i = Math.min(4, path.length - 1); i >= 1; i--) if (free(path[i])) { to = path[i]; break; }
     if (to !== mk) { S.tokens[to] = S.tokens[mk]; delete S.tokens[mk]; this.log('event', 'The Wandering Merchant moves towards the dungeon token.'); }
+    else this.merchantStepAside(mk);
   }
   // The shop: buy from the stock or the Crude items, sell anything carried, at town prices (K.buy / K.sell on a stand-in campaign)
   merchantShop(h) {
@@ -4847,10 +4858,24 @@ E.Game = class {
 
   // ------------------------------------------------------------ monsters appear
   // Draw from the monster deck (D174). A villain drawn while one is in play goes back
-  // under the deck and another is drawn (D134). Empty deck: nothing appears.
+  // under the deck and another is drawn (D134).
+  // D1018: the monster deck never runs out: slain monsters wait in the discard pile (monsterSpent), which is shuffled into a new deck as soon as no card is
+  // left to draw. Slain Uniques stay out. The token (monsterReshuffled) marks it: the whole deck is sorted at the end of the scenario (D833).
+  refillMonsterDeck(villainIn) {
+    const S = this.S, uni = id => !C.isReprieve(id) && (C.MONID[id] || {}).tier === 'Unique';
+    if (S.noMonsterDeck || S.monsterDeck.some(id => !(villainIn && uni(id)))) return false;   // noMonsterDeck: the test table, where nothing arrives on its own
+    const back = S.monsterSpent.filter(id => id && !uni(id)); if (!back.length) return false;
+    S.monsterSpent = S.monsterSpent.filter(uni); S.monsterDeck = S.monsterDeck.concat(C.shuffle(S, back)); S.monsterReshuffled = true;
+    this.log('deck', `The monster deck runs out: the discard pile is shuffled into a new monster deck (${back.length} card${back.length === 1 ? '' : 's'}; D1018).`); return true;
+  }
   drawMonsterCard() {
+    const S = this.S, id = this.drawMonsterCard1();
+    this.refillMonsterDeck(false); return id;   // the last card was drawn: reshuffle at once, so the deck always has something in it
+  }
+  drawMonsterCard1() {
     const S = this.S;
     const villainIn = E.monsters(S).some(m => C.MON[m.mname].tier === 'Unique');
+    this.refillMonsterDeck(villainIn);   // nothing was slain yet when the last card went, or only a villain that cannot appear now is left
     for (let i = 0; i < S.monsterDeck.length + 1; i++) {
       const id = S.monsterDeck.pop();
       if (!id) return null;
@@ -5493,6 +5518,7 @@ E.Game = class {
   // ------------------------------------------------------------ reactions
   // Offers held reaction cards whose trigger matches. Returns a value the
   // caller understands (focus count, reduce amount, etc).
+  async riposte(def, att, r) { const n = E.stat(this.S, def, r.stat); this.log('react', `Riposte: ${att.name} takes ${n} damage.`); await this.damage(att, n, { ignoreArmour: true, src: 'Riposte', attacker: def }); }
   async offerReactions(h, triggers, ctx) {
     if (h.side !== 'hero' || !h.hand.length || h.deb.stun) return ctx.check ? 0 : null;
     const elig = h.hand.filter(c => { const cd = E.card(c); if (cd.type !== 'Reaction') return false; const p = C.parseCard(cd); return triggers.includes(p.trigger) && !p.needsAlly && E.reactFits(p, ctx.facts) && this.reactNeedsOk(h, p); });
@@ -7172,7 +7198,11 @@ E.Game = class {
     if (counter && def.deb.noReact) { counter = false; this.log('combat', `${def.name} cannot counter attack (until the end of its next turn).`); }
     if (!hit) S.stats[statMiss]++; else S.stats[statAdd]++;
     // A2, ATTACKED (misses): an attack against you misses
-    if (!hit && def.side === 'hero' && def.hp > 0 && S.status === 'playing') await this.offerReactions(def, ['attacked'], { vs: att, prompt: `${att.name}'s ${spec.name} misses you. React?`, facts: E.reactFacts(S, def, att, { outcome: 'miss', reach: spec.spell ? 'spell' : spec.ranged ? 'ranged' : 'melee', ranged: !!spec.ranged, magic: E.isMagic(spec) }) });
+    if (!hit && def.side === 'hero' && def.hp > 0 && S.status === 'playing') {   // D1016: a miss also "deals no damage" (Riposte): one prompt for both, and a second one only after another Reaction was played
+      const hand0 = def.hand.length, rm = await this.offerReactions(def, ['attacked', 'noDamage'], { vs: att, prompt: `${att.name}'s ${spec.name} misses you. React?`, facts: E.reactFacts(S, def, att, { outcome: 'miss', reach: spec.spell ? 'spell' : spec.ranged ? 'ranged' : 'melee', ranged: !!spec.ranged, magic: E.isMagic(spec) }) });
+      if (rm && rm.k === 'riposte') await this.riposte(def, att, rm);
+      else if (def.hand.length < hand0 && def.hp > 0 && att.hp > 0 && S.status === 'playing') { const r2 = await this.offerReactions(def, ['noDamage'], { vs: att, prompt: `${att.name}'s attack dealt no damage. React?` }); if (r2 && r2.k === 'riposte') await this.riposte(def, att, r2); }
+    }
     if (hit && o.out) o.out.hit = true;
     // ---- attacker star
     const starFx = [], castFull = !cast || castRes === 'success';
@@ -7296,7 +7326,7 @@ E.Game = class {
       if (castFull && att.side === 'monster' && spec.attack && spec.attack.drainAll && att.hp > 0) { const got = Math.max(0, hpBefore - Math.max(0, def.hp)); if (got) { att.hp = Math.min(att.maxHp, att.hp + got); this.log('combat', `${att.name} drains ${got} HP.`); } }
       if (def.side === 'hero' && total === 0 && !killed) {
         const rp = await this.offerReactions(def, ['noDamage'], { prompt: `${att.name}'s attack dealt no damage. React?` });
-        if (rp && rp.k === 'riposte') { this.log('react', `Riposte: ${att.name} takes ${E.stat(S, def, rp.stat)} damage.`); await this.damage(att, E.stat(S, def, rp.stat), { ignoreArmour: true, src: 'Riposte', attacker: def }); }
+        if (rp && rp.k === 'riposte') await this.riposte(def, att, rp);
       }
       if (!killed && def.hp > 0) {
         if (cast) await this.castRiders(att, def, starFx.concat(spec.onHit || []), spec); else await this.givenDebuffs(att, def, starFx.concat(spec.onHit || []), spec);
@@ -11338,7 +11368,8 @@ K.finish = function (camp, S, outcome) {
   figs.forEach((fh, i) => { const ch = recs.find(r => (r.seat || 0) === (fh.seat || 0)) || recs[i]; if (ch) { const l = K.heroBack(camp, ch, fh, outcome === 'fallen' || !!fh.fallen); if (fh === h) lost = l; } });
   camp.xp = S.xp;
   // 1–2: unspent XP recorded; survivors go back into the monster deck, undrawn cards stay
-  camp.monsterDeck = S.monsterDeck.slice();
+  // D1018/D833: a deck that ran out and was reshuffled (the token) is sorted whole, like the dungeon deck: its cards are sorted as spent cards below
+  camp.monsterDeck = S.monsterReshuffled ? [] : S.monsterDeck.slice();
   const alive = Object.values(S.figs).filter(f => f.side === 'monster' && f.hp > 0 && !f.called);
   for (const m of alive) camp.monsterDeck.push(m.cardId);
   C.shuffle(camp, camp.monsterDeck);
@@ -11346,7 +11377,7 @@ K.finish = function (camp, S, outcome) {
   // tutorials keep Irontooth, Jason 2 Nov) through the level filter (DL-3 or lower leaves, D844)
   let toPool = 0, toSupply = 0; const upM = [], upV = [];   // D844: UPGRADE / RECRUIT targets go on top after the pools are shuffled
   if (camp.reserveMon == null) camp.reserveMon = 3;
-  for (const id of S.monsterSpent) {
+  for (const id of S.monsterReshuffled ? S.monsterSpent.concat(S.monsterDeck) : S.monsterSpent) {
     if (id === 'RPV-M1') { camp.monsterDeck.push(id); continue; }   // D840: a core Reprieve stays in the deck
     if (id === 'RPV-M2') { camp.reserveMon++; continue; }   // a reserve Reprieve goes back to the reserve
     const m = mon(id);
@@ -12087,7 +12118,7 @@ T.newTable = function (cfg, settings) {
   const S = E.newGame(camp, T.SCEN, { seed, settings: settings || {} });
   openRoom(S);
   S.test = true;
-  S.monsterDeck = []; S.dungeonDeck = []; S.dungeonDiscard = [];   // nothing arrives on its own
+  S.monsterDeck = []; S.noMonsterDeck = true; S.dungeonDeck = []; S.dungeonDiscard = [];   // nothing arrives on its own
   return { camp, S };
 };
 
@@ -15475,7 +15506,7 @@ function renderRail() {
       ${h.inPlay.length ? `<div class="cdlist">${h.inPlay.map(p => `<div class="cd" data-card="${p.id}"><span>In play: ${esc(E.card(p).name)}</span><span class="mono">${p.perm ? (p.perm.stays ? 'stays' : p.tokens + ' tok') : p.buff && p.buff.training ? 'training' : 'buff'}</span>${p.perm && p.perm.activate ? `<button class="btn small" data-permact="${p.uid}" title="${esc(p.perm.activate.label)} (pitch ${p.perm.activate.pitch})">+1</button>` : ''}</div>`).join('')}</div>` : ''}
       <div style="font-size:calc(12px * var(--ts));color:var(--rail-soft);margin-top:4px" data-tip="${esc(h.reserve.map(c => E.card(c).name).join(', '))}">Draft pool ${h.reserve.length}${h.banished.length ? ` · banished this run ${h.banished.length}` : ''}</div>
     </div>
-    <div class="section"><h3>DUNGEON · LEVEL ${S.dungeonLevel}</h3><dl class="kv"><dt>Dungeon deck</dt><dd data-tip="30 cards + 10 per hero (D825): the 24 core cards (15 Monster, 5 Door, 2 Quiet, 2 Accelerate) and the rest from the top of the dungeon pool. Doors and Traps draw another card.">${S.dungeonDeck.length} left · ${S.dungeonDiscard.length} drawn</dd><dt>Monster deck</dt><dd data-tip="Dealt from the monster pool (D174). Drawn from the top.">${S.monsterDeck.length} left</dd><dt>Treasure deck</dt><dd>${S.treasureDeck.length} left · ${S.treasureSpent.length} spent</dd><dt>Threat</dt><dd>${Object.values(S.threat).reduce((a, b) => a + b, 0)} on ${Object.keys(S.threat).length} exits</dd><dt>Monsters</dt><dd>${E.monsters(S).length} in play · ${S.stats.kills.length} slain</dd><dt>Traps · events</dt><dd>T ${E.trapT(S.dungeonLevel)}, D ${E.trapD(S.dungeonLevel)}${S.darkUntil ? ' · Darkness' : ''}</dd></dl></div>
+    <div class="section"><h3>DUNGEON · LEVEL ${S.dungeonLevel}</h3><dl class="kv"><dt>Dungeon deck</dt><dd data-tip="30 cards + 10 per hero (D825): the 24 core cards (15 Monster, 5 Door, 2 Quiet, 2 Accelerate) and the rest from the top of the dungeon pool. Doors and Traps draw another card.">${S.dungeonDeck.length} left · ${S.dungeonDiscard.length} drawn</dd><dt>Monster deck</dt><dd data-tip="Dealt from the monster pool (D174). Drawn from the top. When it runs out, the discard pile (slain monsters, not Uniques) is shuffled into a new deck (D1018).">${S.monsterDeck.length} left · ${S.monsterSpent.length} discarded</dd><dt>Treasure deck</dt><dd>${S.treasureDeck.length} left · ${S.treasureSpent.length} spent</dd><dt>Threat</dt><dd>${Object.values(S.threat).reduce((a, b) => a + b, 0)} on ${Object.keys(S.threat).length} exits</dd><dt>Monsters</dt><dd>${E.monsters(S).length} in play · ${S.stats.kills.length} slain</dd><dt>Traps · events</dt><dd>T ${E.trapT(S.dungeonLevel)}, D ${E.trapD(S.dungeonLevel)}${S.darkUntil ? ' · Darkness' : ''}</dd></dl></div>
     </div>`;
   rail.querySelectorAll('[data-flag]').forEach(b => b.onclick = ev => { ev.stopPropagation(); toggleFlag(b.dataset.flag); renderRail(); renderHand(); });
   rail.querySelectorAll('[data-pile]').forEach(el => el.onclick = () => pileModal(h, el.dataset.pile));
