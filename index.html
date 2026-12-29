@@ -745,6 +745,26 @@ body.testing .modal-back { right: var(--tt-w); }
 .poolwarn { border-left: 5px solid #b3541e; padding-left: 10px }
 .cardpools textarea { width: 100%; max-width: 760px; font: 15px/1.4 monospace }
 .cardpools .field { font-size: calc(18px * var(--ts)); margin-top: 10px }
+/* Card flow (D1015): a page over the page, large text */
+.cflow { position: fixed; inset: 0; z-index: 90; overflow: auto; background: var(--felt-deep); color: var(--rail-ink); font-size: calc(17px * var(--ts)); outline: none }
+.cf-in { max-width: 1500px; margin: 0 auto; padding: 18px max(20px, env(safe-area-inset-right, 0px)) 60px max(20px, env(safe-area-inset-left, 0px)); display: grid; gap: 14px; grid-template-columns: minmax(0, 1fr) } #cf-body, .cf-list { display: grid; gap: 14px; grid-template-columns: minmax(0, 1fr) }
+.cflow h1, .cflow h2, .cflow h3, .cflow p { margin: 0 } .cflow h1 { font: 700 calc(30px * var(--ts)) var(--f-display); color: var(--brass) } .cflow h2 { font: 700 calc(23px * var(--ts)) var(--f-display) } .cflow h2 small, .cflow h3 small { font: 400 calc(16px * var(--ts)) var(--f-body); color: var(--rail-soft); margin-left: 6px } .cflow h3 { font-size: calc(18px * var(--ts)) }
+.cf-top, .cf-step, .cf-lh { display: flex; flex-wrap: wrap; gap: 10px 14px; align-items: center } .cf-gap { flex: 1 } .cf-who { font-size: calc(19px * var(--ts)) } .cflow .btn { font-size: calc(16px * var(--ts)); min-height: 44px }
+.cf-msg, .cf-note { border-left: 5px solid var(--brass); padding: 6px 12px; background: #ffffff0f } .cf-hint { color: var(--rail-soft) }
+.cf-chips { display: flex; flex-wrap: wrap; gap: 8px } .cf-chips button, .cf-line button { font: inherit; color: inherit; background: none; border: 2px solid var(--felt-line); border-radius: 10px; padding: 7px 16px; min-height: 46px } .cf-chips button:hover, .cf-line button:hover { background: #ffffff14 } .cf-chips button[aria-pressed="true"], .cf-line button[aria-current] { background: var(--brass); border-color: var(--brass); color: #1b1608; font-weight: 700 }
+.cf-line { display: flex; gap: 6px; overflow-x: auto; padding-bottom: 6px } .cf-line button { min-width: 62px; padding: 6px 12px; white-space: nowrap; flex: none } .cf-line small { display: block; font-size: calc(14px * var(--ts)); font-weight: 400 }
+.cf-map { overflow-x: auto; background: var(--felt); border-radius: 12px; padding: 8px } .cf-map svg { display: block; width: 100%; min-width: 900px; max-height: 74vh; font-family: var(--f-body) } .cf-map.story svg { min-width: 0; max-width: none; max-height: none }
+.cf-box .bg { fill: var(--paper); stroke: var(--ink); stroke-width: 1.5 } .cf-box text { fill: var(--ink) } .cf-box .nm { font: 700 25px var(--f-body) } .cf-box .ct { font: 700 46px var(--f-body) } .cf-box .io { font: 400 21px var(--f-body); fill: var(--ink-soft); white-space: pre } .cf-box[data-pick], .cf-arrow, .cf-n { cursor: pointer } .cf-box.on .bg, .cf-box:focus-visible .bg { stroke: var(--brass); stroke-width: 6 } .cf-box:focus, .cf-n:focus { outline: none }
+.cf-box.outside .bg { fill: none; stroke: var(--rail-soft); stroke-dasharray: 8 7 } .cf-box.outside text { fill: var(--rail-ink) } .cf-box .hb { fill: #a9a08c } .cf-box .hb.now { fill: #16624c }
+.cf-arrow path { fill: none; stroke: #7fb8a4 } .cf-arrow polygon { fill: #7fb8a4 } .cf-arrow .hit { stroke: transparent; stroke-width: 34 } .cf-arrow.dimmed { opacity: .25 } .cf-arrow.on path:not(.hit), .cf-arrow:hover path:not(.hit) { stroke: var(--brass) } .cf-arrow.on polygon, .cf-arrow:hover polygon { fill: var(--brass) }
+.cf-n rect { fill: var(--felt-deep); stroke: #7fb8a4; stroke-width: 2 } .cf-n text { fill: #fff; font: 700 23px var(--f-body); text-anchor: middle } .cf-n.on rect, .cf-n:hover rect, .cf-n:focus-visible rect { stroke: var(--brass); stroke-width: 4 }
+.cf-mv { border: 1px solid var(--felt-line); border-radius: 10px; padding: 12px 16px; display: grid; gap: 8px } .cf-why { display: grid; gap: 4px } .cf-why > b { font-weight: 400; color: var(--rail-soft) } .cf-why > div { display: flex; flex-wrap: wrap; gap: 6px }
+.cf-card { font: inherit; color: var(--ink); background: var(--paper); border: 0; border-radius: 7px; padding: 4px 12px; min-height: 36px; text-align: left } .cf-card:hover { background: #fff; text-decoration: underline } .cf-hover { text-decoration: underline dotted; text-underline-offset: 4px }
+.cflow input[type=search] { font: inherit; padding: 9px 14px; border-radius: 8px; border: 2px solid var(--felt-line); background: var(--felt); color: inherit; min-width: min(420px, 100%) }
+.cf-tw { overflow-x: auto } .cf-tw table { border-collapse: collapse; width: 100%; font-size: inherit } .cf-bar { display: flex; flex-wrap: wrap; gap: 10px 36px } .cf-tw th, .cf-tw td { text-align: left; padding: 6px 12px; border-bottom: 1px solid var(--felt-line); font-size: inherit } .cf-tw .n { text-align: right; font-variant-numeric: tabular-nums } .cf-tw th button { font: inherit; font-weight: 700; color: inherit; background: none; border: 0; padding: 4px 0; text-align: inherit }
+.cf-facts { display: flex; flex-wrap: wrap; gap: 10px 34px } .cf-facts div { display: grid } .cf-facts b { font-size: calc(24px * var(--ts)) } .cf-facts span { color: var(--rail-soft) }
+.story .ln { fill: transparent } .story .ln.alt { fill: #ffffff0c } .story .lb { fill: var(--rail-ink); font-size: 21px } .story .pr { stroke: #7fb8a4; stroke-width: 9; stroke-linecap: round } .story .hp { stroke: var(--brass); stroke-width: 4 } .story polygon, .story circle { fill: var(--brass) } .story .cn, .story .tk { fill: var(--rail-ink); font-size: 18px; text-anchor: middle }
+@media (max-width: 700px) { .cflow { --ts: 1.05 } }
 
 .cfcard{
   
@@ -3465,10 +3485,11 @@ E.newGame = function (camp, scen, opts) {
 
 // D914: the party's hero records in seat order (the campaign's lead hero plus camp.party; seat is kept on each record)
 E.partyDefs = camp => [camp.hero].concat(camp.party || []).filter(Boolean).slice().sort((a, b) => (a.seat || 0) - (b.seat || 0));
+E.isVaultCard = x => !!C.CARDS[x] && C.CARDS[x].type === 'Ally' && !C.CARDS[x].deckAlly; // D729: Vestiges go to the Soul Vault; D735: a class Ally card is a deck card
 E.makeHero = function (S, d, id) {
   id = id || 'H1';
   const inst = cid => ({ uid: 'c' + S.nextId++, id: cid });
-  const isV = x => C.CARDS[x] && C.CARDS[x].type === 'Ally' && !C.CARDS[x].deckAlly; // D729: Vestiges go to the Soul Vault; D735: a class Ally card is a deck card
+  const isV = E.isVaultCard;
   const vaultIds = d.collection.filter(isV);
   const coll = d.collection.filter(x => !isV(x));
   // Filler (D162): a collection below 30 at scenario start is topped up with Filler
@@ -3477,7 +3498,7 @@ E.makeHero = function (S, d, id) {
   while (coll.length < minDeck) coll.push('UNI037');
   const h = {
     id, seat: d.seat || 0, side: 'hero', name: d.name || 'Hero', cls: d.cls, attrs: Object.assign({}, d.attrs), level: d.level || 1, levelUps: d.levelUps || 0, vitality: d.vitality || 0, vitalityHp: d.vitalityHp || 0, lastStat: d.lastStat || null,
-    deck: [], hand: [], discard: [], cooldown: [], inPlay: [], vault: vaultIds.map(inst), souls: 0, reserve: d.draftPool.filter(x => !isV(x)).map(inst), banished: [], exiled: [],
+    deck: [], hand: [], discard: [], cooldown: [], inPlay: [], vault: vaultIds.map(inst), souls: 0, reserve: d.draftPool.map(inst), banished: [], exiled: [],
     gear: Object.assign({}, d.gear), consumables: d.consumables.slice(), pack: d.pack.slice(), gold: d.gold || 0,
     tokens: { focus: 0, will: 0, explore: 0, ward: 0, rage: 0 }, fp: 0, deb: {}, armourMod: 0, attrPoints: 0, attrProg: Object.assign({ STR: 0, DEX: 0, MAG: 0, FLOW: 0, PERC: 0 }, d.attrProg || {}),
     q: 0, r: 0, movedThisTurn: false, exhausted: {}, itemUses: {},
@@ -8558,9 +8579,9 @@ E.Game = class {
       three = h.reserve.splice(0, 3).map(c => c.id);
     }
     if (three.length) {
-      const pick = await this.io.ask(`${major ? 'Major' : 'Minor'} level-up: choose a card`, `Keep 1 (it goes on top of your deck, so it's your next draw). The others ${major ? 'join' : 'go back to'} your draft pool, or you can Banish one of them next.`, three.map(id => ({ label: C.CARDS[id].name, value: id, card: id })));
-      h.deck.push({ uid: 'c' + S.nextId++, id: pick });
-      this.log('level', `${h.name} drafts ${C.CARDS[pick].name} onto the top of the deck.`);
+      const pick = await this.io.ask(`${major ? 'Major' : 'Minor'} level-up: choose a card`, `Keep 1 (it goes on top of your deck, so it's your next draw${three.some(E.isVaultCard) ? '; a Vestige goes to your Soul Vault' : ''}). The others ${major ? 'join' : 'go back to'} your draft pool, or you can Banish one of them next.`, three.map(id => ({ label: C.CARDS[id].name, value: id, card: id })));
+      const toVault = E.isVaultCard(pick); (toVault ? h.vault = h.vault || [] : h.deck).push({ uid: 'c' + S.nextId++, id: pick }); // D720: a drafted Vestige goes to the Soul Vault, not the deck
+      this.log('level', `${h.name} drafts ${C.CARDS[pick].name} ${toVault ? 'into the Soul Vault' : 'onto the top of the deck'}.`);
       const rest = three.filter((x, i) => i !== three.indexOf(pick));
       let ban = null;
       if (rest.length) ban = await this.io.ask('Banish?', 'You may Banish one of the cards you didn\'t keep (removed for good).', [{ label: 'Banish none', value: null }].concat(rest.map(id => ({ label: `Banish ${C.CARDS[id].name}`, value: id, card: id }))));
@@ -11285,7 +11306,7 @@ K.topUpPool = function (camp) {
 K.heroBack = function (camp, ch, h, fell) {
   // hero state back into the campaign (reset: full HP, tokens gone, all cards back)
   // D576: a CD-infinity card is removed from the game when played (h.exiled) and returns after the scenario, so it goes back into the collection
-  const all = [].concat(h.deck, h.hand, h.discard, h.cooldown, h.inPlay, h.exiled || []).map(c => c.id);
+  const all = [].concat(h.deck, h.hand, h.discard, h.cooldown, h.inPlay, h.exiled || [], h.vault || []).map(c => c.id);   // D1015: the Soul Vault too, or the Soulbinder loses her Vestiges
   ch.collection = all;
   ch.draftPool = h.reserve.map(c => c.id);
   ch.banished = (ch.banished || []).concat(h.banished || []);
@@ -11717,7 +11738,7 @@ K.townAct = async function (ctx, a) {
     }
     case 'LOOK_REORDER': {
       const deck = camp.monsterDeck, n = Math.min(a.count, deck.length), rest = deck.slice(deck.length - n).reverse(), order = [];   // rest[0] is the top card
-      while (rest.length > 1) { const v = await io.ask(name, `Choose card ${order.length + 1} of ${n} from the top of the monster deck.`, rest.map((id, i) => ({ label: C.MONID[id].name, value: i }))); order.push(rest.splice(rest[v] ? v : 0, 1)[0]); }
+      while (rest.length > 1) { const v = await io.ask(name, `Choose card ${order.length + 1} of ${n} from the top of the monster deck.`, rest.map((id, i) => ({ label: C.isReprieve(id) ? 'Reprieve' : C.MONID[id].name, value: i }))); order.push(rest.splice(rest[v] ? v : 0, 1)[0]); }
       order.push(...rest); deck.splice(deck.length - n, n, ...order.reverse()); K.log(camp, `${name}: the top ${n} monster cards are put back in a new order.`); return;
     }
     case 'MARKET_DISCOUNT': {
@@ -11841,6 +11862,186 @@ K.autoLevel = function (h, target, R) {
   }
   return h;
 };
+})();
+
+
+// Card flow (D1015): what every card did in a campaign. Nothing is noted down by hand at each move: DF counts where every card is before and after each step and
+// records the differences, so a move cannot be missed, and playing the moves back from the start always gives the campaign as it stands (test/flow_rec.js).
+//   camp.flow = { v, late?, start: { place: 'ID ID*3 ...' }, why: [text], steps: [{ k, no, scn, out, dl, lvl, use }], mv: ['step|round|id|from|to|n|why'] }
+//   k: start | town | prep (before a scenario) | play | end (after a scenario). In a scenario the moves wait in S.flow, so Undo takes them back too; K.finish adds them.
+// A place is '<kind>.<name>', a hero's is 'h<seat>.<name>'; 'x' is outside every deck and pool (cards still to come, broken, out of the game).
+(function () {
+'use strict';
+const C = window.DC, E = window.DE, K = window.DK, D = window.DROGUE_DATA, F = window.DF = { off: false };
+const states = new WeakMap();   // flow object -> the state after its last move
+let notes = [], depth = 0;
+
+// ---------------------------------------------------------------- where every card is
+F.count = function (camp, S) {
+  const st = {}, put = (pl, ids) => { const o = st[pl] = st[pl] || {}; for (const c of ids || []) { const id = c && (c.id || c); if (typeof id === 'string') o[id] = (o[id] || 0) + 1; } };
+  const figs = S ? Object.values(S.figs) : [];
+  for (const r of K.allHeroes(camp)) {
+    const s = 'h' + (r.seat || 0) + '.', f = S && (figs.find(x => x.side === 'hero' && (x.seat || 0) === (r.seat || 0)) || (S.fallenHero && (S.fallenHero.seat || 0) === (r.seat || 0) ? S.fallenHero : null));
+    if (f) {
+      const seen = new Set(), once = l => (l || []).filter(c => !seen.has(c.uid) && seen.add(c.uid));   // a card waiting for the set-up is listed twice for a moment
+      for (const z of ['deck', 'hand', 'discard', 'cooldown', 'inPlay', 'exiled', 'vault', 'setupCards']) put(s + 'deck', once(f[z]));
+      put(s + 'draft', f.reserve); put(s + 'banished', r.banished); put(s + 'banished', f.banished);
+    } else { put(s + 'deck', r.collection); put(s + 'draft', r.draftPool); put(s + 'banished', r.banished); }
+    put(s + 'used', r.cashedIn);
+    put('i.hero', K.heroItems(f || r).filter(id => !(C.ITEMS[id] || {}).trophy)); if (r.companion) put('a.hired', [r.companion.id]);
+  }
+  put('m.deck', S ? S.monsterDeck : camp.monsterDeck); put('m.pool', camp.monsterPool); put('m.reserve', camp.monSupply); put('m.villain', camp.villainPool);
+  put('i.deck', S ? S.treasureDeck : camp.treasureDeck); put('i.pool', camp.treasurePool); put('i.reserve', camp.trSupply); put('i.market', camp.market);
+  put('d.deck', S ? S.dungeonDeck : camp.dungeonDeck); put('d.pool', camp.dungeonPool); put('d.reserve', camp.dungeonSupply); put('d.aside', camp.dungeonAside); put('d.discard', S ? S.dungeonDiscard : camp.dungeonDiscard);
+  if (S) { put('m.play', figs.filter(f => f.side === 'monster' && f.hp > 0 && !f.called).map(f => f.cardId)); put('m.spent', S.monsterSpent); put('i.spent', S.treasureSpent); }
+  put('t.deck', camp.townDeck); put('t.deck', camp.townTop); put('t.pool', camp.townPool); put('t.discard', camp.townDiscard); put('t.kept', camp.townKept); put('t.banished', camp.townBanished);
+  const A = camp.allies || {}; put('a.pool', A.pool); put('a.show', A.display); put('a.reserve', A.supply);
+  return st;
+};
+F.KINDS = { h: 'Hero cards', m: 'Monsters', i: 'Treasure', d: 'Dungeon cards', t: 'Town cards', a: 'For Hire' };
+F.PLACES = {
+  h: { x: 'Still to come', draft: 'Draft pool', deck: 'Deck', banished: 'Banished', used: 'Cashed in' },
+  m: { reserve: 'Reserve', pool: 'Monster pool', deck: 'Monster deck', play: 'On the table', spent: 'Defeated', villain: 'Villain pool', x: 'Out of the game' },
+  i: { reserve: 'Reserve', pool: 'Treasure pool', deck: 'Treasure deck', market: 'Market', spent: 'Not kept', hero: 'Heroes', x: 'Used or Crude shop' },
+  d: { reserve: 'Reserve', pool: 'Dungeon pool', deck: 'Dungeon deck', discard: 'Played', aside: 'Set aside', x: 'Out of the game' },
+  t: { pool: 'Town pool', deck: 'Town deck', discard: 'Played', kept: 'Kept face up', banished: 'Banished', x: 'Still to come' },
+  a: { reserve: 'Reserve', pool: 'Ally pool', show: 'For hire', hired: 'Hired', x: 'Out of the game' },
+};
+const kindOf = pl => pl[0], bare = pl => pl.slice(pl.indexOf('.') + 1);
+F.placeName = (kind, pl) => F.PLACES[kind][pl === 'x' ? 'x' : bare(pl)] || pl;
+F.cardName = (kind, id) => ((kind === 'h' ? C.CARDS[id] : kind === 'i' ? C.ITEMS[id] : kind === 'd' ? C.DUNGEON_BY_ID[id] : kind === 't' ? C.TOWN_CARD[id] : kind === 'a' ? K.HIRE(id) : /^RPV/.test(id) ? { name: 'Reprieve' } : C.MONID[id]) || {}).name || id;
+
+// ---------------------------------------------------------------- the difference between two counts
+// how: [[id, from, to, n]]. group: hero cards per hero, the rest per kind.
+const groupOf = pl => pl.slice(0, pl.indexOf('.'));
+F.diff = function (a, b) {
+  const d = {}, out = [];
+  for (const [sign, st] of [[-1, a], [1, b]]) for (const pl in st) { const g = groupOf(pl); for (const id in st[pl]) { const k = g + '|' + id; (d[k] = d[k] || {})[pl] = (d[k][pl] || 0) + sign * st[pl][id]; } }
+  for (const k in d) {
+    const src = [], dst = [], o = d[k], id = k.slice(k.indexOf('|') + 1);
+    for (const pl of Object.keys(o).sort()) if (o[pl] < 0) src.push([pl, -o[pl]]); else if (o[pl] > 0) dst.push([pl, o[pl]]);
+    while (src.length || dst.length) { const s = src[0] || ['x', dst[0][1]], t = dst[0] || ['x', src[0][1]], n = Math.min(s[1], t[1]); out.push([id, s[0], t[0], n]); if (src[0] && !(s[1] -= n)) src.shift(); if (dst[0] && !(t[1] -= n)) dst.shift(); }
+  }
+  return out;
+};
+const apply = (st, [id, from, to, n]) => { if (from !== 'x') { const o = st[from] || (st[from] = {}); if (!(o[id] = (o[id] || 0) - n)) delete o[id]; } if (to !== 'x') { const o = st[to] || (st[to] = {}); o[id] = (o[id] || 0) + n; } };
+F.apply = apply;
+F.copy = st => { const o = {}; for (const p in st) o[p] = Object.assign({}, st[p]); return o; };
+const pack = st => { const o = {}; for (const p in st) { const l = Object.entries(st[p]).map(([id, n]) => (n > 1 ? id + '*' + n : id)); if (l.length) o[p] = l.join(' '); } return o; };
+const unpack = o => { const st = {}; for (const p in o) { st[p] = {}; for (const w of o[p].split(' ')) { const [id, n] = w.split('*'); st[p][id] = +n || 1; } } return st; };
+F.unpack = unpack;
+const line = s => { const p = s.split('|'); return [p[2], p[3], p[4], +p[5]]; };
+function stateOf(fl) { let st = states.get(fl); if (!st) { st = unpack(fl.start); for (const s of fl.mv) apply(st, line(s)); states.set(fl, st); } return st; }
+F.stateOf = stateOf;
+
+// ---------------------------------------------------------------- why
+const WHY = {
+  'h.draft>deck': 'Drafted at a level-up', 'h.deck>draft': 'Back to the draft pool', 'h.x>deck': 'New card', 'h.x>draft': 'New card for the draft pool', 'h.deck>banished': 'Banished', 'h.draft>banished': 'Banished at a level-up', 'h.x>banished': 'Banished at a level-up', 'h.deck>used': 'Cashed in', 'h.deck>x': 'Left the deck', 'h.draft>x': 'Left the draft pool', 'h.banished>draft': 'Brought back',
+  'm.deck>play': 'Spawned', 'm.play>spent': 'Defeated', 'm.deck>spent': 'Spawned and defeated', 'm.play>deck': 'Survived: back into the deck', 'm.x>play': 'Brought in by the scenario', 'm.x>spent': 'Brought in and defeated', 'm.pool>deck': 'Dealt to fill the deck', 'm.reserve>pool': 'Tops up the pool', 'm.reserve>deck': 'The 10th card, one level higher', 'm.villain>deck': 'Joins as the villain', 'm.deck>villain': 'Taken out for this scenario', 'm.spent>pool': 'Defeated: back to the pool', 'm.spent>reserve': 'Too low in level', 'm.spent>villain': 'Defeated: back to the villains', 'm.spent>x': 'Banished', 'm.play>x': 'Left with the scenario', 'm.spent>deck': 'Stays in the deck', 'm.x>deck': 'Added to the deck', 'm.villain>pool': 'Moves into the monster pool', 'm.villain>play': 'Brought in by the scenario', 'm.villain>spent': 'Brought in and defeated', 'm.x>pool': 'Joins the pool', 'm.x>villain': 'Defeated: back to the villains', 'm.reserve>villain': 'Joins the villains',
+  'i.deck>hero': 'Found', 'i.deck>spent': 'Found, not kept', 'i.deck>x': 'Found and used up', 'i.spent>pool': 'Back to the pool', 'i.spent>reserve': 'Too low in level', 'i.pool>deck': 'Dealt to fill the deck', 'i.reserve>pool': 'Tops up the pool', 'i.market>hero': 'Bought', 'i.x>hero': 'Bought or given', 'i.hero>pool': 'Sold', 'i.hero>reserve': 'Sold: too low in level', 'i.hero>x': 'Used, broken or sold back', 'i.market>pool': 'Market refreshed', 'i.pool>market': 'Market refreshed', 'i.pool>hero': 'Given', 'i.reserve>deck': 'New level: dealt to fill the deck', 'i.reserve>market': 'New in the market', 'i.reserve>hero': 'Given', 'i.x>pool': 'Joins the pool', 'i.hero>spent': 'Given up',
+  'd.deck>discard': 'Drawn and played', 'd.discard>deck': 'Stays in the deck', 'd.discard>pool': 'Played: back to the pool', 'd.discard>x': 'Banished', 'd.discard>reserve': 'Back to the reserve', 'd.pool>deck': 'Dealt to fill the deck', 'd.reserve>deck': 'Shuffled in', 'd.reserve>discard': 'Shuffled in and played', 'd.deck>pool': 'Back to the pool', 'd.reserve>pool': 'Joins the pool', 'd.deck>reserve': 'Removed', 'd.deck>aside': 'Set aside for one scenario', 'd.aside>deck': 'Back after the scenario', 'd.x>deck': 'Brought in by the scenario', 'd.x>discard': 'Brought in and played', 'd.x>pool': 'New level', 'd.deck>x': 'Left with the scenario',
+  't.deck>discard': 'Played', 't.discard>deck': 'Reshuffled', 't.deck>banished': 'Played: banished', 't.deck>kept': 'Played: stays face up', 't.kept>banished': 'Banished', 't.x>deck': 'New level', 't.x>pool': 'New level', 't.pool>deck': 'Shuffled in', 't.deck>pool': 'Back to the pool', 't.deck>x': 'Too low in level', 't.discard>pool': 'Back to the pool', 't.x>discard': 'Played',
+  'a.pool>show': 'On offer', 'a.show>pool': 'No longer on offer', 'a.show>hired': 'Hired', 'a.hired>pool': 'Let go', 'a.hired>reserve': 'Fell', 'a.reserve>pool': 'New level',
+};
+// a move's own note from DK.moved counts only when it names the same two places
+const PLACE = [[/villain/, 'villain'], [/reserve|supply/, 'reserve'], [/pool/, 'pool'], [/deck/, 'deck'], [/spent/, 'spent'], [/discard/, 'discard'], [/out of the game|banished/, 'x'], [/aside/, 'aside'], [/hero/, 'hero']];
+const placeOf = s => (PLACE.find(p => p[0].test(s)) || [])[1];
+function whyOf(m, ctx) {
+  const k = kindOf(m[1] === 'x' ? m[2] : m[1]), a = m[1] === 'x' ? 'x' : bare(m[1]), b = m[2] === 'x' ? 'x' : bare(m[2]), key = k + '.' + a + '>' + b;
+  if (m[0] === 'UNI037' && b === 'deck') return 'Filler tops up the deck'; if (m[0] === 'UNI037' && a === 'deck' && b === 'x') return 'Filler is taken out again';
+  if (ctx.why && ctx.why[key]) return ctx.why[key];
+  const nm = F.cardName(k, m[0]), i = notes.findIndex(n => n.name === nm && placeOf(n.from) === a && (placeOf(n.to) === b));
+  if (i >= 0 && k !== 'h') { const w = notes[i].why; notes.splice(i, 1); return w[0].toUpperCase() + w.slice(1); }
+  return WHY[key] || ctx.label || (b === 'x' ? 'Left the game' : a === 'x' ? 'Joined the game' : 'Moved by a card or a rule');
+}
+
+// ---------------------------------------------------------------- recording
+function step(camp, k, extra) {
+  const fl = camp.flow, no = k === 'prep' || k === 'play' ? (camp.scenarioNo || 0) + 1 : (camp.scenarioNo || 0), last = fl.steps[fl.steps.length - 1];
+  if (!last || last.k !== k || last.no !== no) fl.steps.push({ k, no, dl: camp.dl, lvl: camp.hero.level });
+  const s = fl.steps[fl.steps.length - 1]; Object.assign(s, { dl: camp.dl, lvl: camp.hero.level }, extra || {}); return fl.steps.length - 1;
+}
+// a campaign without a record (from before this, or a test) starts one now; `late` says so on the page
+F.ensure = function (camp) {
+  if (!camp.flow) { camp.flow = { v: 1, late: camp.scenarioNo || camp.status === 'playing' ? 1 : undefined, name: camp.hero.name, cls: camp.hero.cls, seed: camp.seed, start: pack(F.count(camp)), why: [], steps: [{ k: 'start', no: camp.scenarioNo || 0, dl: camp.dl, lvl: camp.hero.level }], mv: [] }; }
+  return camp.flow;
+};
+const whyIx = (fl, w) => { let i = fl.why.indexOf(w); if (i < 0) i = fl.why.push(w) - 1; return i; };
+F.mark = function (camp, k, ctx) {
+  if (F.off || !camp || !camp.hero || camp.status === 'playing' && k === 'town') return;
+  const fl = F.ensure(camp), st = stateOf(fl), ms = F.diff(st, F.count(camp)); ctx = ctx || {};
+  if (ms.length) { const at = step(camp, k); for (const m of ms) { fl.mv.push([at, 0, m[0], m[1], m[2], m[3], whyIx(fl, whyOf(m, ctx))].join('|')); apply(st, m); } }
+  notes = [];
+};
+// in a scenario. A card in the middle of being played is nowhere for a moment: unless it is the last count, cards that seem to have left are looked at again next time.
+F.markS = function (camp, S, ctx) {
+  if (F.off || !camp || !S || S.test) return;
+  ctx = ctx || {}; const base = F.ensure(camp); if (!S.flow) S.flow = { mv: [] };
+  let st = states.get(S.flow); if (!st) { st = F.copy(stateOf(base)); for (const s of S.flow.mv) apply(st, line(s)); states.set(S.flow, st); }
+  for (const m of F.diff(st, F.count(camp, S))) { if (m[2] === 'x' && !ctx.last) continue; S.flow.mv.push(['', S.round, m[0], m[1], m[2], m[3], whyOf(m, ctx).replace(/\|/g, '/')].join('|')); apply(st, m); }
+  notes = [];
+};
+F.finish = function (camp, S) {   // the scenario's moves into the campaign
+  F.markS(camp, S, { last: true }); const fl = camp.flow, use = {};
+  for (const [id, u] of Object.entries((S.use || {}).card || {})) if (u.played || u.pitched) use[id] = [u.played || 0, u.pitched || 0];
+  const at = step(camp, 'play', { scn: S.scenario, use });
+  for (const s of S.flow.mv) { const p = s.split('|'); p[0] = at; p[6] = whyIx(fl, p[6]); fl.mv.push(p.join('|')); }
+  states.set(fl, states.get(S.flow)); delete S.flow;
+};
+
+// ---------------------------------------------------------------- the hooks: count before and after everything that moves cards
+const moved = K.moved; K.moved = function (camp, what, name, why) { if (depth && !F.off) notes.push({ name, why, from: arguments[4] || '', to: arguments[5] || '' }); return moved.apply(K, arguments); };
+const wrap = (name, k, ctx, campOf) => {
+  const f = K[name]; if (!f) throw new Error('flow.js: no DK.' + name);
+  K[name] = function (...a) {
+    const camp = campOf ? campOf(a) : a[0], live = !F.off && camp && camp.hero && camp.market && camp.dungeonDeck; if (!live) return f.apply(K, a);
+    const done = r => { depth--; F.mark(camp, k, ctx ? ctx(a, camp) : {}); return r; };
+    if (!depth) F.mark(camp, camp.status === 'playing' ? 'prep' : 'town', {}); depth++;
+    let r; try { r = f.apply(K, a); } catch (e) { depth--; throw e; }
+    return r && r.then ? r.then(done, e => { depth--; throw e; }) : done(r);
+  };
+};
+const nc = K.newCampaign; K.newCampaign = function (...a) { const o = F.off; F.off = true; let c; try { c = nc.apply(K, a); } finally { F.off = o; } if (!o) F.ensure(c); return c; };
+wrap('prepare', 'prep', () => ({ why: { 'd.x>deck': 'New level: joins the deck', 'm.reserve>pool': 'New level, or tops up the pool', 'i.reserve>pool': 'New level, or tops up the pool', 'a.hired>pool': 'No retainer was paid' } }));
+wrap('townEvent', 'town', () => ({}));
+wrap('refreshMarket', 'town', () => ({ why: { 'i.market>x': 'The Travelling Merchant leaves' } }));
+wrap('buy', 'town', a => ({ why: { 'i.x>hero': a[2] ? 'Bought in the Crude shop' : 'Bought' } }));
+wrap('sell', 'town', () => ({ why: { 'i.hero>x': 'Sold back to the Crude shop' } }));
+wrap('cashIn', 'town', () => ({ why: { 'h.deck>draft': 'Cashed in: back to the draft pool' } }));
+wrap('hire', 'town'); wrap('retain', 'town'); wrap('release', 'town');
+wrap('playTownCard', 'town', a => { const n = (C.TOWN_CARD[a[2]] || {}).name; return { label: n, why: { 'i.x>hero': 'From ' + n, 'i.pool>hero': 'From ' + n, 'h.banished>draft': 'Brought back by ' + n } }; });
+wrap('autoLevel', 'town', () => ({ why: { 'h.draft>deck': 'Automatic level-up', 'h.x>deck': 'Automatic level-up', 'h.x>draft': 'Automatic level-up' } }), a => a[2]);
+const fin = K.finish; K.finish = function (camp, S, outcome) {
+  if (F.off || S.test) return fin.apply(K, arguments);
+  F.finish(camp, S); depth++; let r; try { r = fin.apply(K, arguments); } finally { depth--; }
+  camp.flow.steps[camp.flow.steps.length - 1].out = outcome;
+  F.mark(camp, 'end', { why: { 'i.hero>x': 'Used, or Crude gear that broke' } }); return r;
+};
+const ng = E.newGame; E.newGame = function (camp, scen, o) { const S = ng.apply(E, arguments); if (!F.off && camp.market && scen !== (window.DT || {}).SCEN) { const st = states.get(F.ensure(camp)); S.flow = { mv: [] }; if (st) states.set(S.flow, F.copy(st)); F.markS(camp, S, { why: { 'h.x>deck': 'Filler tops up the deck' } }); } return S; };
+const P = E.Game.prototype, lu = P.levelUp, et = P.endHeroTurn;
+P.levelUp = async function (h, major, cost) {
+  if (F.off || !this.S.flow) return lu.apply(this, arguments);
+  F.markS(this.camp, this.S); const r = await lu.apply(this, arguments), w = (major ? 'Major' : 'Minor') + ' level-up';
+  F.markS(this.camp, this.S, { why: { 'h.draft>deck': `${w}: kept`, 'h.draft>banished': `${w}: banished`, 'h.x>deck': `Level ${h.level}: kept 1 of 3`, 'h.x>draft': `Level ${h.level}: joined the draft pool`, 'h.x>banished': `Level ${h.level}: banished` } }); return r;
+};
+P.endHeroTurn = async function () { if (!F.off && this.S.flow) F.markS(this.camp, this.S); return et.apply(this, arguments); };
+
+// the record as it stands, with a scenario that is still being played as its last step (a copy: nothing is added to the campaign)
+F.live = function (camp, S) {
+  const fl = JSON.parse(JSON.stringify(F.ensure(camp))); if (!S || S.test || camp.status !== 'playing') return fl;
+  F.markS(camp, S); const use = {}; for (const [id, u] of Object.entries((S.use || {}).card || {})) if (u.played || u.pitched) use[id] = [u.played || 0, u.pitched || 0];
+  fl.steps.push({ k: 'play', no: (camp.scenarioNo || 0) + 1, scn: S.scenario, dl: camp.dl, lvl: ((S.figs.H1 || S.fallenHero || camp.hero).level), use }); for (const s of S.flow.mv) { const p = s.split('|'); p[0] = fl.steps.length - 1; p[6] = whyIx(fl, p[6]); fl.mv.push(p.join('|')); }
+  return fl;
+};
+// ---------------------------------------------------------------- reading a record back, for the page
+F.read = function (fl) {
+  if (!fl || fl.v !== 1 || !fl.start || !Array.isArray(fl.steps) || !Array.isArray(fl.mv) || !Array.isArray(fl.why)) throw new Error('not a card flow record');
+  const moves = fl.mv.map(s => { const p = s.split('|'), pl = p[3] === 'x' ? p[4] : p[3]; if (p.length !== 7 || !fl.steps[+p[0]]) throw new Error('not a card flow record'); return { step: +p[0], round: +p[1], id: p[2], from: p[3], to: p[4], n: +p[5], why: fl.why[+p[6]] || '', kind: kindOf(pl), group: groupOf(pl) }; });
+  const by = fl.steps.map(() => []); for (const m of moves) by[m.step].push(m);
+  const after = [], st = unpack(fl.start); fl.steps.forEach((s, i) => { for (const m of by[i]) apply(st, [m.id, m.from, m.to, m.n]); after.push(F.copy(st)); });
+  return { fl, moves, by, start: unpack(fl.start), after };
+};
+F.toFile = (camp, extra) => JSON.stringify(Object.assign({ drogue: 'flow', v: 1, saved: new Date().toISOString() }, extra || {}, { flow: F.ensure(camp) }));
 })();
 
 
@@ -12947,8 +13148,8 @@ MP.lobbyDefs = () => [...H.lobby.values()].filter(x => [...H.conns.values()].som
 MP.seatPlayers = (nOwn, names) => { for (let i = 0; i < nOwn; i++) H.seats[i] = H.name; names.forEach((n, j) => { H.seats[nOwn + j] = n; }); ls.set('seats', H.seats); H.lobby.clear(); schedule(); };
 MP.campOut = camp => {
   if (!MP.host) return;
-  const j = JSON.stringify(camp); if (j === H.campJ) return; H.campJ = j;
-  const open = [...H.conns.values()].filter(c => c.conn.open); if (open.length) sendTo(open, { t: 'camp', camp });
+  const j = JSON.stringify(camp, (k, v) => (k === 'flow' ? undefined : v));   /* D1015: the card flow record stays with the host */ if (j === H.campJ) return; H.campJ = j;
+  const open = [...H.conns.values()].filter(c => c.conn.open); if (open.length) sendTo(open, { t: 'camp', camp: JSON.parse(j) });
 };
 function onData(c, d) {
   if (!d || typeof d !== 'object') return;
@@ -13357,6 +13558,149 @@ if (MP.client) {
     joinScreen();
   };
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot); else setTimeout(boot, 0);
+}
+})();
+
+</script>
+<script>
+// The Card flow page (D1015): decks and pools as boxes, moves as arrows, stepped scenario by scenario; every card in a table; one card's own story. Reads a record from flow.js.
+(function () {
+'use strict';
+const F = window.DF, C = window.DC, V = window.DFV = {};
+const esc = s => String(s == null ? '' : s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+// where each box stands (column, row), and which way crowded arrows bend
+const MAP = {
+  h: { x: [0, 0], draft: [0, 1], deck: [1, 0.5], used: [2, 1], banished: [2, 0] },
+  m: { reserve: [0, 0], pool: [1, 0], deck: [2, 0], villain: [0, 1], spent: [1, 1], play: [2, 1], x: [0, 2] },
+  i: { reserve: [0, 0], pool: [1, 0], deck: [2, 0], market: [0, 1], spent: [1, 1], hero: [2, 1], x: [1, 2] },
+  d: { reserve: [0, 0], pool: [1, 0], deck: [2, 0], x: [0, 1], aside: [1, 1], discard: [2, 1] },
+  t: { x: [0, 0], pool: [1, 0], deck: [2, 0], banished: [0, 1], kept: [1, 1], discard: [2, 1] },
+  a: { reserve: [0, 0], pool: [1, 0], show: [2, 0], x: [0, 1], hired: [2, 1] },
+};
+const BW = 270, BH = 124, GX = 185, GY = 96, PAD = 14, TOP = 74;   // TOP: room for the arrows that go over a box
+const scn = id => (C.SCENARIOS[id] || {}).short || (C.SCENARIOS[id] || {}).name || id || '';
+const OUT = { won: 'won', fallen: 'fell', escaped: 'ran out of time' }, STAGE = { start: 'Campaign start', town: 'In town', prep: 'Getting ready', play: 'In the dungeon', end: 'After the scenario' };
+let el, R, st, opt, timer;
+const plural = (n, w) => `${n} ${w}${n === 1 ? '' : 's'}`;
+
+V.open = function (o) {   // { flow, use, title, save(name, text) -> message, onClose }
+  V.close(); opt = o; el = document.createElement('div'); el.className = 'cflow'; el.setAttribute('role', 'dialog'); el.setAttribute('aria-modal', 'true'); el.setAttribute('aria-label', 'Card flow'); el.tabIndex = -1; document.body.appendChild(el);
+  el.addEventListener('keydown', e => { e.stopPropagation(); if (/INPUT|SELECT|TEXTAREA/.test(e.target.tagName)) return; if (e.key === 'Escape') { if (st && st.card) { st.card = null; draw(); } else V.close(); } else if (R && e.key === 'ArrowRight') go(1); else if (R && e.key === 'ArrowLeft') go(-1); });
+  if (o.flow) load(o.flow, o.title); else { R = null; draw(); } el.focus();
+};
+V.close = () => { clearInterval(timer); timer = null; if (el) { el.remove(); el = null; if (opt && opt.onClose) opt.onClose(); } };
+function load(flow, title, note) {
+  R = F.read(flow); R.title = title || `${flow.name || ''} the ${flow.cls || ''}`; const groups = [...new Set(R.after.concat([R.start]).flatMap(s => Object.keys(s).map(p => p.slice(0, p.indexOf('.')))))].sort();
+  R.groups = groups.filter(g => g[0] === 'h').concat(['m', 'i', 'd', 't', 'a'].filter(g => groups.includes(g))); R.stops = {};
+  // whole scenarios: getting ready, the dungeon, what goes back, and the town after it
+  const no = s => (s.k === 'start' ? -1 : s.no), whole = []; R.fl.steps.forEach((s, i) => { const l = whole[whole.length - 1]; if (l && (l.no === no(s) || (l.no === -1 && s.k === 'town' && !R.fl.steps.slice(0, i).some(x => x.k === 'play')))) l.steps.push(i); else whole.push({ no: no(s), steps: [i] }); });
+  R.stops.whole = whole.map(w => { const p = R.fl.steps[w.steps.find(i => R.fl.steps[i].k === 'play')]; return Object.assign(w, { label: w.no < 0 ? 'Start' : String(w.no), long: w.no < 0 ? 'Campaign start' : `Scenario ${w.no}${p ? ': ' + scn(p.scn) + (OUT[p.out] ? ', ' + OUT[p.out] : '') : ''}`, out: p && p.out }); });
+  R.stops.stage = R.fl.steps.map((s, i) => ({ s, i })).filter(x => x.i === 0 || R.by[x.i].length).map(({ s, i }) => ({ no: s.no, steps: [i], out: s.k === 'play' ? s.out : '', label: s.k === 'start' ? 'Start' : `${s.no} ${{ town: 'town', prep: 'ready', play: 'dungeon', end: 'after' }[s.k]}`, long: s.k === 'start' ? 'Campaign start' : s.k === 'town' ? (s.no ? `In town after scenario ${s.no}` : 'In town before scenario 1') : `Scenario ${s.no}: ${STAGE[s.k].toLowerCase()}` }));
+  st = { g: R.groups[0], by: 'whole', at: R.stops.whole.length - 1, tab: 'map', pick: '', q: '', sort: '', desc: true, card: null, msg: note || '' }; draw();
+}
+const stops = () => R.stops[st.by], kind = () => st.g[0], full = p => (p === 'x' ? 'x' : st.g + '.' + p), size = o => Object.values(o || {}).reduce((a, b) => a + b, 0);
+const stateAfter = i => (i < 0 ? R.start : R.after[stops()[i].steps[stops()[i].steps.length - 1]]), movesAt = i => stops()[i].steps.flatMap(s => R.by[s]).filter(m => m.group === st.g);
+const go = d => { const n = Math.max(0, Math.min(stops().length - 1, st.at + d)); if (n !== st.at) { st.at = n; st.pick = ''; draw(); } return n; };
+const attr = id => ({ h: 'data-card', m: 'data-mon', i: 'data-item' }[kind()] && !/^RPV/.test(id) ? ` ${{ h: 'data-card', m: 'data-mon', i: 'data-item' }[kind()]}="${esc(id)}"` : '');
+const cardBtn = (id, n) => `<button type="button" class="cf-card" data-follow="${esc(id)}"${attr(id)}>${esc(F.cardName(kind(), id))}${n > 1 ? ` ×${n}` : ''}</button>`;
+const heroName = g => (R.groups.filter(x => x[0] === 'h').length > 1 ? `Hero ${+g.slice(1) + 1} cards` : F.KINDS.h);
+
+function draw() {
+  if (!el) return; const y = el.scrollTop, a = document.activeElement, was = a && el.contains(a) && a !== el ? (a.id ? '#' + a.id : (x => x && `[${x.name}="${CSS.escape(x.value)}"]`)([...a.attributes].find(x => /^data-/.test(x.name)))) : '', fq = a && a.id === 'cf-q' ? a.selectionStart : -1;
+  el.innerHTML = `<div class="cf-in"><div class="cf-top"><h1>Card flow</h1>${R ? `<span class="cf-who">${esc(R.title)}</span>` : ''}<span class="cf-gap"></span>
+    ${R && opt.save ? '<button class="btn" id="cf-save" type="button">Save as a file</button>' : ''}<button class="btn" id="cf-open" type="button">Open a file</button><input type="file" id="cf-file" accept=".json,application/json" hidden>${opt.flow && R && R.fl !== opt.flow ? '<button class="btn" id="cf-mine" type="button">Back to my campaign</button>' : ''}<button class="btn primary" id="cf-close" type="button">Close</button></div>
+    <p class="cf-msg" role="status" ${st && st.msg ? '' : 'hidden'}>${esc(st ? st.msg : '')}</p>
+    ${!R ? '<p>No campaign here yet. Start one, or open a card flow file: one you saved, or a bot campaign.</p>' : `${R.fl.late ? '<p class="cf-note">This campaign had already started when recording began, so its earlier moves are not here.</p>' : ''}
+    <div class="cf-bar"><div class="cf-chips" role="group" aria-label="Which cards">${R.groups.map(g => `<button type="button" data-g="${g}" aria-pressed="${st.g === g}">${g[0] === 'h' ? heroName(g) : F.KINDS[g]}</button>`).join('')}</div><div class="cf-chips" role="group" aria-label="View">${[['map', 'Map'], ['cards', 'Every card']].map(([k, l]) => `<button type="button" data-tab="${k}" aria-pressed="${!st.card && st.tab === k}">${l}</button>`).join('')}${st.card ? `<button type="button" aria-pressed="true">${esc(F.cardName(kind(), st.card))}</button>` : ''}</div></div>
+    <div id="cf-body"></div>`}</div>`;
+  const on = (s, f) => { const b = el.querySelector(s); if (b) b.onclick = f; };
+  on('#cf-close', V.close); on('#cf-mine', () => load(opt.flow, opt.title)); on('#cf-save', async () => { st.msg = await opt.save(`Card flow ${R.title}.json`.replace(/[\\/:*?"<>|]/g, ''), JSON.stringify({ drogue: 'flow', v: 1, title: R.title, saved: new Date().toISOString(), flow: R.fl })); draw(); });
+  const file = el.querySelector('#cf-file'); on('#cf-open', () => file.click());
+  file.onchange = async () => { const f = file.files[0]; if (!f) return; try { const x = JSON.parse(await f.text()); if (!x || x.drogue !== 'flow') throw 0; stopPlay(); load(x.flow, x.title || f.name.replace(/\.json$/, '')); } catch (e) { if (st) { st.msg = `${f.name} is not a card flow file.`; draw(); } else { const m = el.querySelector('.cf-msg'); m.hidden = false; m.textContent = `${f.name} is not a card flow file.`; } } };
+  if (!R) return;
+  el.querySelectorAll('[data-g]').forEach(b => b.onclick = () => { st.g = b.dataset.g; st.pick = ''; st.card = null; st.q = ''; draw(); }); el.querySelectorAll('[data-tab]').forEach(b => b.onclick = () => { st.tab = b.dataset.tab; st.card = null; draw(); });
+  const box = el.querySelector('#cf-body'); (st.card ? story : st.tab === 'cards' ? table : map)(box);
+  box.querySelectorAll('[data-follow]').forEach(b => b.onclick = () => { stopPlay(); st.card = b.dataset.follow; draw(); el.scrollTop = 0; });
+  { const f = was && el.querySelector(was); (f && !f.disabled ? f : el).focus({ preventScroll: true }); }   // the redrawn page keeps the keyboard where it was
+  el.scrollTop = y; if (fq >= 0) { const q = el.querySelector('#cf-q'); q.focus(); q.setSelectionRange(fq, fq); }
+}
+const stopPlay = () => { clearInterval(timer); timer = null; };
+
+// ---------------------------------------------------------------- the map
+function map(box) {
+  const K = kind(), pos = MAP[K], S = stops(), at = st.at, now = stateAfter(at), was = at ? stateAfter(at - 1) : R.start, ms = movesAt(at), names = Object.keys(pos);
+  const rows = Math.max(...names.map(p => pos[p][1])) + 1, W = 3 * BW + 2 * GX + 2 * PAD, over = m => { const a = pos[m.from === 'x' ? 'x' : m.from.slice(st.g.length + 1)], b = pos[m.to === 'x' ? 'x' : m.to.slice(st.g.length + 1)]; return a[1] + b[1] === 0 && Math.abs(a[0] - b[0]) > 1; }, top = R.moves.some(m => m.group === st.g && over(m)) ? TOP : 0, H = rows * BH + (rows - 1) * GY + 2 * PAD + top, xy = p => [PAD + pos[p][0] * (BW + GX), PAD + top + pos[p][1] * (BH + GY)];
+  const ed = {}; for (const m of ms) { const a = m.from === 'x' ? 'x' : m.from.slice(st.g.length + 1), b = m.to === 'x' ? 'x' : m.to.slice(st.g.length + 1), k = a + '>' + b; (ed[k] = ed[k] || { a, b, n: 0, ms: [] }).n += m.n; ed[k].ms.push(m); }
+  const max = Math.max(1, ...Object.values(ed).map(e => e.n)), short = id => id.replace('>', '-');
+  const ends = e => {   // from box edge to box edge, bent to one side so two directions never lie on each other
+    const [ax, ay] = xy(e.a), [bx, by] = xy(e.b), A = [ax + BW / 2, ay + BH / 2], B = [bx + BW / 2, by + BH / 2], dx = B[0] - A[0], dy = B[1] - A[1], L = Math.hypot(dx, dy) || 1, nx = -dy / L, ny = dx / L, far = Math.abs(pos[e.a][0] - pos[e.b][0]) > 1 && pos[e.a][1] === pos[e.b][1], off = ed[e.b + '>' + e.a] ? 26 : 0, up = pos[e.a][1] === 0 ? -1 : 1, bend = far ? 112 * up : off ? 20 : 0;
+    // where the (shifted) line leaves the box
+    const cut = (P, dir) => { const ux = dir * dx / L, uy = dir * dy / L, sx = nx * off, sy = ny * off, t = Math.min(ux ? (Math.sign(ux) * BW / 2 - sx) / ux : 1e9, uy ? (Math.sign(uy) * BH / 2 - sy) / uy : 1e9); return [P[0] + sx + ux * t, P[1] + sy + uy * t]; };
+    let p = cut(A, 1), q = cut(B, -1); if (far) { const y = up < 0 ? 0 : BH, o = e.b + '>' + e.a in ed ? Math.sign(dx) * 26 : 0; p = [A[0] + Math.sign(dx) * 60 + o, ay + y]; q = [B[0] - Math.sign(dx) * 60 + o, by + y]; }
+    const c = [(p[0] + q[0]) / 2 + (far ? 0 : nx * bend), (p[1] + q[1]) / 2 + (far ? bend : ny * bend)]; return { p, q, c, at: t => [0, 1].map(i => (1 - t) * (1 - t) * p[i] + 2 * t * (1 - t) * c[i] + t * t * q[i]) };
+  };
+  const tags = [], inBox = ([x, y]) => names.some(p => { const [bx, by] = xy(p); return x > bx - 24 && x < bx + BW + 24 && y > by - 14 && y < by + BH + 14; });   // a number slides along its arrow until it is clear of the others and of the boxes
+  const spot = g => { const T = [0.5, 0.42, 0.58, 0.34, 0.66, 0.27, 0.73, 0.2, 0.8].map(g.at), free = m => tags.every(o => Math.abs(o[0] - m[0]) > 60 || Math.abs(o[1] - m[1]) > 42), m = T.find(m => free(m) && !inBox(m)) || T.find(free) || T[0]; tags.push(m); return m; };
+  const arrows = Object.entries(ed).sort((x, y) => y[1].n - x[1].n).map(([k, e]) => { const g = ends(e), w = 3 + 11 * Math.sqrt(e.n / max), ang = Math.atan2(g.q[1] - g.c[1], g.q[0] - g.c[0]), hd = 11 + w, bk = [g.q[0] - hd * Math.cos(ang), g.q[1] - hd * Math.sin(ang)], sd = hd * 0.62, on = st.pick === k, lbl = `${plural(e.n, 'card')}: ${F.PLACES[K][e.a]} to ${F.PLACES[K][e.b]}`;
+    return { line: `<g class="cf-arrow ${on ? 'on' : ''} ${st.pick && !on && !(st.pick === e.a || st.pick === e.b) ? 'dimmed' : ''}" data-pick="${esc(k)}"><path d="M${g.p} Q${g.c} ${bk}" stroke-width="${w.toFixed(1)}"/><polygon points="${g.q} ${[bk[0] - sd * Math.sin(ang), bk[1] + sd * Math.cos(ang)]} ${[bk[0] + sd * Math.sin(ang), bk[1] - sd * Math.cos(ang)]}"/><path class="hit" d="M${g.p} Q${g.c} ${g.q}"/></g>`,
+      tag: `<g class="cf-n ${on ? 'on' : ''}" data-pick="${esc(k)}" tabindex="0" role="button" aria-label="${esc(lbl)}" transform="translate(${spot(g).map(v => v.toFixed(1))})"><title>${esc(lbl)}</title><rect x="-27" y="-19" width="54" height="38" rx="19"/><text y="8">${e.n}</text></g>` }; });
+  const boxes = names.map(p => { const [x, y] = xy(p), n = size(now[full(p)]), inn = ms.filter(m => m.to === full(p)).reduce((a, m) => a + m.n, 0), out = ms.filter(m => m.from === full(p)).reduce((a, m) => a + m.n, 0), hist = S.map((_, i) => size(stateAfter(i)[full(p)])), hm = Math.max(1, ...hist), bw = Math.min(14, 104 / S.length), ho = 52;
+    return `<g class="cf-box ${p === 'x' ? 'outside' : ''} ${st.pick === p ? 'on' : ''}" ${p === 'x' ? '' : `data-pick="${p}" tabindex="0" role="button"`} aria-label="${esc(F.PLACES[K][p])}${p === 'x' ? '' : ': ' + plural(n, 'card')}" transform="translate(${x},${y})"><rect class="bg" width="${BW}" height="${BH}" rx="10"/><text class="nm" x="16" y="32">${esc(F.PLACES[K][p])}</text>${p === 'x' ? '' : `<text class="ct" x="16" y="82">${n}</text>${hist.length > 1 ? `<g transform="translate(${BW - 16 - bw * S.length},44)">${hist.map((v, i) => `<rect class="hb ${i === at ? 'now' : ''}" x="${(i * bw).toFixed(1)}" y="${(ho - ho * v / hm).toFixed(1)}" width="${Math.max(1.5, bw - 2).toFixed(1)}" height="${Math.max(1, ho * v / hm).toFixed(1)}"><title>${esc(S[i].long)}: ${v}</title></rect>`).join('')}</g>` : ''}`}<text class="io" x="16" y="111">${[inn ? `+${inn} in` : '', out ? `−${out} out` : ''].filter(Boolean).join('  ') || (p === 'x' ? '' : 'no change')}</text></g>`; });
+  let L, head;   // the list under the map: one arrow, one box, or everything
+  if (ed[st.pick]) { const e = ed[st.pick]; head = `${F.PLACES[K][e.a]} to ${F.PLACES[K][e.b]}`; L = [e]; } else if (st.pick && pos[st.pick]) { head = F.PLACES[K][st.pick]; L = Object.values(ed).filter(e => e.a === st.pick || e.b === st.pick); } else { st.pick = ''; head = 'Every move'; L = Object.values(ed); }
+  const grp = L.sort((a, b) => b.n - a.n).map(e => { const w = {}; for (const m of e.ms) { const o = w[m.why] = w[m.why] || {}; o[m.id] = (o[m.id] || 0) + m.n; } return `<section class="cf-mv"><h3>${esc(F.PLACES[K][e.a])} → ${esc(F.PLACES[K][e.b])} <small>${plural(e.n, 'card')}</small></h3>${Object.entries(w).map(([why, ids]) => `<div class="cf-why"><b>${esc(why || 'Moved')}</b><div>${Object.entries(ids).sort((a, b) => (F.cardName(K, a[0]) < F.cardName(K, b[0]) ? -1 : 1)).map(([id, n]) => cardBtn(id, n)).join('')}</div></div>`).join('')}</section>`; }).join('');
+  const inside = st.pick && pos[st.pick] ? `<section class="cf-mv"><h3>In the ${esc(F.PLACES[K][st.pick].toLowerCase())} now <small>${plural(size(now[full(st.pick)]), 'card')}</small></h3><div class="cf-why"><div>${Object.entries(now[full(st.pick)] || {}).sort((a, b) => (F.cardName(K, a[0]) < F.cardName(K, b[0]) ? -1 : 1)).map(([id, n]) => cardBtn(id, n)).join('') || 'Empty.'}</div></div></section>` : '';
+  box.innerHTML = `<div class="cf-step"><button class="btn" id="cf-prev" type="button" ${at ? '' : 'disabled'} aria-label="Back">◀ Back</button><button class="btn" id="cf-next" type="button" ${at < S.length - 1 ? '' : 'disabled'} aria-label="Next">Next ▶</button><button class="btn" id="cf-play" type="button">${timer ? 'Pause' : 'Play through'}</button><span class="cf-chips" role="group" aria-label="Step size">${[['whole', 'By scenario'], ['stage', 'By stage']].map(([k, l]) => `<button type="button" data-by="${k}" aria-pressed="${st.by === k}">${l}</button>`).join('')}</span></div>
+    <div class="cf-line" role="group" aria-label="Go to">${S.map((s, i) => `<button type="button" data-at="${i}" ${i === at ? 'aria-current="step"' : ''} title="${esc(s.long)}">${esc(s.label)}${st.by === 'whole' && OUT[s.out] ? `<small>${s.out === 'won' ? '✓' : '✗'} ${s.out === 'escaped' ? 'time' : OUT[s.out]}</small>` : ''}</button>`).join('')}</div>
+    <h2>${esc(S[at].long)}${(() => { const s = R.fl.steps[S[at].steps[S[at].steps.length - 1]]; return ` <small>hero level ${s.lvl}, dungeon level ${s.dl}</small>`; })()}</h2>
+    <div class="cf-map"><svg viewBox="0 0 ${W} ${H}" role="group" aria-label="Decks and pools">${arrows.map(a => a.line).join('')}${boxes.join('')}${arrows.map(a => a.tag).join('')}</svg></div>
+    ${ms.length ? '<p class="cf-hint">Arrows show the cards that moved in this step. The small bars in each box show its size over the campaign. Click an arrow or a box to see its cards, and a card to follow it.</p>' : ''}
+    <div class="cf-list"><div class="cf-lh"><h2>${esc(head)}</h2>${st.pick ? '<button class="btn" id="cf-all" type="button">Show every move</button>' : ''}</div>${inside}${grp || (inside ? '' : '<p>No cards moved in this step.</p>')}</div>`;
+  { const l = box.querySelector('.cf-line'), c = l.querySelector('[aria-current]'); if (c) l.scrollLeft = c.offsetLeft - l.offsetLeft - l.clientWidth / 2 + c.offsetWidth / 2; }
+  const on = (s, f) => { const b = box.querySelector(s); if (b) b.onclick = f; };
+  on('#cf-prev', () => { stopPlay(); go(-1); draw(); }); on('#cf-next', () => { stopPlay(); go(1); draw(); }); on('#cf-all', () => { st.pick = ''; draw(); });
+  on('#cf-play', () => { if (timer) stopPlay(); else { if (st.at >= S.length - 1) st.at = 0; st.pick = ''; timer = setInterval(() => { if (!el || st.at >= stops().length - 1) { stopPlay(); if (el) draw(); } else go(1); }, 1800); } draw(); });
+  box.querySelectorAll('[data-by]').forEach(b => b.onclick = () => { stopPlay(); const s0 = stops()[st.at].steps; st.by = b.dataset.by; const S2 = stops(); let i = S2.findIndex(x => x.steps.includes(st.by === 'stage' ? s0[0] : s0[s0.length - 1])); if (i < 0) i = S2.findIndex(x => s0.includes(x.steps[0])); st.at = Math.max(0, i); st.pick = ''; draw(); });
+  box.querySelectorAll('[data-at]').forEach(b => b.onclick = () => { stopPlay(); st.at = +b.dataset.at; st.pick = ''; draw(); });
+  box.querySelectorAll('[data-pick]').forEach(b => { const f = () => { stopPlay(); st.pick = st.pick === b.dataset.pick ? '' : b.dataset.pick; draw(); }; b.onclick = f; b.onkeydown = e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); f(); } }; });
+}
+
+// ---------------------------------------------------------------- every card
+const COLS = {
+  h: [['deckScn', 'Scenarios in the deck'], ['played', 'Times played'], ['pitched', 'Times paid with']], m: [['play', 'Times on the table'], ['spent', 'Times defeated']], i: [['market', 'Times in the market'], ['hero', 'Times found or bought']],
+  d: [['discard', 'Times played']], t: [['discard', 'Times played']], a: [['show', 'Times on offer'], ['hired', 'Times hired']],
+};
+function rowsOf() {
+  const K = kind(), o = {}, get = id => (o[id] = o[id] || { id, name: F.cardName(K, id), moves: 0, played: 0, pitched: 0, deckScn: 0, c: {} }), end = R.after[R.after.length - 1];
+  for (const p in R.start) if (p.startsWith(st.g + '.')) for (const id in R.start[p]) get(id);
+  for (const m of R.moves) if (m.group === st.g) { const r = get(m.id); r.moves += m.n; if (m.to !== 'x') { const b = m.to.slice(st.g.length + 1); r.c[b] = (r.c[b] || 0) + m.n; } if (K === 'm' && m.from === 'm.deck' && m.to === 'm.spent') r.c.play = (r.c.play || 0) + m.n; }
+  if (K === 'h') R.fl.steps.forEach((s, i) => { if (s.k !== 'play') return; const before = i ? R.after[i - 1] : R.start; for (const id of new Set(Object.keys(before[st.g + '.deck'] || {}).concat(R.by[i].filter(m => m.to === st.g + '.deck').map(m => m.id)))) get(id).deckScn++; if (R.groups.filter(g => g[0] === 'h').length === 1) for (const [id, u] of Object.entries(s.use || {})) { const r = get(id); r.played += u[0]; r.pitched += u[1]; } });
+  for (const r of Object.values(o)) { r.now = Object.keys(F.PLACES[K]).filter(p => p !== 'x' && (end[full(p)] || {})[r.id]).map(p => F.PLACES[K][p] + ((end[full(p)][r.id] > 1) ? ` ×${end[full(p)][r.id]}` : '')).join(', ') || F.PLACES[K].x; for (const [k] of COLS[K]) if (!(k in r)) r[k] = r.c[k] || 0; }
+  return Object.values(o);
+}
+function table(box) {
+  const K = kind(), party = R.groups.filter(g => g[0] === 'h').length > 1, cols = [['name', 'Card'], ['now', 'Where it is now']].concat(COLS[K].filter(c => !(party && /played|pitched/.test(c[0]))), [['moves', 'Moves']]), q = st.q.trim().toLowerCase(); if (!cols.some(c => c[0] === st.sort)) st.sort = cols[2][0];
+  const all = rowsOf(), list = all.filter(r => !q || (r.name + ' ' + r.id + ' ' + r.now).toLowerCase().includes(q)).sort((a, b) => { const x = a[st.sort], y = b[st.sort], d = x < y ? -1 : x > y ? 1 : a.name < b.name ? (st.desc ? 1 : -1) : (st.desc ? -1 : 1); return st.desc ? -d : d; }), cap = 300;
+  box.innerHTML = `<div class="cf-step"><input type="search" id="cf-q" value="${esc(st.q)}" placeholder="Search a card or a place" aria-label="Search"><span>${plural(list.length, 'card')}${list.length > cap ? `, first ${cap} shown` : ''}. Click a heading to sort, a card to follow it.</span></div>
+    <div class="cf-tw"><table><thead><tr>${cols.map(([k, l], i) => `<th ${i > 1 ? 'class="n"' : ''} aria-sort="${st.sort === k ? (st.desc ? 'descending' : 'ascending') : 'none'}"><button type="button" data-sort="${k}">${l}${st.sort === k ? (st.desc ? ' ▼' : ' ▲') : ''}</button></th>`).join('')}</tr></thead><tbody>${list.slice(0, cap).map(r => `<tr>${cols.map(([k], i) => `<td ${i > 1 ? 'class="n"' : ''}>${k === 'name' ? cardBtn(r.id) : esc(r[k])}</td>`).join('')}</tr>`).join('')}</tbody></table></div>`;
+  box.querySelector('#cf-q').oninput = e => { st.q = e.target.value; draw(); };
+  box.querySelectorAll('[data-sort]').forEach(b => b.onclick = () => { const k = b.dataset.sort; st.desc = st.sort === k ? !st.desc : !/name|now/.test(k); st.sort = k; draw(); });
+}
+
+// ---------------------------------------------------------------- one card
+const when = m => { const s = R.fl.steps[m.step]; return s.k === 'play' ? `Scenario ${s.no}, round ${m.round}` : s.k === 'town' ? (s.no ? `Town after scenario ${s.no}` : 'Before scenario 1') : s.k === 'prep' ? `Before scenario ${s.no}` : `After scenario ${s.no}`; };
+function story(box) {
+  const K = kind(), id = st.card, ms = R.moves.filter(m => m.group === st.g && m.id === id), places = Object.keys(F.PLACES[K]).filter(p => p === 'x' ? ms.some(m => m.from === 'x' || m.to === 'x') : (R.start[full(p)] || {})[id] || ms.some(m => m.from === full(p) || m.to === full(p)));
+  const LW = 190, CW = 74, RH = 58, W = LW + (ms.length + 1) * CW + 20, H = places.length * RH + 46, row = p => places.indexOf(p === 'x' ? 'x' : p.slice(st.g.length + 1)) * RH + RH / 2, cur = {}; for (const p of places) if (p !== 'x') cur[p] = (R.start[full(p)] || {})[id] || 0;
+  const bars = []; const seg = (x0, x1) => { for (const p of places) if (cur[p]) bars.push(`<line class="pr" x1="${x0}" x2="${x1}" y1="${row(full(p))}" y2="${row(full(p))}"/>${cur[p] > 1 ? `<text class="cn" x="${(x0 + x1) / 2}" y="${row(full(p)) - 13}">×${cur[p]}</text>` : ''}`); };
+  seg(LW, LW + CW); const hops = ms.map((m, i) => { const x = LW + (i + 1) * CW, a = row(m.from), b = row(m.to); for (const [p, s] of [[m.from, -1], [m.to, 1]]) if (p !== 'x') cur[p.slice(st.g.length + 1)] = (cur[p.slice(st.g.length + 1)] || 0) + s * m.n; seg(x, x + CW); const d = b > a ? 1 : -1, s = R.fl.steps[m.step];
+    return `<g><title>${esc(when(m))}: ${esc(m.why)}</title><line class="hp" x1="${x}" x2="${x}" y1="${a}" y2="${b - d * 13}"/><polygon points="${x},${b - d * 3} ${x - 9},${b - d * 18} ${x + 9},${b - d * 18}"/><circle cx="${x}" cy="${a}" r="6"/><text class="tk" x="${x}" y="${H - 14}">${s.k === 'play' ? `${s.no}:${m.round}` : s.k === 'town' ? 'town' : s.no}</text></g>`; });
+  const r = rowsOf().find(x => x.id === id) || {}, d = C.CARDS[id] && K === 'h' ? `Level ${C.CARDS[id].level} ${C.CARDS[id].type}` : K === 'm' && C.MONID[id] ? `Level ${C.MONID[id].level} ${C.MONID[id].tier || ''}` : K === 'i' && C.ITEMS[id] ? `Level ${C.ITEMS[id].level} ${C.ITEMS[id].cat}` : '';
+  box.innerHTML = `<div class="cf-step"><button class="btn" id="cf-back" type="button">◀ Back</button></div><h2><span class="cf-hover"${attr(id)}>${esc(F.cardName(K, id))}</span> <small>${esc([d, id].filter(Boolean).join(' · '))}</small></h2>
+    <div class="cf-facts"><div><b>${esc(r.now)}</b><span>Where it is now</span></div>${COLS[K].map(([k, l]) => `<div><b>${esc(r[k])}</b><span>${l}</span></div>`).join('')}<div><b>${ms.length}</b><span>Moves</span></div></div>
+    ${ms.length ? `<div class="cf-map story"><svg style="width:${W}px;height:${H}px" viewBox="0 0 ${W} ${H}" role="img" aria-label="Where the card was, move by move">${places.map((p, i) => `<rect class="ln ${i % 2 ? 'alt' : ''}" x="0" y="${i * RH}" width="${W}" height="${RH}"/><text class="lb" x="12" y="${i * RH + RH / 2 + 7}">${esc(F.PLACES[K][p])}</text>`).join('')}${bars.join('')}${hops.join('')}</svg></div><p class="cf-hint">Left to right, one column for each move. 3:12 means scenario 3, round 12.</p>` : ''}
+    <div class="cf-tw"><table><thead><tr><th>When</th><th>Moved</th><th>Why</th></tr></thead><tbody>${ms.map(m => `<tr><td>${esc(when(m))}</td><td>${esc(F.placeName(K, m.from))} → <b>${esc(F.placeName(K, m.to))}</b>${m.n > 1 ? ` ×${m.n}` : ''}</td><td>${esc(m.why)}</td></tr>`).join('') || '<tr><td colspan="3">It stayed where it started.</td></tr>'}</tbody></table></div>`;
+  box.querySelector('#cf-back').onclick = () => { st.card = null; draw(); };
 }
 })();
 
@@ -13994,7 +14338,7 @@ function renderCreate() {
       ${poolsHTML()}
       <p class="lede">Minimum deck size ${CR.cfg.minDeck}: Filler tops a collection up to it, and you can only cash in cards while you hold <b>more</b> than ${CR.cfg.minDeck}.<br>Monster deck ${dk} (20 + 10 per extra hero; ${heroes} hero${heroes > 1 ? 'es' : ''}), monster pool ${pl}.${heroes > 1 ? ` You build ${heroes} heroes one after the other; they take their turns in that order (seat order), with the monsters spawning onto the track between them.` : ''}</p>
       ${have < pl ? `<p class="lede" style="color:#b3541e"><b>Warning:</b> only ${have} level 1 monster cards exist, less than the ${pl} the pool wants. The pool will run short until you reach level 2 (D312).</p>` : ''}
-      <div class="navrow"><button class="btn primary" id="cr-next">Choose a class</button>${camp ? `<button class="btn" id="cr-resume">Continue the saved campaign instead</button>` : ''}${testBtn('cr-test', 'btn')}</div>`;
+      <div class="navrow"><button class="btn primary" id="cr-next">Choose a class</button>${camp ? `<button class="btn" id="cr-resume">Continue the saved campaign instead</button>` : ''}${testBtn('cr-test', 'btn')}<button class="btn" id="cr-flow">Card flow</button></div>`;
   } else if (CR.step === 'class') {
     body = `<p class="lede">Build a level 0 hero (rulebook section 4, D346): pick a class, draft 30 cards from 45 (3 at a time, keep 2), buy attributes with ${CR.cfg.attrPts} points; you start with 30 gold and buy gear in the first Town. Then take the first Major level-up to reach level 1. The hero then plays <b>Tutorial Escape</b>, visits town, and plays <b>Tutorial Slay</b>.</p>
       <div class="row" style="gap:12px;align-items:flex-end;margin-bottom:14px">
@@ -14074,6 +14418,7 @@ function wireCreate() {
   root.querySelectorAll('[data-cls]').forEach(b => b.onclick = () => { CR.cls = b.dataset.cls; CR.alloc = null; renderCreate(); });
   on('#cr-quick', () => quickHero());
   on('#cr-resume', () => resumeCampaign());
+  on('#cr-flow', () => openFlow());
   on('#cr-test', () => { CAMP = null; openTest(); });
   on('#cr-next', () => {
     if (CR.step === 'settings') { CR.alloc = null; CR.step = 'class'; }
@@ -14147,6 +14492,11 @@ function showMoves(camp) {
     });
   });
 }
+// D1015: the Card flow page, on this campaign (with the scenario being played) or, without one, on a file
+function openFlow() {
+  const camp = TEST ? null : (G && CAMP) || (UI.screen === 'town' && TOWN.camp) || store.get('campaign'), S = G && !G.S.test ? G.S : null;
+  if (camp) DF.mark(camp, 'town', {}); DFV.open({ flow: camp && camp.hero ? DF.live(camp, S) : null, title: camp && camp.hero ? `${camp.hero.name} the ${camp.hero.cls}` : '', save: saveFile });
+}
 function beginScenario(camp, scen, seed) {
   DK.prepare(camp, scen);
   camp.status = 'playing';
@@ -14176,7 +14526,7 @@ function startGame(camp, S, resumed) {
   G = new E.Game(S, io, camp);
   root.innerHTML = `<div class="app">
     <header class="topbar"><div class="brand">DUNGEON SANDBOX<small>DROGUE</small></div><div class="status" id="status"></div>
-      <div class="tools"><a class="btn small" href="https://claude.ai/artifact/QEsDPXmfL2X2J6rZ4uVkBn#rules" target="_blank" rel="noopener" data-tip="Open the Workshop's Rule notes page: write a new or changed rule now; it waits there for the next change window (D772).">Rule notes</a>${DK.isRogue(camp) || S.test ? '' : testBtn('t-test', 'btn small')}<button class="btn small" id="t-fit" data-tip="Reset the board zoom and put everything back in the window">Fit to window</button><button class="btn small" id="t-undo">Undo</button><button class="btn small" id="t-redo">Redo</button><button class="btn small" id="t-notes" data-tip="Jot a note: stamped with the scenario and round, saved with the campaign and included in the report (D232). Win+H starts Windows voice typing.">Notes</button><button class="btn small" id="t-adjust" data-tip="Manual adjust: change HP, tokens, debuffs, draw, discard or move a piece by hand when a card or Reaction has no effect in the Sandbox. Every change is logged.">Adjust</button><button class="btn small" id="t-hand" data-tip="Hand size: compact (names, cost and pips), then printed cards small, medium or large. Rest the pointer on a card to see it large; on a keyword to read it.">Hand: ${handSize()}</button><button class="btn small" id="t-report">Report</button><button class="btn small" id="t-rules">Rulings</button>${docLink('t-rb', 'Rulebook', 'rulebook')}${docLink('t-cs', 'Cheat sheet', 'cheat')}<button class="btn small" id="t-settings">Settings</button><button class="btn small" id="t-new">New campaign</button></div></header>
+      <div class="tools"><a class="btn small" href="https://claude.ai/artifact/QEsDPXmfL2X2J6rZ4uVkBn#rules" target="_blank" rel="noopener" data-tip="Open the Workshop's Rule notes page: write a new or changed rule now; it waits there for the next change window (D772).">Rule notes</a>${DK.isRogue(camp) || S.test ? '' : testBtn('t-test', 'btn small')}<button class="btn small" id="t-fit" data-tip="Reset the board zoom and put everything back in the window">Fit to window</button><button class="btn small" id="t-undo">Undo</button><button class="btn small" id="t-redo">Redo</button>${S.test || (window.MP && MP.client) ? '' : '<button class="btn small" id="t-flow" data-tip="Every card that moved between decks and pools in this campaign, as a map">Card flow</button>'}<button class="btn small" id="t-notes" data-tip="Jot a note: stamped with the scenario and round, saved with the campaign and included in the report (D232). Win+H starts Windows voice typing.">Notes</button><button class="btn small" id="t-adjust" data-tip="Manual adjust: change HP, tokens, debuffs, draw, discard or move a piece by hand when a card or Reaction has no effect in the Sandbox. Every change is logged.">Adjust</button><button class="btn small" id="t-hand" data-tip="Hand size: compact (names, cost and pips), then printed cards small, medium or large. Rest the pointer on a card to see it large; on a keyword to read it.">Hand: ${handSize()}</button><button class="btn small" id="t-report">Report</button><button class="btn small" id="t-rules">Rulings</button>${docLink('t-rb', 'Rulebook', 'rulebook')}${docLink('t-cs', 'Cheat sheet', 'cheat')}<button class="btn small" id="t-settings">Settings</button><button class="btn small" id="t-new">New campaign</button></div></header>
     <div class="main"><div class="boardwrap" id="board"></div><aside class="rail" id="rail"></aside></div>
     <footer class="handbar" id="handbar"></footer></div>`;
   root.querySelector('#t-fit').onclick = () => fitToWindow();
@@ -14184,7 +14534,7 @@ function startGame(camp, S, resumed) {
   root.querySelector('#t-redo').onclick = () => { if (UI.busy) return; if (G.restoreForward()) { UI.sel.clear(); render(); } };
   root.querySelector('#t-undo').onclick = () => { if (UI.busy) return; if (G.restore()) { UI.sel.clear(); render(); } };
   root.querySelector('#t-report').onclick = () => reportModal();
-  root.querySelector('#t-notes').onclick = () => toggleNotes();
+  root.querySelector('#t-notes').onclick = () => toggleNotes(); { const b = root.querySelector('#t-flow'); if (b) b.onclick = openFlow; }
   root.querySelector('#t-adjust').onclick = () => toggleAdjust();
   root.querySelector('#t-hand').onclick = e => { const n = HAND_SIZES[(HAND_SIZES.indexOf(handSize()) + 1) % HAND_SIZES.length]; store.set('handSize', n); UI.compact = n === 'compact'; store.set('compactHand', UI.compact); e.target.textContent = 'Hand: ' + n; renderHand(); };
   root.querySelector('#t-rules').onclick = () => rulingsModal();
@@ -15748,7 +16098,7 @@ function renderTown(camp) {
   // D184: Escape always comes first; after that, offer every scenario record there is.
   const nextOpts = firstTown && DK.mode(camp) !== 'goblin' ? ['escape'] : DK.offered(camp);   // 9e: an arc's scenarios by its leads and REQUIRES; D835: Goblin mode offers the arc from the first town
   root.innerHTML = `<div class="create"><div class="inner">
-    <div class="row" style="justify-content:space-between;align-items:baseline"><h1>Town <small style="font-size:60%;opacity:.75">· ${esc((DK.MODES.find(m => m.id === DK.mode(camp)) || {}).name || "")} mode</small></h1><span class="row">${testBtn('tw-test', 'btn small')}<button class="btn small" id="tw-notes">Notes</button><button class="btn small" id="tw-report">Report</button><button class="btn small" id="tw-rules">Rulings</button><button class="btn small" id="tw-settings">Settings</button><button class="btn small" id="tw-new">New campaign</button></span></div>
+    <div class="row" style="justify-content:space-between;align-items:baseline"><h1>Town <small style="font-size:60%;opacity:.75">· ${esc((DK.MODES.find(m => m.id === DK.mode(camp)) || {}).name || "")} mode</small></h1><span class="row">${testBtn('tw-test', 'btn small')}${window.MP && MP.client ? '' : '<button class="btn small" id="tw-flow" data-tip="Every card that moved between decks and pools in this campaign, as a map">Card flow</button>'}<button class="btn small" id="tw-notes">Notes</button><button class="btn small" id="tw-report">Report</button><button class="btn small" id="tw-rules">Rulings</button><button class="btn small" id="tw-settings">Settings</button><button class="btn small" id="tw-new">New campaign</button></span></div>
     ${camp.party && camp.party.length ? `<div class="row" style="gap:10px;margin:8px 0;flex-wrap:wrap;font-size:calc(16px * var(--ts))"><b>Hero in town:</b>${DK.allHeroes(camp).slice().sort((a, b) => (a.seat || 0) - (b.seat || 0)).map(x => `<button class="btn ${x === h ? 'primary' : ''}" data-tlead="${x.seat || 0}">${esc(x.name)} the ${esc(x.cls)}</button>`).join('')}</div>` : ''}
     <div class="towndash">${townHeroCard(h)}<div class="dashside">${goldIcon(h.gold, true)}<p class="lede">Level ${h.level} (${h.levelUps}/4 Minor level-ups)<br>XP pool ${camp.xp} (next level-up ${C.XP_COST[h.level - 1]})${last ? `<br>Last: ${esc(C.SCENARIOS[last.scenario].name)}, <b>${esc(last.outcome)}</b>${last.goldLost ? `, ${goldIcon(last.goldLost)} lost in the fall` : ''}.` : ''}</p></div></div>
     <div class="steps">${[['market', 'Market'], ['gear', 'Equipment'], ['cards', 'Cards'], ['campaign', 'Campaign']].map(([k, l]) => `<span class="${TOWN.tab === k ? 'on' : ''}" style="cursor:pointer" data-ttab="${k}">${l}</span>`).join('')}</div>
@@ -15760,6 +16110,7 @@ function renderTown(camp) {
     <p class="lede" id="tw-msg" style="color:var(--accent,#c0392b)"></p>
   </div></div>`;
   if (window.CF) try { CF.autofit(root, { grow: 1.6 }); } catch (e) {}   // D871: the item cards' text fits its box
+  TOWN.camp = camp; { const b = root.querySelector('#tw-flow'); if (b) b.onclick = openFlow; }
   const msg = t => { const el = root.querySelector('#tw-msg'); if (el) el.textContent = t || ''; };
   const redo = e => { if (e) msg(e); else { save(); renderTown(camp); } };
   const act = (op, ...args) => {   // D915: online, a joined page sends the action to the host
