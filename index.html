@@ -328,30 +328,25 @@ html, body { overflow: hidden; }
 /* Play effects under Focus / Explore / Gold */
 .fxrow { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 6px; font-size: calc(13px * var(--ts)); color: var(--rail-soft); }
 .fxrow .fxi { background: #ffffff10; border-radius: 4px; padding: 2px 8px; }
-/* Collapsible log beside the hand (D310) */
 .handrow { display: flex; gap: 12px; align-items: flex-start; }
 .handrow .hand { flex: 1 1 auto; min-width: 0; }
-.handlog { flex: 0 0 min(30vw, 460px); border-left: 1px solid var(--felt-line); padding: 6px 0 0 10px; }
-.handlog.collapsed { flex-basis: auto; }
-.handlog .hl-head { display: flex; justify-content: space-between; align-items: center; gap: 8px; color: var(--rail-soft); }
-.handlog .hl-body { max-height: 22vh; overflow-y: auto; font-size: calc(13px * var(--ts)); margin-top: 4px; }
 
 .footnote{margin:10px 0 0;font-size:1.15em;text-align:center}
 
 .card .ty { color: var(--ink-soft); }
 .rem { display: block; text-align: center; font-size: .95em; margin: 3px 0; }
 .tally-line { margin: 8px 0 4px; font-weight: 600; font-size: 1.1em; text-align: right; }
-.handlog .hl-body p { margin: 0 0 2px; line-height: 1.25; color: #d5dcd6; }
-.handlog .hl-body p.turn { color: var(--brass); font-weight: 700; margin-top: 6px; }
-.handlog .hl-body p.round { color: var(--rail-soft); }
-.handlog .hl-body p.combat { color: #f1e6cf; }
-.handlog .hl-body p.spawn, .handlog .hl-body p.surprise { color: #ffb8a3; }
-.handlog .hl-body p.kill, .handlog .hl-body p.level, .handlog .hl-body p.quest { color: #b7f0c4; font-weight: 600; }
-.handlog .hl-body p.momentum { color: #ffe39a; font-weight: 600; }
-.handlog .hl-body p.threat { color: #f5a38f; }
-.handlog .hl-body p.manual, .handlog .hl-body p.warn { color: #ffd479; }
-.handlog .hl-body p.defeat { color: #ff8b7a; font-weight: 700; }
-.handlog .hl-body p.dungeon, .handlog .hl-body p.deck, .handlog .hl-body p.cooldown, .handlog .hl-body p.draw { color: #9fb3a9; }
+.plog .hl-body p { margin: 0 0 2px; line-height: 1.25; color: #d5dcd6; }
+.plog .hl-body p.turn { color: var(--brass); font-weight: 700; margin-top: 6px; }
+.plog .hl-body p.round { color: var(--rail-soft); }
+.plog .hl-body p.combat { color: #f1e6cf; }
+.plog .hl-body p.spawn, .plog .hl-body p.surprise { color: #ffb8a3; }
+.plog .hl-body p.kill, .plog .hl-body p.level, .plog .hl-body p.quest { color: #b7f0c4; font-weight: 600; }
+.plog .hl-body p.momentum { color: #ffe39a; font-weight: 600; }
+.plog .hl-body p.threat { color: #f5a38f; }
+.plog .hl-body p.manual, .plog .hl-body p.warn { color: #ffd479; }
+.plog .hl-body p.defeat { color: #ff8b7a; font-weight: 700; }
+.plog .hl-body p.dungeon, .plog .hl-body p.deck, .plog .hl-body p.cooldown, .plog .hl-body p.draw { color: #9fb3a9; }
 .itemcards { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 6px; margin-top: 8px; }
 .itemcard { background: #ffffff12; border: 1px solid var(--felt-line); border-radius: 6px; padding: 5px 8px; font-size: calc(13px * var(--ts)); }
 .itemcard b { display: block; }
@@ -697,14 +692,11 @@ h2 .fold { display: inline-block; width: 1.2em; }
 .pitchlist .btn{white-space:normal;text-align:left;line-height:1.2;padding:5px 8px;width:100%}
 
 /* Hide hand / Show hand (Jason, 21 Dec): the button sits at the right end of the action bar */
-.hh-col { flex: 0 0 auto; align-self: flex-start; }   /* the Hide hand button: left of the log, in the hand row (Jason, 21 Dec), so it takes no line of its own */
 #hand-toggle .hh-show { display: none; }
 html.hand-hidden #hand-toggle .hh-show { display: inline; }
 html.hand-hidden #hand-toggle .hh-hide { display: none; }
-html.hand-hidden #handbar .handrow > :not(.hh-col) { display: none; }
-html.hand-hidden #handbar .handrow { height: 0; }
-html.hand-hidden #handbar .hh-col { position: absolute; right: 14px; top: 8px; }   /* hidden: Show hand sits on the action bar's line, no line of its own */
-html.hand-hidden #handbar .actions { padding-right: 150px; }   /* everything below the action bar: cards, pitch list, log (Jason, 21 Dec) */
+html.hand-hidden #handbar .handrow > * { display: none; }
+html.hand-hidden #handbar .handrow { height: auto; }
 
 /* The test table (29 Dec): the Manual adjust panel docked on the right, larger text; the game makes room for it */
 :root { --tt-w: min(calc(430px * var(--ts)), 40vw); }
@@ -766,7 +758,7 @@ body.testing .modal-back { right: var(--tt-w); }
 .runinfo .chip { font-size: calc(11.5px * var(--ts)); padding: 0 8px; text-shadow: none; }
 .goals { margin: 0 0 12px; padding-left: 20px; } .goals .chip { background: #23201b; color: #fff; } .goals .chip.key-blue { background: var(--blue-key); } .goals .chip.key-green { background: var(--green-key); }
 .section h3 .xp { float: right; font-family: var(--f-mono); letter-spacing: 0; }
-.zoom .btn#z-fit { width: auto; min-width: 34px; padding: 0 6px; font-size: calc(12px * var(--ts)); }
+.zoom .btn:is(#z-fit, #z-all) { width: auto; min-width: 34px; padding: 0 6px; font-size: calc(12px * var(--ts)); }
 
 .handbar { max-height: none; overflow: visible; }
 .actmenu { position: relative; flex: 0 0 auto; display: grid; grid-auto-rows: minmax(0, 1fr); gap: 3px; height: var(--am-h, 300px); align-self: flex-start; }
@@ -789,7 +781,6 @@ body.testing .modal-back { right: var(--tt-w); }
 .handrow .hand > * { pointer-events: auto; }
 .pcard, .card.compact { position: relative; }
 .playpop { position: absolute; left: 50%; bottom: calc(100% + 6px); transform: translateX(-50%); z-index: 6; white-space: nowrap; padding: 4px 16px; font-size: calc(14px * var(--ts)); box-shadow: 0 4px 14px #000b; }
-.handlog .hl-body { max-height: max(110px, calc(var(--am-h, 300px) - 38px)); }
 .handrow .hand.compact { flex-wrap: wrap; align-content: flex-start; }
 .handrow .hand { padding-bottom: 2px; }
 html.hand-hidden #handbar .handrow > .actmenu { display: flex; height: auto; margin: 0; flex-wrap: wrap; }
@@ -843,7 +834,7 @@ body:has(> .modal-back:not(.side)) .pane { z-index: 1; }
 .lasts { display: inline-flex; align-items: center; gap: 5px; } .lasts svg { width: 20px; height: 20px; fill: currentColor; }
 .ppool { font-size: calc(12px * var(--ts)); color: var(--rail-soft); margin-top: 6px; }
 /* the initiative track, over the board at the top right */
-.main > .track { position: absolute; right: calc(var(--strip-w) + 10px); top: 10px; z-index: 4; display: flex; flex-direction: column; flex-wrap: nowrap; align-items: flex-end; gap: 5px; max-height: calc(100% - 150px); overflow: hidden auto; scrollbar-width: none; padding: 4px; pointer-events: none; } 
+.main > .track { position: absolute; right: calc(var(--strip-w) + 10px); top: 10px; z-index: 4; display: flex; flex-direction: column; flex-wrap: nowrap; align-items: flex-end; gap: 5px; max-height: calc(100% - 146px); overflow: hidden auto; scrollbar-width: none; padding: 4px; pointer-events: none; } 
 .main > .track .t { pointer-events: auto; display: flex; align-items: center; gap: 9px; flex: none; padding: 0; border: 0; background: none; cursor: default; } .track .nm { padding: 1px 9px; border-radius: 6px; font-size: calc(14px * var(--ts)); font-weight: 600; color: #ffc9bf; background: #0009; white-space: nowrap; } .track .hero .nm { color: #a9d0f5; }
 .track .tk { width: 36px; height: 36px; border-radius: 50%; border: 3px solid; overflow: hidden; background: #1f1b17; display: grid; place-items: center; color: #fff; box-sizing: border-box; flex: none; } .track .tk img { width: 100%; height: 100%; object-fit: cover; }
 .track .now .nm { background: var(--brass); color: #23201b; font-weight: 700; } .track .now .nm::before { content: '▶ '; font-size: .75em; }
@@ -909,6 +900,23 @@ body:has(> .modal-back:not(.side)) .pane { z-index: 1; }
 /* D1114 (Jason, 1 Jan): the item's name along the bottom of its picture */
 .icell[data-item] > span { position: absolute; z-index: 1; left: 0; right: 0; bottom: 0; padding: 7px 3px 3px; background: linear-gradient(#0000, #000c 35%, #000e); color: #fff; font: 600 13.5px/1.08 var(--f-body); text-shadow: 0 1px 2px #000; overflow-wrap: anywhere; } .icell[data-item] .iex { bottom: 24px; }
 .pbelt .icell[data-item] > span { padding: 5px 2px 2px; font-size: 12px; line-height: 1.02; }
+/* D1115: the board */
+.fog { opacity: .45; } .fog.nx { opacity: 1; filter: brightness(1.75); }
+.boardwrap > .zoom { display: grid; grid-template-columns: 64px 64px; right: calc(var(--strip-w) + 8px); bottom: 8px; } .boardwrap > .zoom .btn:is(.btn, #z-fit, #z-all) { width: 100%; }
+#b-past { right: calc(var(--strip-w) + 150px); bottom: 8px; }
+.panel-lock .boardwrap > .zoom { right: 8px; } .panel-lock #b-past { right: 150px; }   /* the strip is not at the edge while the panel is kept open */
+.boardwrap > .zoom #hand-toggle { grid-column: 1 / -1; height: 34px; padding: 0 4px; font-size: calc(13px * var(--ts)); white-space: nowrap; }
+/* D1116: the log at the bottom of the player panel; equipment, Dungeon and log fold */
+.fold { display: flex; align-items: center; justify-content: space-between; gap: 10px; width: 100%; box-sizing: border-box; padding: 7px 14px; border: 0; background: #ffffff0d; color: var(--rail-ink); cursor: pointer; text-align: left; } .fold:hover, .fold:focus-visible { background: #ffffff22; }
+.fold b { font: 700 calc(14px * var(--ts)) var(--f-display); letter-spacing: .08em; } .fold span { font: 600 calc(13px * var(--ts)) var(--f-body); color: var(--rail-soft); white-space: nowrap; } .fold .f-show { display: none; }
+.fold-b { display: grid; grid-template-rows: minmax(0, 1fr); transition: grid-template-rows .2s; } .fold-b > div { min-height: 0; }
+html.fold-items .fb-items, html.fold-dungeon .fb-dungeon, html.fold-log .fb-log { grid-template-rows: minmax(0, 0fr); }
+html.fold-items .fb-items > div, html.fold-dungeon .fb-dungeon > div, html.fold-log .fb-log > div { overflow: hidden; visibility: hidden; transition: visibility 0s .2s; }
+html.fold-items .fold[data-fold=items] .f-hide, html.fold-dungeon .fold[data-fold=dungeon] .f-hide, html.fold-log .fold[data-fold=log] .f-hide { display: none; } html.fold-items .fold[data-fold=items] .f-show, html.fold-dungeon .fold[data-fold=dungeon] .f-show, html.fold-log .fold[data-fold=log] .f-show { display: inline; }
+.rail-info { flex: 0 1 auto; } .plog { flex: 1 0 auto; display: flex; flex-direction: column; margin-top: auto; border-top: 2px solid var(--brass); } html.fold-log .plog { flex: 0 0 auto; } .plog .fb-dungeon { flex: 0 0 auto; } .plog .section { border: 0; padding-block: 8px 10px; } .plog .kv { margin: 0; }   /* the log takes the room that folded sections leave */
+.fb-log { flex: 1 1 auto; } .fb-log > div { position: relative; min-height: 30vh; transition: min-height .2s; } html:not(.fold-dungeon) .fb-log > div { min-height: 22vh; } html.fold-log .fb-log > div { min-height: 0; transition: min-height .2s, visibility 0s .2s; }
+.plog .hl-body { position: absolute; inset: 0; box-sizing: border-box; overflow-y: auto; padding: 8px 14px 12px; font-size: calc(14px * var(--ts)); } .plog .hl-body p { line-height: 1.3; margin-bottom: 4px; }
+@media (prefers-reduced-motion: reduce) { .fold-b { transition: none; } }
 
 /* The four pile icons (Jason's files, 1 Jan: stack, card-pick without its magnifying glass, snowflake-1, card-burn), as masks so CSS gives the colour. Generated once; see D1111. */
 .pi-deck { --m: url(data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAKAAAACgCAYAAACLz2ctAAAH7ElEQVR4nO2dTYhWZRTHfzbKTBmpCWVZkX3RohYZtCisnRYxtohSmFo6UFRLC6yWBkHWIkihaJUu0pYKtpyJPlY2aC4a0Fo42sK3D8pqpm5cuiPTNO87z3Pvc+/z9f/D2Q7vPPfc9/1zzvk9ByRJkiRJkiRJkqRotAG4xfeHkPLTauBF4CxwHtgNrPH9oaT0tQIYBb4EikVxAtgBDPn+kFKa2gwcBv5aIvkWxlHgQd8fVkpHG4F9wM/LJN7CuATsBzb5/vBS3D7vBeA7i8RbHDPAy8Ba3/+MFJe29/F5dUP+UDL2eUcMfF7dOCZ/KLnyeXWj9IfvAbfpUUjz9bwmPk/+UArC59WNr4GdwBV6jnmobZ8nfygtqZsqn/dLAMnWL36TP0xPVy/o2xaRxAzwivrL8SsUn1c3ptRfjtfnfQL8HUASuaofPuT7UCUzn/dWR/U8H/5wP3C7EiHs+bwi8ZiRPwxrPq/0eV8FkBhdx5T8YRj1vFR8XlEzyvlD+UMP9bwUfV7R0B+qv5xo3zaWOK/5Q/fK2ecVDfvLK1t4Hlnp/kD7trHEMfnD+vN5b8vn4Wr+8ID8oZ3P+z6Ab4/UYkb+cLDPe0I+jy79ofjlBT6v7NvK59HpN2L2fIrqeXj/Wb6UY39Z9bxw5w/Xkrjk88LvL+9MkU9JbT4v9TiWCr98cwQchoL0/GHJYbykvm0SyT0Tmz+Uz0vbHw4RuM/zfVAK8ukvr6hm0DSfl9/84QHg7ioHvGldNZHr+0AUeDmDz4Ab8KzrgFeBH5QI2bwIPeCNamopGN0JfAD8HsABKWjlDOaAQ8C9BKxHgE+VBMm9BJPANiLRKuAZ4JsADk5BozOYBsaBK4lQ1wKvyR9G+RL8WPm8chtU9JI/jMvnHQzd59WV/GHYMQE8SuKSPwwvpmP2eXUlf0gw9bzryVh3Ae+rfkiXiTebss+rq4dVP0Q+z7NWVvXDUwH8PKXo83YBI74fcgxaX/WXLwTw4GKPi/J5zf3hHwE8yBh93iH5PDeSPyTdvq0v3Qjsre4rWWNYP3xW/WUGJd6ZasfxsCGf/TzwDnArmV8oXt5XssOQRy3rh/KH/K+et9einje6aH9KNhcXLbc45qgFj1r2l3OvH85V9bx7HN2rneziRJsFgbb70nLtL09a+Dzb/SnJgOlNFgSes/CH8/XDkwEkRld925GW96dEffH5PJh+tuN9GOsS5lN6DX1eNmB6WxeK2/rDVPiUuRo+73AL9/AEvxinCzDd9meh9IfHA0iiJvN52wz/140d7ckTmG5ZNlgVYX/526pvazKfd5WH/SkC0xeUDZ6y8IevB+4Pe8CbhhxGeSPB48DnHj+vwPRE6oezNX2er3u1BaYPuM9uk0V/+XiEPm+fx/0pAtMN/eFuC3845qm/PG0xn7e66vH63JMX1YBDCODRCYuyQZf95YuW9bztjup5WQJLIYBHofhDWw5js+c9eQLTHftDm/6ya38YYj2v6BMC0zuoH5r2l8ca9pfnfd5wJD5vQmB6NwdtO3+4x9IfyudFoNj8oQm/XPq8jyx83n2efZ7A9ADAdNv5wy19/GFZptja0nxe4TgEpgdYGD5XjR1dY+EPT1cjZ+OGPm+k8nkuxtSKBu2z5C8gqquhCjw65bl++LShP1xvcX/eaPXwff1f08BzsdbzcgTTbfxhEw6jaDkEpkcMptv6w9B83iGB6WmA6TZ8yvx8nk+fNxlT39aXYgTTy7H0Jwf0lx8DvvD4+c4ITM8DTF/sD9viMArDEJhuqG0GYPoDhn/rDuBD4E+P/vDdaoLZZ9/2iIXPKwdePx7wokxVE+ZZg+m/CkynLTD9J8PEFpguMJ0QwPS6FQDvEpju/ue2JzDdTALT3fu8gwLTl5fAdPffehMBDrIKTM8ETB8XmB7+xnSB6QhMD2FjeijgUd2YFZjeXL5vpBKYTutnLDDd4JAEptNK8kU14CAwvf+DFLDUoWIDjwSmc/ncBKY79ocC0zH2eclu0vR9o73AdAaej8D0jhJRYDrpXECUiz8UmJ6oBKbT+YsnMH0JCUynk+QTmD5AAtNpLfEEpltIYDrOEk9gegMJTKeRzxOY7kgC00m3b+tLAtNx7vMEphtIYLr7xOtpY7qZBKa7Tbw5gelmEpju/ltvUmD68tLGdPeJNy0wfXkJTA/P5xU1QxvTq4PQxnQzaWN6i6GN6f0lML3FxFvqZ0Fg+r/SxvQOE29xCExHYLrA9OYv0qzA9OYSmF4v+Sa0MT098Egb08l7wEFgev8HKTC9Q8UGHglM5/K5CUx3mIQC0zE+K4HpLftDbUyn7/kITO/oZ1lgOv85D4HpEfhDgemJSmA6nb94AtOXkMB0Okk+gekDJDCd1hJPYLqFBKbjLPEEpjeQwHTk80JQTGB6kwWBRY5929j6yyc9PtiparH2UMscRtGwnjfc8bPJStqYTmNgSXIgbUzHGkyXEpw/lM+TWBmAPwxxY7rkYXun78WJbUVPPi8e+eZTfG5MlwLzh8cDSKIugCUpUMW6MX1XbotjUlcM/rBX+bwNvg9Lak8pbEyXEpDv+cOiCvm8zP3hmCd/OF35PNXzpMv+8EKAYLqUkUIC06WM5dofyudJtfrLYw37y/M+T/N5UqP5wz2W/lA+T3KuNsB0SbLWlj7+sOQwtuo8pS794ekKPhKHIXnjl9W3lSRJkiRJkiRJIhL9A0XguOd1lwC7AAAAAElFTkSuQmCC); }
@@ -14681,6 +14689,7 @@ if (MP.client) {
     if (t.closest && t.closest('#z-in')) { if (svg) zoomBy(svg, 1 / 1.25); return; }
     if (t.closest && t.closest('#z-out')) { if (svg) zoomBy(svg, 1.25); return; }
     if (t.closest && t.closest('#z-fit')) { Cl.view = null; if (svg && Cl.hostVB) svg.setAttribute('viewBox', Cl.hostVB); return; }
+    if (t.closest && t.closest('#z-all')) { if (svg) { const r = [...svg.querySelectorAll('[data-hex], .fog')].map(e => e.getBBox()), x = Math.min(...r.map(b => b.x)), y = Math.min(...r.map(b => b.y)), w = Math.max(...r.map(b => b.x + b.width)) - x, h = Math.max(...r.map(b => b.y + b.height)) - y; setView(svg, { x: x - 20, y: y - 20, w: w + 40, h: h + 40 }); } return; }   // D1115: the whole board, on this page only
     if (t.closest && (t.closest('#svg') || t.closest('.peek'))) return;
     if (!mine() && !(t.closest && t.closest('[data-tlead]'))) { toast(Cl.turn ? `Not your turn: ${Cl.turn.hero ? Cl.turn.hero + ' (' + Cl.turn.owner + ')' : Cl.turn.owner} is playing.` : 'Waiting for the table.'); return; }
     send({ t: 'click', p: pathOf(t), f: finger(t) });
@@ -15232,11 +15241,13 @@ const DEB_ABBR = { cannotHeal: 'Nh', noReact: 'No', focusTok: 'Fo', immobilised:
 function statusIcons(f, x, y) {
   const keys = Object.entries(f.deb || {}).filter(([k, v]) => v && !/Mag$|Dex$|taunting/.test(k)).map(([k]) => k);
   if (!keys.length) return '';
-  const startX = x - (keys.length - 1) * 8, cy = y - 21;
+  let counts = ''; const cy = y - 11.4, step = Math.min(12.6, 32 / keys.length);   // D1115: the icon of the card text, along the top of the token
   return keys.map((k, i) => {
-    const cx = startX + i * 16, v = f.deb[k], label = DEB_NAME[k] || cap(k), tip = v === true || v === 'old' || typeof v === 'object' ? label : `${label} ${v}`;
-    return `<g data-kw="${esc(label)}" data-v="${v === true || typeof v === 'object' ? '' : esc(v)}" data-tip="${esc(tip)}"><circle cx="${cx}" cy="${cy}" r="7" fill="#f0c75e" stroke="#23201b" stroke-width="1"/><text x="${cx}" y="${cy + 3}" text-anchor="middle" font-size="7" font-weight="700" fill="#23201b" font-family="JetBrains Mono, monospace">${esc(DEB_ABBR[k] || k.slice(0, 2).toUpperCase())}</text></g>`;
-  }).join('');
+    const cx = x + (i - (keys.length - 1) / 2) * step, v = f.deb[k], label = DEB_NAME[k] || cap(k), tip = v === true || v === 'old' || typeof v === 'object' ? label : `${label} ${v}`, K = k.toUpperCase(), ic = window.CF && CF.ICONS[K] ? CF.svg(K) : '';
+    const pic = /data-ci/.test(ic) ? `<foreignObject x="${cx - 4.8}" y="${cy - 4.8}" width="9.6" height="9.6">${ic.replace('<svg', '<svg style="display:block;width:100%;height:100%"')}</foreignObject>` : ic ? ic.replace('<svg', `<svg x="${cx - 4.4}" y="${cy - 4.4}" width="8.8" height="8.8" style="color:#7d1f68;fill:#7d1f68"`) : svgNum(cx, cy, 6.5, esc(DEB_ABBR[k] || k.slice(0, 2).toUpperCase()), '#7d1f68');
+    counts += `${typeof v === 'number' && v > 1 ? `<circle cx="${cx + 5.2}" cy="${cy + 3.6}" r="3.7" fill="#23201b"/>${svgNum(cx + 5.2, cy + 3.6, 5.8, v, '#fff')}` : ''}`;   // over all the icons, so the next one never hides a count
+    return `<g data-kw="${esc(label)}" data-v="${v === true || typeof v === 'object' ? '' : esc(v)}" data-tip="${esc(tip)}"><circle cx="${cx}" cy="${cy}" r="6.2" fill="#f8e7f3" stroke="#7d1f68" stroke-width=".9"/>${pic}</g>`;
+  }).join('') + (counts && `<g pointer-events="none" class="ucount">${counts}</g>`);
 }
 
 // ---------------------------------------------------------------- hover help
@@ -15306,6 +15317,7 @@ function hexUnder(k, bare) {
   if (hx && hx.type !== 'wall') for (const f2 of S.features) { const rec = !f2.removed && f2.tile === hx.tile && C.FEATURE_REC[f2.id]; if (rec && /^Covers the whole/.test(rec.TEXT || '') && E.featureSlug(rec.ID) !== hx.feature) out.push(`<b>${esc(rec.NAME)}</b><br>${fmt(rec.TEXT)}`); }
   if (hx && hx.type === 'wall') out.push('<b>Wall</b><br>Blocks movement and line of sight.');
   if (!bare) return out;
+  if (hx && hx.type !== 'wall' && Object.values(hx.marks || {}).some(Boolean) && !S.doors[k]) out.push('Door mark: a Door card drawn for this tile closes this exit first.');
   if (hx && hx.spawn && hx.spawn.length && !out.length) out.push(`Spawn number ${hx.spawn.join('-')}: a Monster ${hx.spawn[0]} card puts its monster here.`);
   if (hx && !out.length) { const tl = S.tiles[hx.tile]; if (tl) out.push(`Tile ${esc(tl.tid || tl.id)}`); }
   return out;
@@ -15717,7 +15729,7 @@ function resumeCampaign() {
 function startGame(camp, S, resumed) {
   closeModal(); UI.screen = 'play';
   CAMP = camp;
-  UI.sel.clear(); UI.inspect = null; UI.itemMenu = null; UI.pickHex = null; UI.pane = null; briefStop(); PAST.length = 0; UI.view = null; UI.moved = false;
+  UI.sel.clear(); UI.inspect = null; UI.itemMenu = null; UI.pickHex = null; UI.pane = null; briefStop(); PAST.length = 0; UI.view = null; UI.moved = false; UI.anchor = null; UI.whole = false;
   G = new E.Game(S, io, camp);
   root.innerHTML = `<div class="app">
     <header class="topbar"><div class="brand">DUNGEON SANDBOX<small>DROGUE</small></div>
@@ -16445,7 +16457,7 @@ function renderStatus() {
 function hexPoly(cx, cy, s) { const p = []; for (let i = 0; i < 6; i++) { const a = Math.PI / 180 * (60 * i); p.push((cx + s * Math.cos(a)).toFixed(1) + ',' + (cy + s * Math.sin(a)).toFixed(1)); } return p.join(' '); }
 function setupBoard() {
   const wrap = root.querySelector('#board');
-  wrap.innerHTML = `<svg id="svg" aria-label="Dungeon board"></svg><div class="zoom"><button class="btn" id="z-in" aria-label="Zoom in">+</button><button class="btn" id="z-out" aria-label="Zoom out">−</button><button class="btn" id="z-fit" aria-label="Fit to window" data-tip="Fit to window: reset the zoom and show the whole board">Fit</button></div><button class="btn" id="b-past" type="button" hidden data-tip="See the last messages again">↺ Last message</button><div class="legend" id="legend"></div><div id="banner-slot"></div>`;
+  wrap.innerHTML = `<svg id="svg" aria-label="Dungeon board"></svg><div class="zoom"><button class="btn" id="z-in" aria-label="Zoom in">+</button><button class="btn" id="z-out" aria-label="Zoom out">−</button><button class="btn" id="z-fit" aria-label="Back to the hero" data-tip="Back to the hero whose turn it is, close up">Hero</button><button class="btn" id="z-all" aria-label="Whole board" data-tip="Show the whole board">All</button><button class="btn" id="hand-toggle" data-tip="Hide or show your cards and the pitch list (for small screens)."><span class="hh-hide">Hide hand</span><span class="hh-show">Show hand</span></button></div><button class="btn" id="b-past" type="button" hidden data-tip="See the last messages again">↺ Last message</button><div class="legend" id="legend"></div><div id="banner-slot"></div>`;
   const svg = wrap.querySelector('#svg');
   let drag = null;
   svg.addEventListener('pointerdown', e => { drag = { x: e.clientX, y: e.clientY, moved: false, v: Object.assign({}, UI.view) }; svg.setPointerCapture(e.pointerId); });
@@ -16469,20 +16481,31 @@ function setupBoard() {
   svg.addEventListener('pointerleave', () => { if (UI.hoverFig) { UI.hoverFig = null; renderBoard(); } });
   wrap.querySelector('#z-in').onclick = () => zoom(1 / 1.25);
   wrap.querySelector('#z-out').onclick = () => zoom(1.25);
-  wrap.querySelector('#z-fit').onclick = () => fitToWindow();
+  wrap.querySelector('#z-fit').onclick = () => { UI.whole = false; UI.anchor = null; fitToWindow(); };
+  wrap.querySelector('#hand-toggle').onclick = () => { const v = !document.documentElement.classList.contains('hand-hidden'); store.set('handHidden', v); document.documentElement.classList.toggle('hand-hidden', v); };
+  wrap.querySelector('#z-all').onclick = () => { UI.whole = true; fitToWindow(); };
 }
 function zoom(f) { UI.moved = true; const v = UI.view; const cx = v.x + v.w / 2, cy = v.y + v.h / 2; v.w *= f; v.h *= f; v.x = cx - v.w / 2; v.y = cy - v.h / 2; applyView(); }
 function applyView() { const svg = root.querySelector('#svg'); const v = UI.view; svg.setAttribute('viewBox', `${v.x} ${v.y} ${v.w} ${v.h}`); placeMsg(); }
+// D1115 (Jason, 1 Jan): the board opens close, on the hero whose turn it is. "All" shows the whole board instead. Dragging or zooming
+// holds until the next hero's turn. Hexes a question or message is about always come into view, unless you moved the board yourself.
 function fitView() {
-  const S = G.S; let minx = 1e9, miny = 1e9, maxx = -1e9, maxy = -1e9;
-  const near = Object.values(S.tiles).filter(t => t.revealed || Object.values(S.tiles).some(u => u.revealed && C.dist([u.tq, u.tr], [t.tq, t.tr]) <= 1));
-  for (const t of near) { const c = E.tileCentre(t); for (const l of C.LOCAL) { const [x, y] = C.toPixel(c[0] + l[0], c[1] + l[1], HEX); minx = Math.min(minx, x); maxx = Math.max(maxx, x); miny = Math.min(miny, y); maxy = Math.max(maxy, y); } }
-  const svg = root.querySelector('#svg');
-  const pad = HEX * 2, w = maxx - minx + pad * 2, h = maxy - miny + pad * 2;
-  const ar = (svg.clientWidth || 800) / (svg.clientHeight || 600);
-  let vw = w, vh = h; if (vw / vh < ar) vw = vh * ar; else vh = vw / ar;
-  UI.view = { x: (minx + maxx) / 2 - vw / 2, y: (miny + maxy) / 2 - vh / 2, w: vw, h: vh };
+  const S = G.S, svg = root.querySelector('#svg'), cw = svg.clientWidth || 800, ch = svg.clientHeight || 600, h = G.hero;
+  const box = (pts, pad) => { const xs = pts.map(p => p[0]), ys = pts.map(p => p[1]), a = Math.min(...xs) - pad, b = Math.min(...ys) - pad, w = Math.max(...xs) + pad - a, t = Math.max(...ys) + pad - b; let vw = w, vh = t; if (vw / vh < cw / ch) vw = vh * cw / ch; else vh = vw * ch / cw; return { x: a + w / 2 - vw / 2, y: b + t / 2 - vh / 2, w: vw, h: vh }; };
+  if (UI.whole || !h || h.q == null) {
+    const near = Object.values(S.tiles).filter(t => t.revealed || Object.values(S.tiles).some(u => u.revealed && C.dist([u.tq, u.tr], [t.tq, t.tr]) <= 1));
+    UI.view = box(near.flatMap(t => { const c = E.tileCentre(t); return C.LOCAL.map(l => C.toPixel(c[0] + l[0], c[1] + l[1], HEX)); }), HEX * 2); return;
+  }
+  const z = Math.min(1.85, Math.max(1.35, ch / (6.5 * HEX * Math.sqrt(3)))), w = cw / z, t = ch / z, at = C.toPixel(h.q, h.r, HEX), a = UI.anchor;
+  // the board stands still while the hero walks about the middle of it
+  if (!a || a.id !== h.id || Math.abs(at[0] - a.x) > w / 2 - HEX * 3 || Math.abs(at[1] - a.y) > t / 2 - HEX * 2.4) UI.anchor = { id: h.id, x: at[0], y: at[1] };
+  const v = { x: UI.anchor.x - w / 2, y: UI.anchor.y - t / 2, w, h: t }, P = UI.pane, need = [...(P ? P.about || [] : []), ...(UI.pickHex ? UI.pickHex.keys : [])];
+  if (S.pending && S.pending.type === 'attack' && !UI.busy) for (const f of G.attackTargets(S.pending)) need.push(C.key(f.q, f.r));
+  const out = need.map(k => C.toPixel(...C.unkey(k), HEX)).filter(p => p[0] < v.x + HEX || p[0] > v.x + w - HEX * 3 || p[1] < v.y + HEX || p[1] > v.y + t - HEX);
+  UI.view = out.length ? box([...out, [v.x + HEX * 1.5, v.y + HEX * 1.5], [v.x + w - HEX * 1.5, v.y + t - HEX * 1.5]], HEX * 1.5) : v;
 }
+// a new hero's turn brings the board back to that hero
+function viewTurn() { const S = G.S, e = S.track[S.turn], t = e && e.kind === 'hero' ? S.round + ':' + S.turn : UI.viewTurn; if (t !== UI.viewTurn) { UI.viewTurn = t; UI.moved = false; UI.anchor = null; } }
 function boardHit(e) {
   const svg = root.querySelector('#svg');
   const pt = svg.createSVGPoint(); pt.x = e.clientX; pt.y = e.clientY;
@@ -16529,26 +16552,31 @@ async function boardClick(e, kk) {
   UI.inspect = f ? f.id : null;
   renderRail();
 }
-const MON_COL = { Weak: '#6f7a74', Standard: '#8e3b2f', Elite: '#5b3b8c', Unique: '#1b1b1b' };
 // Token art (Art/Tokens, cut by build_tokens.py into src/tokens.js): a unit with art is drawn as its
-// token on a dark backdrop, ringed in its old disc colour; a unit without art keeps the initials disc.
+// token on a dark backdrop with a thin rim; a unit without art shows its initials.
 const TOK = window.DROGUE_TOKENS || {};
 const TOK_CLASS = window.DROGUE_TOKEN_STANDIN || {}; // a class with no art uses another class's token (token_map.py CLASS_STANDIN: Soulbinder uses Necromancer)
 function tokenFor(f) { return f.side === 'hero' ? TOK['class:' + (TOK_CLASS[f.cls] || f.cls)] : TOK[f.mname]; }
 function tokenImg(src, x, y, r, ring, w) {
   return `<circle cx="${x}" cy="${y}" r="${r}" fill="#1f1b17"/><image href="${src}" x="${x - r}" y="${y - r}" width="${2 * r}" height="${2 * r}" preserveAspectRatio="xMidYMid slice"/><circle cx="${x}" cy="${y}" r="${r}" fill="none" stroke="${ring}" stroke-width="${w}"/>`;
 }
-function monDisc(f, md, x, y) {
-  const r = md.special.keywords.includes('Large') ? 15 : 13, src = tokenFor(f);
-  if (!src) return `<circle cx="${x}" cy="${y}" r="${r}" fill="${MON_COL[md.tier] || '#8e3b2f'}" stroke="${f.called ? '#d6a740' : '#f3efe4'}" stroke-width="${f.called ? 2.5 : 1.5}"/><text x="${x}" y="${y + 1}" text-anchor="middle" font-size="9" font-weight="700" fill="#fff" font-family="JetBrains Mono, monospace">${esc(abbrev(f.mname))}</text><text x="${x}" y="${y + 9}" text-anchor="middle" font-size="7" fill="#fff" font-family="JetBrains Mono, monospace">${f.hp}/${f.maxHp}</text>`;
-  // the tier colour is the ring (Unique's near-black would vanish on the backdrop, so it rings in white); Called rings in gold
-  const ring = f.called ? '#d6a740' : (md.tier === 'Unique' ? '#f3efe4' : (MON_COL[md.tier] || '#8e3b2f'));
-  return tokenImg(src, x, y, r, ring, f.called ? 3 : 2.5) + `<circle cx="${x - 11}" cy="${y + 11}" r="7.5" fill="#b0302a" stroke="#fff" stroke-width="1"/><text x="${x - 11}" y="${y + 14.5}" text-anchor="middle" font-size="${f.hp > 9 ? 8.5 : 10}" font-weight="700" fill="#fff" font-family="JetBrains Mono, monospace" data-tip="HP ${f.hp}/${f.maxHp}">${f.hp}</text>`;
+// D1115 (Jason, 1 Jan): the token nearly fills its hex. Monsters have red rims, heroes blue, summons violet.
+// Health and Armour sit in two black bubbles on the rim, the level between them and a little lower, on the colour of its rank.
+const RIM = { monster: '#f0442f', hero: '#4fb0ff', summon: '#b394f5' }, RANK_COL = { Weak: '#b9c0bc', Standard: '#8fdcff', Elite: '#c79bff', Unique: '#ffcf3f' };
+const svgNum = (x, y, s, t, c) => `<text x="${x.toFixed(2)}" y="${(y + s * .36).toFixed(2)}" text-anchor="middle" font-size="${s}" font-weight="700" fill="${c}" font-family="JetBrains Mono, monospace">${t}</text>`;
+function unitDisc(f, x, y, initials) {
+  const src = tokenFor(f), rim = RIM[f.side] || RIM.summon;
+  return (src ? tokenImg(src, x, y, 16.1, rim, 1.7) : `<circle cx="${x}" cy="${y}" r="16.1" fill="#2b2f33" stroke="${rim}" stroke-width="1.7"/>` + svgNum(x, y - 2, 12, esc(initials), '#fff')) + `<circle cx="${x}" cy="${y}" r="17.2" fill="none" stroke="#0b0d0c" stroke-width=".8"/>`;
 }
-function heroDisc(f, x, y) {
-  const src = tokenFor(f);
-  if (!src) return `<circle cx="${x}" cy="${y}" r="13" fill="#d6a740" stroke="#23201b" stroke-width="2"/><text x="${x}" y="${y + 5}" text-anchor="middle" font-size="13" font-weight="700" fill="#23201b" font-family="Alegreya Sans SC, serif">${esc(f.name[0])}</text>`;
-  return tokenImg(src, x, y, 13, '#d6a740', 3);
+function bubble(x, y, out, t, c, tip) {   // grows outwards, away from the picture
+  const n = String(t).length, w = Math.max(9.6, n * 5.2 + 2.6), L = out < 0 ? x + 4.8 - w : x - 4.8;
+  return `<g class="ub" data-tip="${esc(tip)}"><rect x="${L.toFixed(2)}" y="${(y - 4.8).toFixed(2)}" width="${w.toFixed(2)}" height="9.6" rx="4.8" fill="#0b0d0c" stroke="${c}" stroke-opacity=".55" stroke-width=".5"/>${svgNum(L + w / 2, y, 8.6, t, c)}</g>`;
+}
+function unitNums(f, x, y) {
+  const md = f.side === 'hero' ? null : C.MONID[f.cardId] || C.MON[f.mname], lvl = f.side === 'hero' ? f.level : f.side === 'monster' && md ? md.level : null, col = (f.side === 'monster' && md && RANK_COL[md.tier]) || '#ffffff', b = String(lvl).length > 1 ? 5.6 : 4.3;
+  const plain = f.side === 'summon' && !f.unit;
+  return bubble(x - 11.8, y + 12.4, -1, f.hp, '#ff8d80', plain ? `${f.hp} summon token${f.hp === 1 ? '' : 's'}` : `HP ${f.hp}/${f.maxHp}`) + (plain ? '' : bubble(x + 11.8, y + 12.4, 1, E.armour(G.S, f), '#b9d3ea', `Armour ${E.armour(G.S, f)}`))
+    + (lvl == null ? '' : `<g class="ub" data-tip="Level ${lvl}${md ? ' ' + esc(md.tier) : ''}"><rect x="${(x - b).toFixed(2)}" y="${(y + 9).toFixed(2)}" width="${2 * b}" height="9.4" rx="2.4" fill="${col}" stroke="#0b0d0c" stroke-width=".9"/>${svgNum(x, y + 13.7, 8.4, lvl, '#111')}</g>`);
 }
 function abbrev(n) { const w = n.replace(/^Human /, 'H ').split(/\s+/); return (w.length > 1 ? w[0][0] + w[1][0] : n.slice(0, 2)).toUpperCase(); }
 // QoL (D441): enemy intent on hover – a read-only preview, never calls chooseTarget/activateMonster
@@ -16568,24 +16596,48 @@ function monsterIntent(f) {
   const canAttack = !!target && spots.some(([k, cost]) => attacks.some(a => G.canUse(f, a, C.unkey(k), target, cost)));
   return { moveHexes: rc.ends, target, canAttack, move };
 }
-// Dungeon look (Jason, 1 Dec playtest): flagstone floors, stone-block walls, fog over unexplored tiles, torchlight,
+// Dungeon look (Jason, 1 Dec playtest; floors and walls redrawn 1 Jan): fog over unexplored tiles, torchlight,
 // planked doors with iron bands, skulls for corpses, a chest for a cache, a pool for a spring. All drawn here, no images.
 const DUNGEON_DEFS = `
-  <pattern id="floor" width="30" height="30" patternUnits="userSpaceOnUse"><rect width="30" height="30" fill="#3f423f"/>
-    <rect x="1" y="1" width="12" height="9" rx="1.2" fill="#9a9d97"/><rect x="14" y="1" width="15" height="9" rx="1.2" fill="#8e918b"/>
-    <rect x="1" y="11" width="7" height="8" rx="1.2" fill="#878a84"/><rect x="9" y="11" width="12" height="8" rx="1.2" fill="#a2a49e"/><rect x="22" y="11" width="7" height="8" rx="1.2" fill="#929590"/>
-    <rect x="1" y="20" width="14" height="9" rx="1.2" fill="#8b8e88"/><rect x="16" y="20" width="13" height="9" rx="1.2" fill="#999c96"/>
-    <ellipse cx="20" cy="6" rx="5" ry="2.6" fill="#2f3a30" opacity=".22"/><ellipse cx="6" cy="24" rx="4" ry="2.2" fill="#2a2d2b" opacity=".25"/><circle cx="12" cy="15" r="2.2" fill="#4e5f44" opacity=".25"/>
-    <path d="M3 3 l4 3 M18 13 l2 3 M24 22 l3 2" stroke="#6c6f69" stroke-width=".6"/><circle cx="26" cy="4" r=".7" fill="#62655f"/><circle cx="9" cy="27" r=".7" fill="#62655f"/>
-    <path d="M13 1v9M8 11v8M21 11v8M15 20v9" stroke="#2f3a30" stroke-width=".8" opacity=".35"/></pattern>
-  <pattern id="wall" width="16" height="12" patternUnits="userSpaceOnUse"><rect width="16" height="12" fill="#191b1a"/>
-    <rect x=".5" y=".6" width="7" height="4.8" rx=".8" fill="#555853"/><rect x="8.5" y=".6" width="7" height="4.8" rx=".8" fill="#4a4d49"/>
-    <rect x="-3.5" y="6.6" width="7" height="4.8" rx=".8" fill="#454844"/><rect x="4.5" y="6.6" width="7" height="4.8" rx=".8" fill="#50534f"/><rect x="12.5" y="6.6" width="7" height="4.8" rx=".8" fill="#454844"/>
-    <path d="M1 1.2h6M9 1.2h6M5 7.2h6" stroke="#767a74" stroke-width=".6"/></pattern>
   <pattern id="fog" width="40" height="40" patternUnits="userSpaceOnUse"><rect width="40" height="40" fill="#1c2420"/><circle cx="10" cy="12" r="9" fill="#26302b"/><circle cx="31" cy="29" r="11" fill="#222b27"/><circle cx="33" cy="6" r="5" fill="#242d29"/></pattern>
   <radialGradient id="torch"><stop offset="0" stop-color="#ffcf6b" stop-opacity=".13"/><stop offset=".5" stop-color="#ff9d3a" stop-opacity=".05"/><stop offset="1" stop-color="#ff9d3a" stop-opacity="0"/></radialGradient>
   <radialGradient id="glow"><stop offset="0" stop-color="#ffe39a" stop-opacity=".9"/><stop offset="1" stop-color="#ffe39a" stop-opacity="0"/></radialGradient>
   <linearGradient id="water" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#7fd0f0"/><stop offset="1" stop-color="#1f6fa8"/></linearGradient>`;
+// D1115 (Jason, 1 Jan): uneven flagstones for floors, uneven blocks for walls.
+// ---- stone: large patterns with uneven stones, made once from a fixed seed, so nothing repeats from hex to hex
+const stoneRnd = seed => () => { seed = (seed * 1664525 + 1013904223) >>> 0; return seed / 4294967296; };
+const stoneTone = (r, l, h, tint) => { const v = Math.round(l + (h - l) * r()), w = Math.round((r() - .5) * tint); return `rgb(${v + w},${v + 2},${v - 2 - w})`; };
+function stoneBlocks(seed, cols, rows, cw, ch, shapes, lo, hi, gap, top) {   // stones of several sizes on a grid, wrapped round the edges: joints never run far
+  const r = stoneRnd(seed), used = new Set(), out = [], W = cols * cw, H = rows * ch, at = (c, q) => ((q + rows) % rows) * cols + (c + cols) % cols;
+  for (let q = 0; q < rows; q++) for (let c = 0; c < cols; c++) { if (used.has(at(c, q))) continue;
+    const ok = shapes.filter(([a, b]) => { for (let i = 0; i < a; i++) for (let j = 0; j < b; j++) if (used.has(at(c + i, q + j))) return false; return true; }), [a, b] = ok[Math.floor(r() * ok.length)];
+    for (let i = 0; i < a; i++) for (let j = 0; j < b; j++) used.add(at(c + i, q + j));
+    const x = c * cw + gap / 2, y = q * ch + gap / 2, w = a * cw - gap, h = b * ch - gap, j = () => (r() - .5) * gap * 1.5, P = [[x + j(), y + j()], [x + w + j(), y + j()], [x + w + j(), y + h + j()], [x + j(), y + h + j()]], f = stoneTone(r, lo, hi, 9), crack = r() < .1 && w > 8;
+    for (const dx of [0, -W]) for (const dy of [0, -H]) { if ((dx && x + w < W) || (dy && y + h < H)) continue; const z = P.map(p => [(p[0] + dx).toFixed(1), (p[1] + dy).toFixed(1)]);
+      out.push(`<path d="M${z.join('L')}Z" fill="${f}" stroke="${f}" stroke-width=".8" stroke-linejoin="round"/>` + (top ? `<path d="M${z[0]}L${z[1]}" stroke="#fff" stroke-opacity=".17" stroke-width=".7"/>` : '') + (crack ? `<path d="M${(x + dx + w * .3).toFixed(1)} ${(y + dy + 1).toFixed(1)}l${(w * .2).toFixed(1)} ${(h * .4).toFixed(1)}l${(-w * .1).toFixed(1)} ${(h * .35).toFixed(1)}" fill="none" stroke="#000" stroke-opacity=".28" stroke-width=".6"/>` : '')); } }
+  return [W, H, out.join('')];
+}
+function stonePaving(seed, W, H, n, lo, hi, gap) {   // uneven flagstones: each stone is the ground nearest to its own point
+  const r = stoneRnd(seed), pts = []; for (let t = 0; pts.length < n && t < 9000; t++) { const p = [r() * W, r() * H], d = (a, b) => Math.hypot(Math.min(Math.abs(a[0] - b[0]), W - Math.abs(a[0] - b[0])), Math.min(Math.abs(a[1] - b[1]), H - Math.abs(a[1] - b[1]))); if (pts.every(q => d(p, q) > Math.sqrt(W * H / n) * .72)) pts.push(p); }
+  const all = pts.flatMap(p => [-W, 0, W].flatMap(a => [-H, 0, H].map(b => [p[0] + a, p[1] + b]))), out = [];
+  for (const p of pts) { let P = [[p[0] - 40, p[1] - 40], [p[0] + 40, p[1] - 40], [p[0] + 40, p[1] + 40], [p[0] - 40, p[1] + 40]];
+    for (const q of all) { const nx = q[0] - p[0], ny = q[1] - p[1], L = Math.hypot(nx, ny); if (!L || L > 80) continue; const lim = L / 2 - gap / 2, side = v => ((v[0] - p[0]) * nx + (v[1] - p[1]) * ny) / L - lim, N = [];
+      P.forEach((a, i) => { const b = P[(i + 1) % P.length], sa = side(a), sb = side(b); if (sa <= 0) N.push(a); if ((sa < 0 && sb > 0) || (sa > 0 && sb < 0)) { const t = sa / (sa - sb); N.push([a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t]); } }); P = N; }
+    const f = stoneTone(r, lo, hi, 9), xs = P.map(v => v[0]), ys = P.map(v => v[1]), crack = r() < .16;
+    for (const dx of [-W, 0, W]) for (const dy of [-H, 0, H]) { if (Math.max(...xs) + dx < 0 || Math.min(...xs) + dx > W || Math.max(...ys) + dy < 0 || Math.min(...ys) + dy > H) continue;
+      out.push(`<path d="M${P.map(v => (v[0] + dx).toFixed(1) + ',' + (v[1] + dy).toFixed(1)).join('L')}Z" fill="${f}" stroke="${f}" stroke-width="1" stroke-linejoin="round"/>` + (crack ? `<path d="M${(p[0] + dx - 4).toFixed(1)} ${(p[1] + dy - 2).toFixed(1)}l4 2l2 4" fill="none" stroke="#000" stroke-opacity=".25" stroke-width=".6"/>` : '')); } }
+  return [W, H, out.join('')];
+}
+const stonePat = (id, [W, H, s], grout) => `<pattern id="${id}" width="${W}" height="${H}" patternUnits="userSpaceOnUse"><rect width="${W}" height="${H}" fill="${grout}"/>${s}</pattern>`;
+const stoneHash = k => { const [q, r] = C.unkey(k); let n = (q * 374761393 + r * 668265263) | 0; n = Math.imul(n ^ (n >>> 13), 1274126177); return ((n ^ (n >>> 16)) >>> 0) / 4294967296; };
+// drawn once beside the page, not with every redraw of the board; every page of an online table has its own
+{ const d = document.createElement('div'); d.id = 'stone'; d.setAttribute('data-mp-local', ''); d.setAttribute('aria-hidden', 'true'); d.style.cssText = 'position:absolute;width:0;height:0;overflow:hidden';
+  d.innerHTML = '<svg width="0" height="0"><defs>' + stonePat('floor', stonePaving(5, 170, 150, 105, 134, 166, 1.1), '#6f736d') + stonePat('wall', stoneBlocks(4, 30, 24, 5, 5.6, [[1, 1], [2, 1], [2, 1], [3, 1], [2, 2], [3, 2]], 42, 74, 1.1, true), '#121413') + '</defs></svg>'; document.body.appendChild(d); }
+// one hex of ground: the stone, and a touch lighter or darker than the next
+function groundHex(k, hx) {
+  const [x, y] = C.toPixel(...C.unkey(k), HEX), wall = hx.type === 'wall', p = hexPoly(x, y, HEX), sh = (stoneHash(k) - .5) * (wall ? .24 : .17);
+  return `<polygon points="${p}" fill="url(#${wall ? 'wall' : hx.feature === 'stairs' ? 'stairs' : 'floor'})" stroke="${wall ? '#0c0e0d' : '#3f443f'}" stroke-width="${wall ? 1 : .8}" data-hex="${k}"/><polygon points="${p}" fill="${sh > 0 ? '#fff' : '#000'}" opacity="${Math.abs(sh).toFixed(3)}" pointer-events="none"/>`;
+}
 function doorSvg(x, y, can) {
   const planks = [-9, -3, 3, 9].map(dx => `<line x1="${x + dx}" y1="${y - 5}" x2="${x + dx}" y2="${y + 5}" stroke="#4a2c14" stroke-width=".8"/>`).join('');
   return `<rect x="${x - 15}" y="${y - 5.5}" width="30" height="11" rx="1.5" fill="#8a5a2e" stroke="${can ? '#f0c75e' : '#2a170a'}" stroke-width="${can ? 3 : 1.6}"/>${planks}
@@ -16605,83 +16657,24 @@ function springSvg(x, y) {
 function renderBoard() {
   if (!G) return;
   const S = G.S, svg = root.querySelector('#svg');
-  if (!UI.view) fitView();
+  viewTurn(); if (!UI.view || !UI.moved) fitView();
   applyView();
   const out = [];
-  out.push(`<defs>${DUNGEON_DEFS}<pattern id="hatch" width="5" height="5" patternUnits="userSpaceOnUse" patternTransform="rotate(55)"><rect width="5" height="5" fill="#d9d2c0"/><line x1="0" y1="0" x2="0" y2="5" stroke="#6d675c" stroke-width="1.6"/></pattern>
-    <pattern id="stairs" width="4" height="4" patternUnits="userSpaceOnUse"><rect width="4" height="4" fill="#f3efe4"/><line x1="0" y1="0" x2="4" y2="0" stroke="#c0392b" stroke-width="1.5"/></pattern></defs>`);
-  // tiles: face-down ones are blank hexagons; revealed ones draw their own cells
-  // clipped to the tile, so each exit hex shows as two halves
-  const tilePts = t => { const [cx, cy] = C.toPixel(...E.tileCentre(t), HEX); return C.tileCorners(cx, cy, HEX).map(p => p.map(v => v.toFixed(1)).join(',')).join(' '); };
-  // Carried-over QoL: fill the whole revealed hex grid with floor colour first, from the
-  // authoritative world-space hex map (S.hexes), so any seam where two tiles join shows floor,
-  // not a gap – a wall pattern is drawn here only where that merged hex is really a wall.
-  for (const [k, hx] of Object.entries(S.hexes)) {
-    const [x, y] = C.toPixel(...C.unkey(k), HEX);
-    out.push(`<polygon points="${hexPoly(x, y, HEX)}" fill="${hx.type === 'wall' ? 'url(#wall)' : 'url(#floor)'}"/>`);
+  out.push(`<defs>${DUNGEON_DEFS}<pattern id="stairs" width="4" height="4" patternUnits="userSpaceOnUse"><rect width="4" height="4" fill="#f3efe4"/><line x1="0" y1="0" x2="4" y2="0" stroke="#c0392b" stroke-width="1.5"/></pattern></defs>`);
+  // D1115 (Jason, 1 Jan): floors first, then the hidden tiles over them, then the walls. Every hex is drawn once, whole, from the
+  // authoritative map (S.hexes), so joined tiles show no seam, and a wall on the map edge or behind a door (D407, D544, D705) covers its whole hex.
+  const tilePts = t => tilePoly(t.id), ground = Object.entries(S.hexes);
+  for (const [k, hx] of ground) if (hx.type !== 'wall') out.push(groundHex(k, hx));
+  const next = new Set(E.unexploredExits(S).map(e => { const t = S.tiles[e.tile], n = E.tileAtPos(S, t.tq + C.DIRS[e.side][0], t.tr + C.DIRS[e.side][1]); return n && n.id; })), hidden = Object.values(S.tiles).filter(t => !t.revealed);
+  for (const t of hidden) {
+    const [cx, cy] = C.toPixel(...E.tileCentre(t), HEX), delayed = S.delayed.some(d => (d.id || d) === t.id);
+    // the tiles that can be revealed next are lighter
+    out.push(`<polygon class="fog${next.has(t.id) ? ' nx' : ''}" points="${tilePts(t)}" fill="${delayed ? '#23394a' : 'url(#fog)'}"/>`);
+    if (UI.hover === 'tile:' + t.id) out.push(`<polygon points="${tilePts(t)}" fill="none" stroke="#d6a740" stroke-width="4"/>`);
+    if (delayed) out.push(`<text x="${cx}" y="${cy + 5}" text-anchor="middle" font-size="15" fill="#9fb3a9" font-family="JetBrains Mono, monospace">EXPLORE</text>`);
   }
-  const clips = [];
-  for (const t of Object.values(S.tiles)) {
-    const c = E.tileCentre(t), [cx, cy] = C.toPixel(c[0], c[1], HEX);
-    if (!t.revealed) {
-      const delayed = S.delayed.some(d => (d.id || d) === t.id);
-      out.push(`<polygon points="${tilePts(t)}" fill="${delayed ? '#23394a' : 'url(#fog)'}" opacity="0.96"/>`);
-      if (UI.hover === 'tile:' + t.id) out.push(`<polygon points="${tilePts(t)}" fill="none" stroke="#d6a740" stroke-width="4"/>`);
-      out.push(`<text x="${cx}" y="${cy + 5}" text-anchor="middle" font-size="15" fill="#9fb3a9" font-family="JetBrains Mono, monospace">${delayed ? 'EXPLORE' : '? ' + t.id}</text>`);
-      continue;
-    }
-    clips.push(`<clipPath id="clip-${t.id}"><polygon points="${tilePts(t)}"/></clipPath>`);
-    const cells = [];
-    cells.push(`<text x="${cx}" y="${cy + 8}" text-anchor="middle" font-size="24" font-weight="700" fill="#23201b" opacity="0.13" font-family="JetBrains Mono, monospace">${t.id === 'T0' ? 'S' : t.id.slice(1)}</text>`);
-    for (const [lk, h] of Object.entries(t.hexes)) {
-      const l = C.unkey(lk), w = C.add(c, C.rot(l, t.rot)), [x, y] = C.toPixel(w[0], w[1], HEX);
-      let fill = h.type === 'wall' ? 'url(#wall)' : 'url(#floor)';
-      if (h.feature === 'stairs') fill = 'url(#stairs)';
-      cells.push(`<polygon points="${hexPoly(x, y, HEX)}" fill="${fill}" stroke="${h.type === 'wall' ? '#141210' : '#3a3d3a'}" stroke-width="${h.type === 'wall' ? 1.2 : 0.7}" data-hex="${w[0]},${w[1]}"/>`);
-      if (h.type === 'wall') cells.push(`<polygon points="${hexPoly(x, y - 1.5, HEX - 3)}" fill="none" stroke="#8a8070" stroke-opacity="0.35" stroke-width="1"/>`);
-      if (h.type === 'floor' && h.spawn && h.spawn.length) {
-        // on a half hex, put the number on this tile's half
-        const half = C.isEdge(l), lx = half ? x + (cx - x) * 0.3 : x + 9, ly = half ? y + (cy - y) * 0.3 + 3 : y - 7;
-        cells.push(`<text x="${lx.toFixed(1)}" y="${ly.toFixed(1)}" text-anchor="middle" font-size="11" font-weight="700" fill="#c0392b" stroke="#f3efe4" stroke-width="2.6" paint-order="stroke" font-family="JetBrains Mono, monospace">${h.spawn.join('-')}</text>`);
-      }
-      if (h.type === 'floor' && h.doorMark && C.isEdge(l)) {
-        // D251: door mark – where a Door card closes this tile
-        const dx = x + (cx - x) * 0.22, dy = y + (cy - y) * 0.22;
-        cells.push(`<g data-tip="Door mark: a Door card drawn for this tile closes this exit first."><text x="${dx.toFixed(1)}" y="${(dy + 5).toFixed(1)}" text-anchor="middle" font-size="13" font-weight="700" fill="#7a4a1e" font-family="JetBrains Mono, monospace">D</text></g>`);
-      }
-    }
-    out.push(`<g clip-path="url(#clip-${t.id})">${cells.join('')}</g>`);
-  }
-  out.splice(1, 0, `<defs>${clips.join('')}</defs>`);
-  // tile outlines, like the cut edges of the paper tiles
-  for (const t of Object.values(S.tiles)) out.push(`<polygon points="${tilePts(t)}" fill="none" stroke="#0d0b09" stroke-width="3"/>`);
-  // a joined half hex shows as one whole hex in the first-laid tile's state (the overlay hex).
-  // Also redraw a single-owner edge hex when it's a wall: the scenario boundary-wall rule
-  // (D407/D532, E.rebuildHexes) can mark a map-edge exit hex WALL on the merged S.hexes record
-  // without touching that tile's own local cell, which still says floor - so the per-tile pass
-  // above paints only its clipped half as floor, leaving the other half of the hex looking open.
-  // Redrawing the full authoritative hex here, on top, makes a blocked edge exit read as blocked
-  // across the whole hex instead of half-blocked/half-open.
-  // D544 reopened (bug report, Escape round 3, Tile C-G08): the two-owner "joined seam" case is
-  // drawn slightly inset (HEX - 0.5) on purpose, to leave the two tiles' own strokes visible at
-  // the join. That same inset was being reused for the single-owner case above, where there is no
-  // second tile's artwork to reveal a seam with - it just left a thin rim of the one tile's own
-  // (wrong, pre-override) paint showing around the edge of the overlay, which is exactly what was
-  // reported ("isn't covering the whole hex ... covered by the tile"). The single-owner case now
-  // redraws at the full HEX radius, so it fully covers that tile's own polygon underneath.
-  for (const [k, hx] of Object.entries(S.hexes)) {
-    const joined = hx.owners && hx.owners.length >= 2;
-    // D705 door overlay (playtest 11 Dec, B-G14 behind the start tile's NW door): the hex behind a door is floor in S.hexes, but a
-    // single-owner hex wholly inside the new tile was still painted from that tile's own (wall) cell. Redraw it too.
-    if (!hx.owners || (!joined && !(hx.half && hx.type === 'wall') && !hx.overlay)) continue;
-    const [x, y] = C.toPixel(...C.unkey(k), HEX);
-    out.push(`<polygon points="${hexPoly(x, y, joined ? HEX - 0.5 : HEX)}" fill="${hx.type === 'wall' ? 'url(#wall)' : 'url(#floor)'}" stroke="${hx.type === 'wall' ? '#141210' : '#3a3d3a'}" stroke-width="0.8" data-hex="${k}"/>`);
-    if (hx.type === 'floor') for (const tid of hx.owners) {
-      const sp = (hx.spawns || {})[tid]; if (!sp || !sp.length) continue;
-      const [cx, cy] = C.toPixel(...E.tileCentre(S.tiles[tid]), HEX);
-      out.push(`<text x="${(x + (cx - x) * 0.3).toFixed(1)}" y="${(y + (cy - y) * 0.3 + 3).toFixed(1)}" text-anchor="middle" font-size="8" fill="#c0392b" font-family="JetBrains Mono, monospace">${sp.join('-')}</text>`);
-    }
-  }
+  for (const t of hidden) out.push(`<polygon points="${tilePts(t)}" fill="none" stroke="#0d0b09" stroke-width="3"/>`);
+  for (const [k, hx] of ground) if (hx.type === 'wall') out.push(groundHex(k, hx));
   const pend = S.pending;
   let reach = null, targets = new Set();
   if (pend && pend.type === 'move' && !UI.busy) reach = E.reach(S, G.hero, pend.points, { jump: pend.jump, incorporeal: pend.incorporeal, through: pend.through });
@@ -16741,14 +16734,15 @@ function renderBoard() {
     if (n) {
       // QoL: Threat forecast – how many more Threat hits here before a wandering monster spawns.
       const toSpawn = Math.max(0, 2 - n);
-      out.push(`<g data-tip="${n} Threat on this exit: ${n} extra dungeon draw${n > 1 ? 's' : ''} when the tile beyond is revealed. 2 Threat on one exit brings a wandering monster. Forecast: spawn in ${toSpawn} more Threat hit${toSpawn === 1 ? '' : 's'} here."><circle cx="${tx}" cy="${ty}" r="8" fill="#e0543e" stroke="#fff" stroke-width="1.5"/><text x="${tx}" y="${ty + 4}" text-anchor="middle" font-size="10" font-weight="700" fill="#fff" font-family="JetBrains Mono, monospace">${n}</text>${toSpawn <= 1 ? `<text x="${tx}" y="${ty - 12}" text-anchor="middle" font-size="8" font-weight="700" fill="#e0543e" font-family="JetBrains Mono, monospace">spawn in ${toSpawn}</text>` : ''}</g>`);
+      out.push(`<g data-tip="${n} Threat on this exit: ${n} extra dungeon draw${n > 1 ? 's' : ''} when the tile beyond is revealed. 2 Threat on one exit brings a wandering monster. Forecast: spawn in ${toSpawn} more Threat hit${toSpawn === 1 ? '' : 's'} here."><circle cx="${tx}" cy="${ty}" r="8" fill="#e0543e" stroke="#fff" stroke-width="1.5"/><text x="${tx}" y="${ty + 4}" text-anchor="middle" font-size="10" font-weight="700" fill="#fff" font-family="JetBrains Mono, monospace">${n}</text>${toSpawn <= 1 ? `<text x="${tx}" y="${ty - 12}" text-anchor="middle" font-size="9" font-weight="700" fill="#ffb3a4" stroke="#170b08" stroke-width="3" paint-order="stroke" font-family="JetBrains Mono, monospace">spawn in ${toSpawn}</text>` : ''}</g>`);
     }
     if (S.token && S.token.tile === e.tile && S.token.side === e.side) {
       const ox = tx + (-dy / L) * 15, oy = ty + (dx / L) * 15;
       out.push(`<g data-tip="The Dungeon token: each upkeep the Dungeon die moves it clockwise round the unexplored exits and places Threat (1: a monster spawns at the token, which stays put; 6: respite, remove 1 Threat). Last roll shown."><rect x="${ox - 8}" y="${oy - 8}" width="16" height="16" rx="3" fill="#d6a740" stroke="#23201b" stroke-width="1.2"/><text x="${ox}" y="${oy + 4}" text-anchor="middle" font-size="10" font-weight="700" fill="#23201b" font-family="JetBrains Mono, monospace">${S.lastDungeonDie || '·'}</text></g>`);
     }
   }
-  // figures
+  // figures; their numbers and states lie on top, so a neighbour's picture never covers them
+  const nums = [], states = [];
   for (const f of Object.values(S.figs)) {
     if (f.hp <= 0) continue;
     const [x, y] = C.toPixel(f.q, f.r, HEX);
@@ -16757,24 +16751,14 @@ function renderBoard() {
     // QoL (D441): the hovered monster's likely target gets a dashed red ring, a step removed from
     // the solid ring used for your own selectable attack targets, when it could reach-and-hit this turn.
     const intentTgt = !!(intent && intent.canAttack && intent.target && intent.target.id === f.id);
-    if (f.side === 'summon' && f.unit) { // D729: a Vestige is a violet disc with its HP, a ring when Doomed enemies are not near; its name is in the tooltip
-      out.push(`<g data-fig="${f.id}"><circle class="hlr" cx="${x}" cy="${y}" r="19"/>${tgt ? `<circle cx="${x}" cy="${y}" r="17" fill="none" stroke="#e0543e" stroke-width="3"/>` : ''}<circle cx="${x}" cy="${y}" r="13" fill="#8a6fc4" stroke="#23201b" stroke-width="2"/><text x="${x}" y="${y - 1}" text-anchor="middle" font-size="9" font-weight="700" fill="#fff">${esc(f.name.split(' ').map(w => w[0]).join('').slice(0, 2))}</text><text x="${x}" y="${y + 9}" text-anchor="middle" font-size="10" font-weight="700" fill="#fff">${f.hp}</text></g>`);
-      continue;
-    }
-    if (f.side === 'summon') { // D475-D483: a summon is a small violet disc with its token count
-      out.push(`<g data-fig="${f.id}"><circle class="hlr" cx="${x}" cy="${y}" r="19"/>${tgt ? `<circle cx="${x}" cy="${y}" r="15" fill="none" stroke="#e0543e" stroke-width="3"/>` : ''}<circle cx="${x}" cy="${y}" r="11" fill="#8a6fc4" stroke="#23201b" stroke-width="2"/><text x="${x}" y="${y + 5}" text-anchor="middle" font-size="12" font-weight="700" fill="#fff" font-family="Alegreya Sans SC, serif">${esc(f.kind[0])}</text><circle cx="${x + 10}" cy="${y + 10}" r="6.5" fill="#23201b" stroke="#fff" stroke-width="1"/><text x="${x + 10}" y="${y + 13}" text-anchor="middle" font-size="9" font-weight="700" fill="#fff" font-family="JetBrains Mono, monospace" data-tip="Summon tokens">${f.hp}</text></g>`);
-      continue;
-    }
-    if (f.side === 'hero') {
-      out.push(`<g data-fig="${f.id}"><circle class="hlr" cx="${x}" cy="${y}" r="19"/>${intentTgt ? `<circle cx="${x}" cy="${y}" r="18" fill="none" stroke="#e0543e" stroke-width="2.5" stroke-dasharray="4 3"/>` : ''}${heroDisc(f, x, y)}<circle cx="${x + 11}" cy="${y + 11}" r="6.5" fill="#5b6b7a" stroke="#fff" stroke-width="1"/><text x="${x + 11}" y="${y + 14}" text-anchor="middle" font-size="9" font-weight="700" fill="#fff" font-family="JetBrains Mono, monospace" data-tip="Armour">${E.armour(S, f)}</text>${statusIcons(f, x, y)}</g>`);
-    } else {
-      const md = C.MON[f.mname];
-      out.push(`<g data-fig="${f.id}"><circle class="hlr" cx="${x}" cy="${y}" r="19"/>${f.quarry ? `<circle cx="${x}" cy="${y}" r="19" fill="none" stroke="#1fa37c" stroke-width="2" stroke-dasharray="3 2"/>` : ''}${tgt ? `<circle cx="${x}" cy="${y}" r="17" fill="none" stroke="#e0543e" stroke-width="3"/>` : ''}${(insp || UI.hoverFig === f.id) ? `<circle cx="${x}" cy="${y}" r="17" fill="none" stroke="#d6a740" stroke-width="2"/>` : ''}${monDisc(f, md, x, y)}${statusIcons(f, x, y)}<circle cx="${x + 11}" cy="${y + 11}" r="6.5" fill="#5b6b7a" stroke="#fff" stroke-width="1"/><text x="${x + 11}" y="${y + 14}" text-anchor="middle" font-size="9" font-weight="700" fill="#fff" font-family="JetBrains Mono, monospace" data-tip="Armour">${E.armour(S, f)}</text></g>`);
-    }
+    const ring = (c, w, dash) => `<circle cx="${x}" cy="${y}" r="18.6" fill="none" stroke="${c}" stroke-width="${w}"${dash ? ` stroke-dasharray="${dash}"` : ''}/>`;
+    out.push(`<g data-fig="${f.id}"><circle class="hlr" cx="${x}" cy="${y}" r="19"/>${unitDisc(f, x, y, f.side === 'hero' ? f.name[0] : f.side === 'monster' ? abbrev(f.mname) : f.unit ? f.name.split(' ').map(w => w[0]).join('').slice(0, 2) : f.kind[0])}${f.quarry ? ring('#1fa37c', 2, '3 2') : ''}${intentTgt ? ring('#e0543e', 2.5, '4 3') : ''}${tgt ? ring('#ffd24a', 2.6) : f.side === 'monster' && (insp || UI.hoverFig === f.id) ? ring('#d6a740', 2) : ''}</g>`);
+    nums.push(`<g data-fig="${f.id}" class="unums">${unitNums(f, x, y)}</g>`); states.push(`<g data-fig="${f.id}" class="ustat">${statusIcons(f, x, y)}</g>`);
   }
+  out.push(...states, ...nums);
   svg.innerHTML = out.join('');
   // legend and banner
-  root.querySelector('#legend').innerHTML = `<span><b style="color:#e0543e">●</b> Threat</span><span><b style="color:#d6a740">■</b> Dungeon token (last roll)</span><span>Red numbers: spawn hexes</span><span><b style="color:#a0663a">▬</b> Door</span><span>⚷ key · $ cache · ♥ spring</span><span>Hover anything for details</span>${S.darkUntil ? '<span><b>Darkness:</b> sight 3</span>' : ''}`;
+  root.querySelector('#legend').innerHTML = `<span><b style="color:#e0543e">●</b> Threat</span><span><b style="color:#d6a740">■</b> Dungeon token (last roll)</span><span><b style="color:#a0663a">▬</b> Door</span><span>⚷ key · $ cache · ♥ spring</span><span>Hover anything for details</span>${S.darkUntil ? '<span><b>Darkness:</b> sight 3</span>' : ''}`;
   renderMsg(pend, targets, intent);
 }
 
@@ -16854,7 +16838,7 @@ function partyHTML(S, cur) {
   return `<div class="section"><h3>PARTY</h3>${hs.map(x => `<div class="row" style="justify-content:space-between;gap:8px;margin:4px 0;font-size:calc(15px * var(--ts));${x === cur ? 'font-weight:700' : ''}${x.hp <= 0 ? ';opacity:.5' : ''}"><span data-fig="${x.id}">${x === cur ? '▶ ' : ''}${esc(x.name)} <span class="pcls" style="margin-left:6px;font-weight:400">${esc(x.cls)} ${x.level}</span></span><span class="mono">${x.hp <= 0 ? 'fallen' : `HP ${x.hp}/${x.maxHp}`}</span><button class="btn small" data-phand="${x.id}" ${x.hp <= 0 ? 'disabled' : ''}>Hand ${x.hand.length}</button></div>`).join('')}</div>`;
 }
 // The player panel and the initiative track (Jason, 1 Jan, D1111). The panel slides in from the right edge: resting on the strip opens it,
-// a click on the strip (or an empty part of the panel) keeps it open and the board, hand and log make room; another click closes it.
+// a click on the strip (or an empty part of the panel) keeps it open and the board and hand make room; another click closes it.
 // Opening is pure CSS (.pane:hover, html.panel-lock), so each player at an online table has their own.
 const CARD_COL = {};
 function cardCol(id) {   // the colour of the top of a card, read from the printed card itself
@@ -16878,9 +16862,22 @@ function itemMenu(h, key, usable) {
   return `<div class="imenu" role="menu"><b>${esc(C.ITEMS[id].name)}</b><span>${belt ? 'Belt' : SLOT_NAMES[key]}${ex ? ` · exhausted, ${ex} left` : ''}${w ? ` · range ${w.range}, ${Math.max(0, E.stat(S, h, w.damStat) + w.damMod)} ${esc(w.damType)}` : ''}</span>
     ${can ? `<button data-im="use" ${free && !ex ? '' : 'disabled'}>Use (free)</button>` : ''}<button data-im="equip" ${S.phase === 'actions' && !UI.busy && !S.pending ? '' : 'disabled'}>${belt ? 'Open Inventory' : 'Change equipment (1 card)'}</button><button data-im="flag">${isFlagged('item:' + id) ? 'Remove the flag' : 'Flag for review'}</button></div>`;
 }
+// D1116 (Jason, 1 Jan): the log lives at the bottom of the player panel; it, the equipment and the Dungeon status fold up and down.
+// What is folded is a class on <html>, so it is each player's own at an online table and a redraw leaves it alone.
+let LOGPOS = -1;   // where the log was scrolled to; -1 = at its end, and it stays at the end
+const FOLDS = ['items', 'dungeon', 'log'];
+const foldHead = (k, name) => `<button type="button" class="fold" data-fold="${k}" aria-label="${esc(name)}: show or hide"><b>${esc(name)}</b><span class="f-hide">Hide ▾</span><span class="f-show">Show ▸</span></button>`;
+function setFold(k, v) { const f = store.get('folds') || {}; f[k] = v; store.set('folds', f); document.documentElement.classList.toggle('fold-' + k, v); if (k === 'log' && !v) { LOGPOS = -1; const b = document.querySelector('#hl-body'); if (b) b.scrollTop = b.scrollHeight; } }
+for (const k of FOLDS) document.documentElement.classList.toggle('fold-' + k, !!(store.get('folds') || {})[k]);
+function renderLog(fresh) {
+  const b = root.querySelector('#hl-body'); if (!b || !G) return;
+  if (!fresh) LOGPOS = b.scrollTop + b.clientHeight < b.scrollHeight - 12 ? b.scrollTop : -1;
+  b.innerHTML = G.S.log.slice(-60).map(logLine).join(''); b.scrollTop = LOGPOS < 0 ? b.scrollHeight : LOGPOS;
+}
 function renderRail() {
   const S = G.S, h = G.hero || S.fallenHero, rail = root.querySelector('#rail'), usable = G.hero ? G.usableItems() : [];
   const insp = UI.inspect && S.figs[UI.inspect];
+  const hlWas = rail.querySelector('#hl-body'); if (hlWas) LOGPOS = hlWas.scrollTop + hlWas.clientHeight < hlWas.scrollHeight - 12 ? hlWas.scrollTop : -1;
   const prevInfo = rail.querySelector('.rail-info'), keepTop = prevInfo ? prevInfo.scrollTop : 0;
   const mainIt = C.ITEMS[h.gear.main], two = mainIt && mainIt.hands === 2;
   const icon = k => window.CF && CF.ICONS[k] ? CF.svg(k) : '';
@@ -16907,14 +16904,16 @@ function renderRail() {
       ${h.cls === 'Soulbinder' ? `<div class="row" style="margin-top:8px"><span class="tok" data-tip="Souls banked by a Reap you did not turn into a Vestige. Cards spend them.">Souls ${h.souls || 0}</span><span class="tok vault-chip" data-vault="1" data-tip="${esc(vaultTip(h))} (click to open the Soul Vault)">Soul Vault: Vestiges ${E.vestiges(S, h.id).length}/${E.vestigeCap(h)}</span></div>` : ''}</div>
     ${S.heroes > 1 ? partyHTML(S, h) : ''}
     ${insp && insp.side === 'monster' ? `<div class="section"><h3>SELECTED</h3>${monHTML(C.MON[insp.mname], insp)}</div>` : ''}
-    <div class="pbody">${cell('neck', 'n', 'Neck')}${cell('head', 'h', 'Head')}<div class="pbelt" style="grid-area:b">${belt.map((id, i) => id ? `<button class="icell" data-item="${id}" data-slot="belt:${i}" aria-label="${esc(C.ITEMS[id].name)}"><span>${esc(C.ITEMS[id].name)}</span>${itemArt(id)}</button>` : '<div class="icell none"><span>Belt</span></div>').join('')}</div>
+    ${foldHead('items', 'Equipment')}<div class="fold-b fb-items"><div><div class="pbody">${cell('neck', 'n', 'Neck')}${cell('head', 'h', 'Head')}<div class="pbelt" style="grid-area:b">${belt.map((id, i) => id ? `<button class="icell" data-item="${id}" data-slot="belt:${i}" aria-label="${esc(C.ITEMS[id].name)}"><span>${esc(C.ITEMS[id].name)}</span>${itemArt(id)}</button>` : '<div class="icell none"><span>Belt</span></div>').join('')}</div>
       ${cell('main', 'm', 'Main hand')}${cell('chest', 'c', 'Chest')}${cell('off', 'o', 'Off hand')}${cell('hand1', 'r', 'Ring or gloves')}${cell('boots', 'f', 'Feet')}${cell('hand2', 's', 'Ring or gloves')}${UI.itemMenu ? itemMenu(h, UI.itemMenu, usable) : ''}</div>
-    ${h.pack.length ? `<div class="ppack"><b>Pack:</b> ${h.pack.map(id => `<span data-item="${id}">${esc(C.ITEMS[id].name)}</span>`).join(', ')}</div>` : ''}
+    ${h.pack.length ? `<div class="ppack"><b>Pack:</b> ${h.pack.map(id => `<span data-item="${id}">${esc(C.ITEMS[id].name)}</span>`).join(', ')}</div>` : ''}</div></div>
     <div class="pcards"><div class="ppiles">${pile('deck', h.deck.length, 'Deck: cards left to draw. When it runs out, the discard pile is shuffled in and the Dungeon die is rolled. Click to see them.')}${pile('hand', h.hand.length, `Your hand (hand size ${h.handSize}). Click to see it.`)}${pile('cooldown', h.cooldown.length, 'Cooldown: played cards wait here until their CD is paid with Cooldown points. Click to see them.')}${pile('discard', h.discard.length, 'Discard pile. Click to see it.')}</div>
       ${h.inPlay.length ? `<h4>In play</h4>${h.inPlay.map(p => band(p, 'play', lastsHTML(p), perm(p)) + (p.perm && p.perm.activate && p.perm.activate.op === 'dungeonBottom' ? `<div class="band sub"><span>Top dungeon card: ${esc(E.dungeonTop(S))}</span></div>` : '') + (p.under || []).map(u => `<div class="band sub" data-card="${u.id}"><span>Under it: ${esc(E.card(u).name)}</span><button class="btn small" data-under="${p.uid}|${u.uid}">Play</button></div>`).join('')).join('')}` : ''}
       ${h.cooldown.length ? `<h4>Cooldown</h4>${h.cooldown.map((c, i) => band(c, i ? 'cool' : 'cool first', `${c.paid}/${esc(E.card(c).cdText || E.card(c).cd)}`)).join('')}` : ''}
       <div class="ppool" data-tip="${esc(h.reserve.map(c => E.card(c).name).join(', '))}">Draft pool ${h.reserve.length}${h.banished.length ? ` · banished this run ${h.banished.length}` : ''}</div></div>
-    <div class="section"><h3>DUNGEON · LEVEL ${S.dungeonLevel}</h3><dl class="kv"><dt>Dungeon deck</dt><dd data-tip="30 cards + 10 per hero (D825): the 24 core cards (15 Monster, 5 Door, 2 Quiet, 2 Accelerate) and the rest from the top of the dungeon pool. Doors and Traps draw another card.">${S.dungeonDeck.length} left · ${S.dungeonDiscard.length} drawn</dd><dt>Monster deck</dt><dd data-tip="Dealt from the monster pool (D174). Drawn from the top. When it runs out, the discard pile (slain monsters, not Uniques) is shuffled into a new deck (D1018).">${S.monsterDeck.length} left · ${S.monsterSpent.length} discarded</dd><dt>Treasure deck</dt><dd>${S.treasureDeck.length} left · ${S.treasureSpent.length} spent</dd><dt>Threat</dt><dd>${Object.values(S.threat).reduce((a, b) => a + b, 0)} on ${Object.keys(S.threat).length} exits</dd><dt>Monsters</dt><dd>${E.monsters(S).length} in play · ${S.stats.kills.length} slain</dd><dt>Traps · events</dt><dd>T ${E.trapT(S.dungeonLevel)}, D ${E.trapD(S.dungeonLevel)}${S.darkUntil ? ' · Darkness' : ''}</dd></dl></div>
+    </div>
+    <div class="plog">${foldHead('log', 'Log')}<div class="fold-b fb-log"><div><div class="hl-body" id="hl-body"></div></div></div>
+    ${foldHead('dungeon', `Dungeon · level ${S.dungeonLevel}`)}<div class="fold-b fb-dungeon"><div><div class="section"><dl class="kv"><dt>Dungeon deck</dt><dd data-tip="30 cards + 10 per hero (D825): the 24 core cards (15 Monster, 5 Door, 2 Quiet, 2 Accelerate) and the rest from the top of the dungeon pool. Doors and Traps draw another card.">${S.dungeonDeck.length} left · ${S.dungeonDiscard.length} drawn</dd><dt>Monster deck</dt><dd data-tip="Dealt from the monster pool (D174). Drawn from the top. When it runs out, the discard pile (slain monsters, not Uniques) is shuffled into a new deck (D1018).">${S.monsterDeck.length} left · ${S.monsterSpent.length} discarded</dd><dt>Treasure deck</dt><dd>${S.treasureDeck.length} left · ${S.treasureSpent.length} spent</dd><dt>Threat</dt><dd>${Object.values(S.threat).reduce((a, b) => a + b, 0)} on ${Object.keys(S.threat).length} exits</dd><dt>Monsters</dt><dd>${E.monsters(S).length} in play · ${S.stats.kills.length} slain</dd><dt>Traps · events</dt><dd>T ${E.trapT(S.dungeonLevel)}, D ${E.trapD(S.dungeonLevel)}${S.darkUntil ? ' · Darkness' : ''}</dd></dl></div></div></div>
     </div>`;
   rail.querySelectorAll('[data-slot]').forEach(el => el.onclick = () => { UI.itemMenu = UI.itemMenu === el.dataset.slot ? null : el.dataset.slot; renderRail(); });
   const im = rail.querySelector('.imenu');
@@ -16926,7 +16925,8 @@ function renderRail() {
   rail.querySelectorAll('[data-vault]').forEach(el => el.onclick = () => vaultModal(h));
   rail.querySelectorAll('[data-permact]').forEach(b => b.onclick = ev => { ev.stopPropagation(); const u = isNaN(+b.dataset.permact) ? b.dataset.permact : +b.dataset.permact; busy(() => G.activatePerm(u)); });
   rail.querySelectorAll('[data-under]').forEach(b => b.onclick = ev => { ev.stopPropagation(); const [u, c] = b.dataset.under.split('|').map(x => isNaN(+x) ? x : +x); busy(() => G.playUnder(u, c)); });   // Quiver of Tricks
-  rail.querySelector('.rail-info').scrollTop = keepTop;
+  rail.querySelector('.rail-info').scrollTop = keepTop; renderLog(true);
+  if (im) { const b = rail.querySelector('.rail-info'), r = b.getBoundingClientRect(), m = im.getBoundingClientRect(); if (m.bottom > r.bottom - 6) b.scrollTop += m.bottom - r.bottom + 6; else if (m.top < r.top) b.scrollTop -= r.top - m.top + 6; }   // an item's menu is always whole, never behind the log
   root.querySelector('#ptab').innerHTML = `<span class="ar"></span><span class="hp">${icon('HP')}<b>${Math.max(0, h.hp)}</b></span><span class="arm">${icon('ARMOUR')}<b>${E.armour(S, h)}</b></span>`;
   renderTrack();
 }
@@ -16935,7 +16935,7 @@ function renderTrack() {
   el.className = 'track' + (S.track.length > 9 ? ' many' : '');
   el.innerHTML = S.track.map((e, i) => {
     const f = S.figs[e.id], md = f && f.side === 'monster' ? C.MON[f.mname] : null, nm = e.kind === 'merchant' ? 'Wandering Merchant' : f ? f.name : '?', src = f && tokenFor(f);
-    const ring = e.kind === 'merchant' ? '#6b3fa0' : !md ? '#d6a740' : md.tier === 'Unique' ? '#f3efe4' : (MON_COL[md.tier] || '#8e3b2f');   // the same ring as on the board
+    const ring = e.kind === 'merchant' ? '#6b3fa0' : md ? RIM.monster : f && f.side === 'hero' ? RIM.hero : RIM.summon;   // the same ring as on the board
     return `<div class="t ${e.kind === 'hero' ? 'hero' : ''} ${i === S.turn ? 'now' : ''}" data-fig="${e.id}"><span class="nm">${esc(nm)}</span><span class="tk" style="border-color:${ring}">${src ? `<img src="${src}" alt="">` : esc(nm[0])}</span></div>`;
   }).join('');
   trackScroll();
@@ -16965,8 +16965,9 @@ document.documentElement.classList.toggle('panel-lock', !!store.get('panelLock')
 // a click on the strip, or on an empty part of the open panel; true = it was the panel's own click
 function panelClick(t) {
   if (!t || !t.closest) return false;
+  const fh = t.closest('.fold'); if (fh) { setFold(fh.dataset.fold, !document.documentElement.classList.contains('fold-' + fh.dataset.fold)); return true; }
   if (t.closest('#ptab')) { panelLock(!panelLocked()); return true; }
-  if (!panelLocked() && t.closest('#rail') && !t.closest('button,a,input,.imenu,.section,[data-pile],[data-card],[data-item],[data-vault],[data-fig]')) { panelLock(true); return true; }
+  if (!panelLocked() && t.closest('#rail') && !t.closest('button,a,input,.imenu,.section,.plog,[data-pile],[data-card],[data-item],[data-vault],[data-fig]')) { panelLock(true); return true; }
   return false;
 }
 document.addEventListener('click', e => { if (panelClick(e.target)) return; if (UI.itemMenu && G && !(e.target.closest && e.target.closest('.imenu,[data-slot]'))) { UI.itemMenu = null; if (root.querySelector('#rail')) renderRail(); } });
@@ -17061,18 +17062,14 @@ function renderHand() {
     : window.CF ? `<div class="pcard ${UI.sel.has(c.uid) ? 'sel' : ''} ${psCls}" data-u="${c.uid}" data-card="${c.id}" data-face="1" tabindex="0" role="button" aria-pressed="${UI.sel.has(c.uid)}">${faceHTML(E.card(c))}<div class="pc-flag">${flagBtn('card:' + c.id)}</div>${playBtn(c)}</div>`
     : cardHTML(E.card(c), { flag: true, cls: `${UI.sel.has(c.uid) ? 'sel' : ''} ${psCls}`, attrs: `data-u="${c.uid}" tabindex="0" role="button" aria-pressed="${UI.sel.has(c.uid)}"` });
   };
-  const logOpen = store.get('handLog') !== false;
   // Hide hand / Show hand (Jason, 21 Dec: small laptop screens): hides the hand's cards, like the log's Hide; set on each device (a class on <html>, never mirrored online)
-  const handBtn = `<button class="btn small" id="hand-toggle" data-tip="Hide or show everything below this bar: your cards, the pitch list and the log (for small screens)."><span class="hh-hide">Hide hand</span><span class="hh-show">Show hand (${h.hand.length})</span></button>`;
   const hu = Math.min(HAND_U[handSize()] || (UI.compact ? 2.8 : 4.6), window.innerHeight * .55 / 88.9);   // a card never needs more than about half the window
   const was = bar.querySelector('.hand'), keepX = was ? was.scrollLeft : 0;   // a redraw keeps the hand scrolled where it was
-  bar.innerHTML = `<div class="handrow"><div class="actmenu" aria-label="Actions">${rows.join('')}</div><div class="hand ${UI.compact && !(window.MP && MP.host) ? 'compact' : 'faces'}" style="--hu:${hu.toFixed(2)}px">${h.hand.map(handCard).join('') || '<span class="hint">No cards in hand.</span>'}</div>
-    <div class="hh-col">${handBtn}</div><div class="handlog ${logOpen ? '' : 'collapsed'}"><div class="hl-head"><b>LOG</b><button class="btn small" id="hl-toggle" aria-expanded="${logOpen}">${logOpen ? 'Hide' : 'Show log'}</button></div>${logOpen ? `<div class="hl-body" id="hl-body">${S.log.slice(-40).map(logLine).join('')}</div>` : ''}</div></div>`;
+  bar.innerHTML = `<div class="handrow"><div class="actmenu" aria-label="Actions">${rows.join('')}</div><div class="hand ${UI.compact && !(window.MP && MP.host) ? 'compact' : 'faces'}" style="--hu:${hu.toFixed(2)}px">${h.hand.map(handCard).join('') || '<span class="hint">No cards in hand.</span>'}</div></div>`;
   if (window.CF && (!UI.compact || (window.MP && MP.host))) { const hd = bar.querySelector('.hand'); if (hd) try { CF.autofit(hd, { grow: 1.6 }); } catch (e) {} }
   fitMenu(bar, nRows); bar.querySelector('.hand').scrollLeft = keepX;
-  const htg = bar.querySelector('#hand-toggle'); if (htg) htg.onclick = () => { const v = !document.documentElement.classList.contains('hand-hidden'); store.set('handHidden', v); document.documentElement.classList.toggle('hand-hidden', v); };
-  const hlt = bar.querySelector('#hl-toggle'); if (hlt) hlt.onclick = () => { store.set('handLog', !logOpen); renderHand(); };
-  const hlb = bar.querySelector('#hl-body'); if (hlb) hlb.scrollTop = hlb.scrollHeight;
+  { const c = root.querySelector('#hand-toggle .hh-show'); if (c) c.textContent = `Show hand (${h.hand.length})`; }
+  renderLog();
   bar.querySelectorAll('[data-flag]').forEach(b => b.onclick = ev => { ev.stopPropagation(); toggleFlag(b.dataset.flag); renderHand(); });
   wireFlagNotes(bar);
   bar.querySelectorAll('.hand [data-u]').forEach(el => { const t = () => { const u = el.dataset.u; UI.sel.has(u) ? UI.sel.delete(u) : UI.sel.add(u); renderHand(); }; el.onclick = t; el.onkeydown = e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); t(); } }; });
