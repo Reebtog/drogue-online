@@ -336,17 +336,6 @@ html, body { overflow: hidden; }
 .card .ty { color: var(--ink-soft); }
 .rem { display: block; text-align: center; font-size: .95em; margin: 3px 0; }
 .tally-line { margin: 8px 0 4px; font-weight: 600; font-size: 1.1em; text-align: right; }
-.plog .hl-body p { margin: 0 0 2px; line-height: 1.25; color: #d5dcd6; }
-.plog .hl-body p.turn { color: var(--brass); font-weight: 700; margin-top: 6px; }
-.plog .hl-body p.round { color: var(--rail-soft); }
-.plog .hl-body p.combat { color: #f1e6cf; }
-.plog .hl-body p.spawn, .plog .hl-body p.surprise { color: #ffb8a3; }
-.plog .hl-body p.kill, .plog .hl-body p.level, .plog .hl-body p.quest { color: #b7f0c4; font-weight: 600; }
-.plog .hl-body p.momentum { color: #ffe39a; font-weight: 600; }
-.plog .hl-body p.threat { color: #f5a38f; }
-.plog .hl-body p.manual, .plog .hl-body p.warn { color: #ffd479; }
-.plog .hl-body p.defeat { color: #ff8b7a; font-weight: 700; }
-.plog .hl-body p.dungeon, .plog .hl-body p.deck, .plog .hl-body p.cooldown, .plog .hl-body p.draw { color: #9fb3a9; }
 .itemcards { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 6px; margin-top: 8px; }
 .itemcard { background: #ffffff12; border: 1px solid var(--felt-line); border-radius: 6px; padding: 5px 8px; font-size: calc(13px * var(--ts)); }
 .itemcard b { display: block; }
@@ -915,8 +904,22 @@ html.fold-items .fb-items > div, html.fold-dungeon .fb-dungeon > div, html.fold-
 html.fold-items .fold[data-fold=items] .f-hide, html.fold-dungeon .fold[data-fold=dungeon] .f-hide, html.fold-log .fold[data-fold=log] .f-hide { display: none; } html.fold-items .fold[data-fold=items] .f-show, html.fold-dungeon .fold[data-fold=dungeon] .f-show, html.fold-log .fold[data-fold=log] .f-show { display: inline; }
 .rail-info { flex: 0 1 auto; } .plog { flex: 1 0 auto; display: flex; flex-direction: column; margin-top: auto; border-top: 2px solid var(--brass); } html.fold-log .plog { flex: 0 0 auto; } .plog .fb-dungeon { flex: 0 0 auto; } .plog .section { border: 0; padding-block: 8px 10px; } .plog .kv { margin: 0; }   /* the log takes the room that folded sections leave */
 .fb-log { flex: 1 1 auto; } .fb-log > div { position: relative; min-height: 30vh; transition: min-height .2s; } html:not(.fold-dungeon) .fb-log > div { min-height: 22vh; } html.fold-log .fb-log > div { min-height: 0; transition: min-height .2s, visibility 0s .2s; }
-.plog .hl-body { position: absolute; inset: 0; box-sizing: border-box; overflow-y: auto; padding: 8px 14px 12px; font-size: calc(14px * var(--ts)); } .plog .hl-body p { line-height: 1.3; margin-bottom: 4px; }
+.plog .hl-body { position: absolute; inset: 0; box-sizing: border-box; overflow-y: auto; padding: 8px 14px 12px; font-size: calc(14px * var(--ts)); }
 @media (prefers-reduced-motion: reduce) { .fold-b { transition: none; } }
+/* D1118: the log in short lines with portraits. Names carry the colour: heroes blue (online a colour for each player), monsters red, allies violet; the rest is white or grey */
+.hl-body { --h: #7cc4ff; color: #eef3ee; } .hl-body .m { --c: #ff8f7f; } .hl-body .al { --c: #c9b2ff; } .hl-body .h { --c: #7cc4ff; }
+.hl-body.online .h.p1 { --c: #f4cf5e; } .hl-body.online .h.p2 { --c: #86e0a0; } .hl-body.online .h.p3 { --c: #ffa9e4; } .hl-body.online .h.p4 { --c: #ffb26b; } .hl-body.online .h.p5 { --c: #8ff0ee; }
+.hl-body .w { font-weight: 700; color: var(--c); } .hl-body p { margin: 0 0 4px; line-height: 1.3; }
+.hl-body .ic { display: inline-flex; align-items: center; gap: 2px; vertical-align: -.16em; color: #fff; white-space: nowrap; } .hl-body .ic svg { display: block; width: 1.15em; height: 1.15em; flex: 0 0 auto; fill: currentColor; } .hl-body .loss { font-weight: 800; }
+.hl-body .ld { display: inline-block; width: 1.7em; height: 1.7em; vertical-align: -.45em; margin-right: 2px; box-sizing: border-box; border: 1.5px solid #5b6064; border-radius: 5px; background: #f6f6f2 center/92% no-repeat; color: #1d2226; text-align: center; } .hl-body .ld.off { opacity: .4; }
+.hl-body .th { display: flex; justify-content: space-between; gap: 10px; margin: 10px -14px 6px; padding: 4px 14px 4px 9px; font: 700 calc(14px * var(--ts)) var(--f-display); letter-spacing: .04em; background: color-mix(in srgb, var(--c) 20%, transparent); border-left: 5px solid var(--c); color: var(--c); } .hl-body .th i { font-style: normal; color: #c3d0c8; white-space: nowrap; }
+.hl-body .th.rd { --c: #b9c6be; background: none; border: 0; border-top: 1px solid #47645a; padding-left: 14px; } .hl-body > .th:first-child { margin-top: -8px; }
+.hl-body .ev { cursor: pointer; border-radius: 5px; margin: 0 -6px 2px; padding: 3px 6px; line-height: 1.3; } .hl-body .ev.plain { cursor: default; } .hl-body .ev:not(.plain):hover, .hl-body .ev:focus-visible { background: #ffffff1c; outline: 0; }
+.hl-body .more { display: none; margin: 5px 0 4px 8px; padding-left: 10px; border-left: 2px solid #5b776c; cursor: auto; } .hl-body .by { color: #b4c4bb; } .hl-body .by > b { color: #eef3ee; font-weight: 600; }
+.hl-body .row { display: flex; flex-flow: row nowrap; align-items: center; gap: 7px; margin: 0; } .hl-body .row > span { min-width: 0; overflow-wrap: anywhere; }
+.hl-body .pc { flex: 0 0 auto; width: 36px; height: 36px; border-radius: 50%; box-sizing: border-box; border: 2.5px solid var(--c); background: #1f1b17 center/cover no-repeat; text-align: center; font-weight: 700; line-height: 31px; } .hl-body .pc.no { border-color: transparent; background: none; } .hl-body .small .pc { width: 24px; height: 24px; border-width: 2px; margin: 0 5px 0 6px; line-height: 20px; font-size: 13px; }
+.hl-body .small { color: #d3ddd6; } .hl-body .small:is(.manual, .warn) { color: #ffd479; } .hl-body .small:is(.level, .quest) { color: #fff; } .hl-body .small.defeat { color: #fff; font-weight: 700; }
+.hl-body .fight { background: #ffffff0d; margin-bottom: 5px; padding: 6px; border-left: 4px solid var(--c); } .hl-body .mid { flex: 1 1 0; line-height: 1.2; } .hl-body .mid > * { display: block; } .hl-body .end { display: flex; align-items: center; gap: 4px; flex: 0 0 auto; } .hl-body .end .ld { margin: 0; } .hl-body .rs { min-width: 2.6em; text-align: right; font-weight: 800; white-space: nowrap; }
 
 /* The four pile icons (Jason's files, 1 Jan: stack, card-pick without its magnifying glass, snowflake-1, card-burn), as masks so CSS gives the colour. Generated once; see D1111. */
 .pi-deck { --m: url(data:image/png;base64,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); }
@@ -3953,9 +3956,13 @@ E.use = function (S, kind, id) {
 // MEASUREMENT KNOB (test/disengage_bal.js, 16 Dec): true plays the pre-D888 rule, where a Disengage move provokes no Opportunity Attack at all. Never set in play.
 E.DISENGAGE_NO_OA = false;
 E.hexes = n => `${n} ${n === 1 ? 'hex' : 'hexes'}`;   // 16 Dec: "within 1 hex"
+// D1118: the lines of one attack (or Spell on one target) carry the same g; the first also carries `at`: who, whom, with what, and the damage really taken. Only the log's display reads it (logview.js).
+E.LG = [];
 E.log = function (S, type, msg, data) {
   msg = typeof msg === 'string' ? msg.replace(/([^.\s])\.\.(?=\s|$)/g, '$1.').replace(/(\))\.\.(?=\s|$)/g, '$1.') : msg;   // 16 Dec: a text that already ends in a full stop ("(DAM).") got a second one
-  S.log.push({ i: S.log.length, round: S.round, type, msg, data: data || null });
+  const l = { i: S.log.length, round: S.round, type, msg, data: data || null }, g = E.LG[E.LG.length - 1];
+  if (g) { l.g = g.id; if (!g.on) { g.on = true; l.at = g.at; } }
+  S.log.push(l);
 };
 
 // ================================================================ scenario engine (D527-D542)
@@ -4712,8 +4719,13 @@ E.summary = function (S) {
 
 // ================================================================ the game object
 E.Game = class {
-  constructor(S, io, camp) { this.S = S; this.io = io; this.undo = []; this.redo = []; this.camp = camp || null; }
+  constructor(S, io, camp) { E.LG.length = 0; this.S = S; this.io = io; this.undo = []; this.redo = []; this.camp = camp || null; }
   log(type, msg, data) { E.log(this.S, type, msg, data); this.io.update(); }
+  lgOpen(a, b, by, how) {
+    const w = f => ({ id: f.id, n: f.name, s: f.side, k: f.side === 'hero' ? 'class:' + f.cls : f.mname || '' }), at = { a: w(a), b: w(b), by: by || '', dmg: 0 }; if (how) at.how = how;
+    const g = { id: this.S.lgN = (this.S.lgN || 0) + 1, at }; E.LG.push(g); return g;
+  }
+  lgClose(g) { const i = E.LG.indexOf(g); if (i >= 0) E.LG.length = i; }
   // D209 pauses: everything worth a look since the last pause, shown as one card ("one card per
   // event"). Bots have no io.fact, so they never pause; the setting pauseSteps turns it off.
   takeBeat() {
@@ -5841,7 +5853,7 @@ E.Game = class {
       }
       else if (st.k === 'token') { const hk = at(st.at); if (hk) { S.tokens[hk] = { kind: st.tok }; if (st.stashN) S.tokens[hk].n = st.stashN; if (st.onLoot) S.tokens[hk].onLoot = st.onLoot; this.log('event', `A ${st.tok === 'cache' ? 'Stash' : st.tok} is placed.`); } }
       // ---- 9c: the arc's cards
-      else if (st.k === 'place') { const hk = at(st.at); if (hk) { E.addFeatureAt(S, st.feature, hk); placedAt = hk; this.log('event', `A ${(C.FEATURE_REC[st.feature] || {}).NAME || st.feature} is placed.`); } }
+      else if (st.k === 'place') { const hk = at(st.at); if (hk) { E.addFeatureAt(S, st.feature, hk); placedAt = hk; this.log('event', `${/^[aeiou]/i.test((C.FEATURE_REC[st.feature] || {}).NAME || st.feature) ? 'An' : 'A'} ${(C.FEATURE_REC[st.feature] || {}).NAME || st.feature} is placed.`); } }
       else if (st.k === 'banish') { c.banish = true; this.log('dungeon', `${rec.name} is banished: it leaves the dungeon deck.`); }
       else if (st.k === 'track') { await this.runAction({ type: 'ADD_TRACK', track: st.track, n: st.n }); if ((S.tracks[st.track] || {}).value < 0) S.tracks[st.track].value = 0; await this.checkTriggers(); }
       else if (st.k === 'explore') { for (const x of E.heroes(S)) x.tokens.explore += st.n; this.log('event', `Each hero gains ${st.n} Explore token.`); }
@@ -7555,7 +7567,8 @@ E.Game = class {
   }
   // D696: a Spell is CAST: the caster rolls (CAST): (YOUR STAT) vs (THEIR DEFENCE) on the three-result ladder; Focus (Will Focus tokens, a pitched card,
   // and any card Focus) adds to that roll. SUCCESS = the full effect, PARTIAL = the lesser one, FAIL = no effect.
-  async resolveCastAttack(h, m, spec, step, o) {
+  async resolveCastAttack(h, m, spec, step, o) { const lg = this.lgOpen(h, m, spec.name); try { return await this._resolveCastAttack(h, m, spec, step, o); } finally { this.lgClose(lg); } }
+  async _resolveCastAttack(h, m, spec, step, o) {
     const S = this.S, cf = step.castFx, pv = this.previewCheck(h, m, spec);
     if (spec.doomFirst && m.side === 'monster' && !m.deb.doom) { m.deb.doom = true; this.log('debuff', `${m.name} is Doomed before the roll (Soul Harvest).`); }
     let res = await this.skillCheck(h, pv.aV, pv.dV, { label: `${h.name} casts ${spec.name} at ${m.name} (${pv.aS} ${pv.aV} vs ${pv.dS} ${pv.dV})`, three: !!cf.three, focus: spec.focus || 0, pool: 'will', opp: m , aStat: pv.aS, bStat: pv.dS });
@@ -7568,7 +7581,8 @@ E.Game = class {
   }
   // D692: a Spell with no attack roll. The target saves (its defence icon vs your attack stat, the three-result ladder);
   // your Focus on it becomes (MUDDLE) on that Save (D689). Damage is the attack's own (stat + modifiers + every bonus), minus Armour.
-  async resolveSaveAttack(h, m, spec, step, o) {
+  async resolveSaveAttack(h, m, spec, step, o) { const lg = this.lgOpen(h, m, spec.name); try { return await this._resolveSaveAttack(h, m, spec, step, o); } finally { this.lgClose(lg); } }
+  async _resolveSaveAttack(h, m, spec, step, o) {
     const S = this.S, sv = step.saveFx, pv = this.previewCheck(h, m, spec), three = !!sv.three; let mud = Math.max(0, spec.focus || 0);
     mud += await this.willMuddle(h, m, spec.name, `${m.name} saves: ${pv.dS} ${pv.dV} vs your ${pv.aS} ${pv.aV}.`, mud);
     let res = await this.skillCheck(m, pv.dV, pv.aV, { label: `${m.name}: Save against ${spec.name} (${pv.dS} ${pv.dV} vs your ${pv.aS} ${pv.aV})${mud ? `; your Focus ${mud} = (MUDDLE ${mud}) on it` : ''}`, passFail: true, three, muddle: mud, pool: ['DEX', 'PERC'].includes(pv.dS) ? 'explore' : 'will', aStat: pv.dS, bStat: pv.aS, vs: h });
@@ -7654,8 +7668,9 @@ E.Game = class {
     const top = !o.counterDepth && !this._inAttack;
     let dice0 = 0;
     if (top) { this._inAttack = true; dice0 = S.stats.dice || 0; }
+    const lg = this.lgOpen(att, def, spec.name, o.counterDepth ? 'Retaliate' : o.oa ? 'Opportunity Attack' : '');
     try { await this._resolveAttack(att, def, spec, o, heroAtt); delete def._retOnMiss; }
-    finally { if (top) { this._inAttack = false; const n = (S.stats.dice || 0) - dice0; S.stats.attacks++; S.stats.attackDice += n; if (heroAtt) { S.stats.heroAttacks++; S.stats.heroAttackDice += n; } } }
+    finally { this.lgClose(lg); if (top) { this._inAttack = false; const n = (S.stats.dice || 0) - dice0; S.stats.attacks++; S.stats.attackDice += n; if (heroAtt) { S.stats.heroAttacks++; S.stats.heroAttackDice += n; } } }
     if (top) await this.beat(`${att.name}: ${spec.name} → ${def.name}`, null, { kind: def.side === 'hero' ? 'defend' : 'attack', at: def.q != null ? [C.key(def.q, def.r)] : null });
   }
   // A1 (D406): after each combat roll show the dice and the outcome and wait for OK
@@ -8376,6 +8391,7 @@ E.Game = class {
     }
     const wasBloodied = f.hp <= f.maxHp / 2;
     f.hp -= n;
+    { const g = E.LG[E.LG.length - 1]; if (g) { if (f.id === g.at.b.id) g.at.dmg += n; else (g.at.hurt = g.at.hurt || []).push([f.name, n]); } }   // D1118
     if (f.throne && n > 0) this.leaveThrone(f, 'it takes damage');   // 9d
     const t = S.stats.turns[S.stats.turns.length - 1];
     if (f.side === 'monster') { S.stats.dmgDealt += n; if (t) t.dmgDealt += n; if (o.attacker && o.attacker.side === 'hero') f.lastDamager = o.attacker.id; }
@@ -8960,6 +8976,7 @@ E.Game = class {
     if (!targets.length) { this.log('action', `${ctx.card.name}: no ${T.who === 'all' ? 'Unit' : 'enemy'} affected.`); return; }
     for (const m of targets) {
       if (m.hp <= 0 || S.status !== 'playing') continue;
+      const lg = m === h ? null : this.lgOpen(h, m, ctx.card.name); try {
       let res = 'fail', L = st;
       if (st.castMode) {
         const [a, d] = st.stats, list = C.DEFENCE_STATS[d] || [d], dS = list.reduce((x, y) => E.stat(S, m, y) > E.stat(S, m, x) ? y : x, list[0]), av = E.stat(S, h, a), dv = E.stat(S, m, dS);
@@ -9000,6 +9017,7 @@ E.Game = class {
       }
       if (spellHit) await this.spellAfter(h, m, ctx.card, snapT, m.hp < hp0, ctx.bonus && ctx.bonus.spellApply);
       if (st.spread) for (const x of E.enemiesOf(S, h).filter(f => f !== m && C.dist([f.q, f.r], [m.q, m.r]) <= st.spread.range)) await this.applyFigFx(h, x, st.spread.fx, ctx);   // Glacial Echo
+      } finally { if (lg) this.lgClose(lg); }
     }
   }
   // ---------------------------------------------------------------- the Elementalist (D926 to D942)
@@ -14263,6 +14281,7 @@ MP.dock = () => {
   if (MP.host) { const ti = turnInfo(), was = H.panelKey; renderPanel(ti); if (was === H.panelKey && H.chip) { const p = document.getElementById('mp-panel'); if (p) p.classList.toggle('docked', dockChip(...H.chip)); } }
   else if (MP.client) renderBar();
 };
+MP.playerOf = seat => { const s = hooks() ? hooks().state() : { heroes: [] }; return MP.host ? Math.max(0, [...new Set(s.heroes.map(h => seatOwner(h.seat)))].indexOf(seatOwner(seat))) % 6 : 0; };   // D1118: a colour for each player in the log
 MP.localBlocked = () => MP.host && !H.remote && !H.override && turnInfo().owner !== H.name;
 
 function snapshot(full) {
@@ -14543,6 +14562,7 @@ function apply(msg) {
   { const de = document.documentElement, ts = de.style.getPropertyValue('--ts'), mt = de.style.getPropertyValue('--mp-top');   // the host's layout variables (--hand-h...), this player's own text size
     de.setAttribute('style', msg.root || ''); if (ts) de.style.setProperty('--ts', ts); if (mt) de.style.setProperty('--mp-top', mt); } }
   const hl = document.getElementById('hl-body');
+  hooks().logPics();
   if (hl && (!Cl.hlUp || hl !== hl0)) hl.scrollTop = hl.scrollHeight;
   if (Cl.view) { const svg = document.getElementById('svg'); if (svg) svg.setAttribute('viewBox', `${Cl.view.x} ${Cl.view.y} ${Cl.view.w} ${Cl.view.h}`); }
   Cl.turn = msg.turn;
@@ -14758,6 +14778,126 @@ if (MP.client) {
 
 </script>
 <script>
+// D1118 (Jason, 1 Jan): the log in short lines. DL.events(lines) turns the engine's log lines into events: an attack with everything that
+// belongs to it is one event (kind 'fight'), and so are a recovery, a pitch with its move, a Surprise Check. Every event keeps its lines in `ls` (only a lone "Step skipped" or "choose a target" is left out).
+// The engine marks the lines of one attack (E.log: `g` = the attack, `at` = who, whom, with what, the damage really taken), so a Retaliate inside an attack is its own event.
+// Marks in the text, drawn by ui.js: {KEY} or {KEY value} = an icon; [[kind face kept]] = a die. Names stay plain text.
+(function () {
+const DL = window.DL = {};
+const die = (k, l, p) => { let used = false; return (l || []).map(v => { const keep = v === p && !used; if (keep) used = true; return `[[${k} ${v} ${keep || l.length === 1 ? 1 : 0}]]`; }).join(''); };
+const KW = /\(([A-Z][A-Z ]*[A-Z])(?: ([+−-]?\d+))?\)(?: (\d+)(?![\d/]))?/g;
+// one line as it is, with icons for stats and tokens; decision numbers are for the notes, not for the player
+DL.icons = m => String(m).replace(/ \((?:D\d+(?:, )?)+\)/g, '').replace(/[;,] D\d+(?=\))/g, '')
+  .replace(KW, (_, k, a, b) => `{${k}${a || b ? ' ' + (a || b) : ''}}`)
+  .replace(/\b(STR|DEX|MAG|PERC|FLOW) ([+−-]?\d+)\b/g, '{$1 $2}').replace(/\bArmour (\d+)\b/g, '{ARMOUR $1}').replace(/\bHP (\d+(?:\/\d+)?)/g, '{HP $1}').replace(/(\+?\d+) Move\b/g, '{MOVE $1}').replace(/(\+?\d+) Recovery Points?\b/g, '{RECOVERY $1}').replace(/(\+?\d+) Cooldown\b/g, '{COOLDOWN $1}').replace(/(\+?\d+) Regeneration\b/g, '{HP $1}').replace(/\b(Slow|Bleed|Poison|Burn|Muddle|Weakness|Rage) (\d+)\b/g, (_, k, n) => `{${k.toUpperCase()} ${n}}`);
+DL.line = l => { const d = l.data && l.data.dice ? die(l.data.kind === 'combat' ? 'combat' : 'skill', l.data.dice, l.data.pick) : ''; return DL.icons(l.msg).replace(/^— | —$/g, '').replace(/\[[\d, ]+\](\s*→\s*\d+\s*=?)?/, d ? d + ' ' : '$&'); };
+
+const one = (ls, re) => { for (const l of ls) { const m = re.exec(l.msg); if (m) return m; } return null; };
+const plural = (n, w) => `${n} ${w}${n === 1 ? '' : 's'}`;
+// the clicks that lead to an attack; they join it, and are left out (or shortened) when none follows
+const PRE = [/ pitches .+\.$/, / goes to the cooldown pile/, /^Resource bonuses: /, / has \d+ Move\b.*Click a hex\.$/, /^Step skipped\.$/, /: choose a target\.$/, / makes a Basic Attack with /, /^.+ plays [^:]+\.$/, /Opportunity Attack!$/, / attacks [^:]+\.$/];
+const isPre = l => !l.g && ((['pitch', 'move', 'action', 'play', 'summon'].includes(l.type) && PRE.some(r => r.test(l.msg))) || (l.type === 'combat' && /Opportunity Attack!$/.test(l.msg)));
+const REC = /^.+ gains \d+ Recovery Points?\.$|^Ready phase|^Recovery Points spent|Recovery Points? .*lost\.$|unspent tokens expire| finishes cooling down /;
+
+function preEvents(pre) {
+  const out = []; let cur = [];
+  const done = () => {
+    if (!cur.length) return;
+    const pit = cur.filter(l => l.type === 'pitch' && / pitches /.test(l.msg)), n = pit.reduce((s, l) => s + l.msg.replace(/^.+? pitches /, '').split(', ').length, 0), pl = one(cur, /^(.+?) plays ([^:]+)\.$/), mv = one(cur, /^(.+) has (\d+) Move( \(Jump\))?( \(Disengage)?/), ba = one(cur, /^(.+) makes a Basic Attack with/), oa = one(cur, /^(.+) leaves (.+)'s reach/), sm = one(cur, /^(.+) attacks (.+)\.$/), by = one(cur, /^(.+?) (?:pitches|plays|has|makes|leaves|attacks) /);
+    const part = []; if (n) part.push('pitches ' + plural(n, 'card')); if (pl) part.push('plays ' + pl[2]); if (ba) part.push('makes a Basic Attack'); if (oa) part.push(`leaves ${oa[2]}'s reach`); if (sm) part.push('attacks ' + sm[2]);
+    let t = part.join(', '); if (mv) t += `${t ? ': ' : 'has '}{MOVE ${mv[2]}}${mv[4] ? ', Disengage' : mv[3] ? ', Jump' : ''}`;
+    if (t && by) out.push({ kind: 'line', who: by[1], t, ls: cur }); else if (out.length) out[out.length - 1].ls.push(...cur);   // "Step skipped" alone says nothing
+    cur = [];
+  };
+  for (const l of pre) { cur.push(l); if (/ has \d+ Move\b|^Step skipped|Opportunity Attack!$/.test(l.msg)) done(); }
+  done(); return out;
+}
+
+function fight(e) {
+  const at = e.at, G = e.ls.filter(l => l.g), all = G.map(l => l.msg).join('\n'), b = at.b.n, a = at.a.n, sub = [];
+  const roll = G.find(l => l.data && l.data.dice && (l.data.kind === 'combat' || l.type === 'check' || l.type === 'combat')), crit = roll && roll.data.kind === 'combat' && roll.data.pick === 6;
+  const re = G.filter(l => l !== roll && l.type === 'check' && /^Reroll: /.test(l.msg) && l.data)[0];
+  e.dice = roll ? die(roll.data.kind === 'combat' ? 'combat' : 'skill', (re || roll).data.dice, (re || roll).data.pick) : '';
+  if (at.dmg > 0) e.res = (crit ? 'Crit ' : '') + `{LOSS ${at.dmg}}`;
+  else if (/attack misses|^Miss\b|hit into a miss|Point blank: miss/m.test(all)) e.res = 'Miss';
+  else if (/passes the Save/.test(all)) e.res = 'Saved';
+  else if (/: FAIL against|= FAIL \(.*\)\.$|Cast has no effect/m.test(all)) e.res = 'Fail';
+  else if (/Parry: .* prevents/.test(all)) e.res = 'Parried';
+  else if (/ignores \d+ damage/.test(all)) e.res = 'Ignored';
+  else if (/→ 0 damage/.test(all)) e.res = '{LOSS 0}';
+  else if (/: PARTIAL against|partly passes|casts at .* = PARTIAL/.test(all)) e.res = 'Partial';
+  else if (/= HIT|it hits|: SUCCESS against|casts at .* = SUCCESS|fails the Save/.test(all)) e.res = 'Hit';
+  else e.res = '';
+  const dg = /Dodges: .* = (FAIL|PARTIAL|SUCCESS)/.exec(all); if (dg) sub.push({ FAIL: 'Dodge failed', PARTIAL: 'half dodged', SUCCESS: 'dodged' }[dg[1]]);
+  const st = /^Defence star: (\(.+\))\.$/m.exec(all); if (st) sub.push('star ' + DL.icons(st[1]));
+  for (const l of G) if (l.type === 'react') { const m = /^(.+?) plays ([^:]+)\.$/.exec(l.msg); if (m) sub.push(m[2]); }
+  const bn = /^(.+) banishes (.+?)(?: \(from your hand\))? and ignores (\d+) damage/m.exec(all); if (bn) sub.push(`banishes ${plural(bn[2].split(' and ').length, 'card')}, ignores ${bn[3]}`);
+  const got = {}; for (const l of G) { const m = l.type === 'debuff' && /^(.+?) (?:gains \(?([A-Za-z]+)(?: (\d+))?\)?|is knocked (Prone))\.?$/.exec(l.msg.replace(/ \(D\d+.*$/, '')); if (m) (got[m[1]] = got[m[1]] || []).push(`{${(m[2] || m[4]).toUpperCase()}${m[3] ? ' ' + m[3] : ''}}`); }
+  for (const n in got) sub.push((n === b ? '' : n + ' ') + got[n].join(' '));
+  const ps = G.filter(l => l.msg === `${b} is pushed 1 hex.`).length; if (ps) sub.push(`{PUSH ${ps}}`);
+  if (e.ls.some(l => l.msg === `${a} follows up.`)) sub.push('follows up');
+  for (const [n, d] of at.hurt || []) sub.push(`${n} {LOSS ${d}}`);
+  const hl = /heals (\d+)/.exec(all); if (hl) sub.push(`heals {HP +${hl[1]}}`);
+  const kl = /^(.+) is slain! \+(\d+) XP/m.exec(all); if (kl) { sub.push(`${kl[1] === b ? '' : kl[1] + ' '}slain, +${kl[2]} XP`); } else if (/falls and is out|The run is lost/.test(all)) sub.push('falls');
+  const mo = /^Momentum: .+ draws (\d+)/m.exec(all); if (mo) sub.push(`draws ${mo[1]}`);
+  e.sub = sub.join(', '); e.by = at.how || String(at.by).replace(/:\s.*$/, '') || 'Attack';
+}
+
+function recover(e) {
+  const ls = e.ls, g = one(ls, /^(.+) gains (\d+) Recovery Point/), sp = one(ls, /^(?:Recovery Points spent|Ready phase): (?!nothing)(.+?)\.?$/), lo = one(ls, /(\d+) Recovery Points? left unspent/), cd = ls.map(l => / ?^(.+) finishes cooling down /.exec(l.msg)).filter(Boolean).map(m => m[1]), part = [];
+  if (g) part.push(`{RECOVERY ${g[2]}}` + (sp ? ': ' + DL.icons(sp[1]).replace(/ \(\{HP [^)]*\)/g, '') : ' none used') + (sp && lo ? `, ${lo[1]} lost` : ''));
+  if (cd.length) part.push(`${cd.join(', ')} ${cd.length > 1 ? 'leave' : 'leaves'} Cooldown`);
+  e.t = part.join('; '); if (g) e.who = g[1];
+}
+
+DL.events = function (log) {
+  const out = [], by = {}; let pre = [], wait = null;   // wait: a line that only makes sense with the next one
+  const last = () => out[out.length - 1], push = e => { out.push(e); return e; };
+  const line = (l, t, who) => push({ kind: 'line', who: who || '', t: t === undefined ? DL.line(l) : t, ls: [l] });
+  const unwait = () => { if (wait) { const l = wait; wait = null; const m = /^(.+) is Slowed this turn/.exec(l.msg); if (m) line(l, '{SLOW} is Slowed', m[1]); else line(l); } };
+  const flush = () => { out.push(...preEvents(pre)); pre = []; unwait(); };
+  for (const l of log) {
+    const m0 = l.msg; let m, e = last();
+    if (l.g) {
+      if (!by[l.g]) {
+        let keep = [];
+        if (l.at && l.at.how === 'Opportunity Attack') { if (pre.length && /Opportunity Attack!$/.test(pre[pre.length - 1].msg)) keep = [pre.pop()]; }
+        else if (l.at && !l.at.how) { let i = pre.length; while (i > 0 && !/ has \d+ Move\b|^Step skipped|Opportunity Attack!$/.test(pre[i - 1].msg)) i--; keep = pre.splice(i); }
+        flush(); by[l.g] = push({ kind: l.at ? 'fight' : 'line', at: l.at, who: '', ls: keep });
+      }
+      by[l.g].ls.push(l); continue;
+    }
+    if (isPre(l)) { unwait(); pre.push(l); continue; }
+    if (l.type === 'fx' && pre.length && pre.some(p => { const c = /^.+? plays (.+)\.$/.exec(p.msg); return c && m0.startsWith(c[1] + ': '); })) { pre.push(l); continue; }   // "Precision Strike: (FOCUS 1) on this attack."
+    if (wait && /^(.+) is Slowed this turn/.test(wait.msg)) { const n = RegExp.$1; if (l.type === 'monster' && m0.startsWith(n + ' ') && !pre.length) { const w = wait; wait = null; push({ kind: 'line', who: n, t: '{SLOW} ' + short(m0.slice(n.length + 1)), ls: [w, l] }); continue; } }
+    if (wait && /^Dungeon die: 1\./.test(wait.msg) && (m = /^(.+) appears \((L\d+ \w+), /.exec(m0))) { const w = wait; wait = null; push({ kind: 'line', who: m[1], t: `appears (${m[2]})${place(w.msg)}`, ls: [w, l] }); continue; }
+    flush(); e = last();
+    if (l.type === 'move' && e && e.kind === 'fight' && m0 === `${e.at.a.n} follows up.`) { e.ls.push(l); continue; }   // a hero follows up after the attack is over
+    if (l.type === 'turn' && (m = /^— (?:Round (\d+), )?(.+?)'s (turn|Allies act) —$/.exec(m0))) push({ kind: 'turn', who: m[2], r: l.round, allies: m[3] !== 'turn', ls: [l] });
+    else if (l.type === 'round') push({ kind: 'round', r: l.round, ls: [l] });
+    else if (REC.test(m0) && ['upkeep', 'cooldown', 'recovery', 'ready'].includes(l.type)) { if (!(e && e.kind === 'rec')) e = push({ kind: 'rec', who: '', ls: [] }); e.ls.push(l); }
+    else if (l.type === 'turn' && (m = /^(.+) ends the turn holding /.exec(m0))) line(l, 'ends the turn', m[1]);
+    else if (l.type === 'draw' && (m = /^(.+) draws (\d+) cards? \(hand /.exec(m0))) { if (e && e.kind === 'line' && e.t === 'ends the turn' && e.who === m[1]) { e.t += `, draws ${plural(+m[2], 'card')}`; e.ls.push(l); } else line(l, `draws ${plural(+m[2], 'card')}`, m[1]); }
+    else if (/^(.+) is Slowed this turn;/.test(m0) || /^Dungeon die: 1\./.test(m0)) wait = l;
+    else if (/^Dungeon die: /.test(m0) && (m = /places Threat on (.+?) \(now (\d+)\)/.exec(m0))) line(l, `Threat ${m[2]} at ${spot(m[1])}`);
+    else if (l.type === 'spawn' && (m = /^(.+) appears \((L\d+ \w+), /.exec(m0))) line(l, `appears (${m[2]})`, m[1]);
+    else if (l.type === 'dungeon' && (m = /^Dungeon card: (\w+), (.+?)\. /.exec(m0 + ' '))) line(l, `Dungeon card: ${m[2]} (${m[1]})`);
+    else if (l.type === 'explore' && (m = /^Revealed a (\w+) \(.*?Dungeon draws: (\d+)/.exec(m0))) line(l, `New ${m[1]}: ${plural(+m[2], 'dungeon card')}`);
+    else if (l.type === 'check' && l.data && l.data.dice) { const r = /= (FAIL|PARTIAL|SUCCESS)/.exec(m0), lab = m0.split(/: \d+ vs /)[0].replace(/ \([^)]* vs [^)]*\)/, ''), w = /^(.+?): (.+)$/.exec(lab); push({ kind: 'line', chk: 1, who: w ? w[1] : '', t: `${w ? w[2] : lab} ${die('skill', l.data.dice, l.data.pick)} ${r ? r[1][0] + r[1].slice(1).toLowerCase() : ''}`, ls: [l] }); }
+    else if (l.type === 'surprise' && e && e.chk && /^Surprise Check/.test(e.t) && (m = /^(?:Fail|Partial|Success): (.*)$/.exec(m0))) { e.chk = 0; e.ls.push(l); const s = /no one is surprised\. (.+) gains \(SLOW\)/.exec(m0), f = /^(.+) surprises? (.+?)(?: and act immediately|\. .*|\.)?$/.exec(m[1]); e.t += s ? `: ${s[1]} {SLOW 1}` : f ? (/^the heroes/.test(f[1]) ? `: heroes surprise ${f[2]}` : `: ${f[1]} surprises ${f[2]}`) : ''; }
+    else if (l.type === 'loot' && (m = /^Looting the (.+): dice .* = (\d+) gold/.exec(m0))) line(l, `${m[1]}: {COIN ${m[2]}}`);
+    else if (/^Momentum: (.+) draws (\d+)/.test(m0)) line(l, `draws ${plural(+RegExp.$2, 'card')} for the kill`, RegExp.$1);
+    else line(l, short(m0), undefined);
+  }
+  flush();
+  for (const e of out) { if (e.kind === 'fight') fight(e); else if (e.kind === 'rec') { recover(e); if (!e.t) e.t = e.ls.map(DL.line).join(' ').replace(/\.$/, ''); } else if (e.kind === 'line' && !e.t) e.t = e.ls.map(DL.line).join(' '); e.i = e.ls[0].i; e.type = e.ls[e.ls.length - 1].type; }
+  return out;
+};
+const spot = s => s.replace(/^start tile/, 'the start tile').replace(/ exit (\w+)$/, ', $1');
+const place = s => { const m = /\((.+? exit \w+)\)/.exec(s); return m ? ' at ' + spot(m[1]) : ''; };
+const short = s => DL.icons(s).replace(/ \(you choose how to spend it when the action finishes\)/, '').replace(/^Disengages \(half.*$/, 'Disengages').replace(/ Disengages \(half.*$/, ' Disengages').replace(/ Kills: \d+\.$/, '').replace(/\.$/, '');
+})();
+
 // The Card flow page (D1015): decks and pools as boxes, moves as arrows, stepped scenario by scenario; every card in a table; one card's own story. Reads a record from flow.js.
 (function () {
 'use strict';
@@ -16872,8 +17012,51 @@ for (const k of FOLDS) document.documentElement.classList.toggle('fold-' + k, !!
 function renderLog(fresh) {
   const b = root.querySelector('#hl-body'); if (!b || !G) return;
   if (!fresh) LOGPOS = b.scrollTop + b.clientHeight < b.scrollHeight - 12 ? b.scrollTop : -1;
-  b.innerHTML = G.S.log.slice(-60).map(logLine).join(''); b.scrollTop = LOGPOS < 0 ? b.scrollHeight : LOGPOS;
+  b.innerHTML = logHTML(G.S); b.classList.toggle('online', !!(window.MP && MP.host)); logPics(); b.scrollTop = LOGPOS < 0 ? b.scrollHeight : LOGPOS;
 }
+// D1118 (Jason, 1 Jan, "Build C with names"): short lines with portraits. logview.js groups the lines; here they are drawn. Heroes blue (online: a colour for each player), monsters red, allies violet.
+// The engine marks an attack's lines; an older saved log without the marks still shows, line by line.
+const LOGMAX = 220;   // lines read back from the end
+const rxEsc = s => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+function logWho(S) {   // every name the log can mention: units on the board, and those the lines themselves name
+  const W = new Map(), add = (n, s, k, col) => { if (n && !W.has(n)) W.set(n, { s, k, col: col || 0 }); };
+  const hs = Object.values(S.figs).filter(f => f.side === 'hero').concat(S.fallenHero || []), pc = window.MP && MP.playerOf ? f => MP.playerOf(f.seat || 0) : () => 0;
+  for (const f of hs) add(f.name, 'hero', 'class:' + (TOK_CLASS[f.cls] || f.cls), pc(f));
+  for (const f of Object.values(S.figs)) add(f.name, f.side, f.mname || '');
+  for (const l of S.log.slice(-LOGMAX)) { if (l.at) for (const x of [l.at.a, l.at.b]) add(x.n, x.s, x.k.replace(/^class:(.*)$/, (_, c) => 'class:' + (TOK_CLASS[c] || c))); if (l.data && l.data.mon) add(l.data.mon, 'monster', l.data.mon); }
+  return W;
+}
+let LOGKEY = '', LOGOUT = '';
+function logHTML(S) {
+  const W = logWho(S), key = JSON.stringify([[...W], S.log.slice(-LOGMAX).map(l => [l.i, l.msg, l.at ? [l.at.dmg, l.at.hurt] : 0])]); if (key === LOGKEY) return LOGOUT;   // most redraws change nothing here
+  LOGKEY = key; return LOGOUT = logDraw(S, W);
+}
+function logDraw(S, W) {
+  const list = [...W.keys()].sort((a, b) => b.length - a.length).map(rxEsc), rx = list.length ? new RegExp(`(^|[^\\w])(${list.join('|')})(?![\\w])`, 'g') : null, lead = list.length ? new RegExp(`^(${list.join('|')})(?= )`) : null;
+  const cls = n => { const w = W.get(n) || { s: 'monster' }; return w.s === 'hero' ? `h p${w.col}` : w.s === 'summon' || w.s === 'ally' ? 'al' : 'm'; };
+  const name = n => `<b class="w ${cls(n)}">${esc(n)}</b>`, pic = n => { const w = W.get(n); return w ? `<span class="pc ${cls(n)}" ${w.k && TOK[w.k] ? `data-pk="${esc(w.k)}"` : ''}>${w.k && TOK[w.k] ? '' : esc(n[0] || '?')}</span>` : '<span class="pc no"></span>'; };
+  const icon = (k, v) => { const K = k.replace(/^LOSS$|^HP$/, 'HEART'), svg = K === 'HEART' ? '<svg viewBox="0 0 24 24"><path fill="#f2455c" d="M12 21.3 10.5 20C5.2 15.2 2 12.3 2 8.6 2 5.7 4.3 3.5 7.1 3.5c1.9 0 3.7.9 4.9 2.4 1.2-1.5 3-2.4 4.9-2.4C19.7 3.5 22 5.7 22 8.6c0 3.7-3.2 6.6-8.5 11.4z"/></svg>' : window.CF ? CF.svg(K) || CF.svg(K.replace(/^.* /, '')) : '', lab = K === 'HEART' ? 'Health' : ATTR_NAMES[k] || DEB_NAME[k.toLowerCase()] || cap(k.toLowerCase());
+    if (!svg) return `<b>${esc(lab)}${v ? ' ' + esc(v) : ''}</b>`;
+    return k === 'LOSS' ? `<span class="ic loss" data-tip="Loses ${esc(v)} HP"><b>${+v ? '−' : ''}${esc(v)}</b>${svg}</span>` : `<span class="ic" data-tip="${esc(lab)}${v ? ' ' + esc(v) : ''}">${svg}${v ? `<b>${esc(v)}</b>` : ''}</span>`; };
+  const text = t => { let s = esc(t).replace(/\*\*([^*\n]{1,40}?)\*\*/g, '<b>$1</b>'); if (rx) s = s.replace(rx, (_, p, n) => p + name(n));
+    return s.replace(/\[\[(\w+) (\d) (\d)\]\]/g, (_, k, n, on) => { const kind = k === 'combat' ? 'attack' : 'check', f = (DIE_FACES[kind] || [])[+n]; return `<span class="ld ${f ? 'ld-' + f[0] : ''}${on === '1' ? '' : ' off'}" data-tip="${esc(dieTip(kind, +n))}${on === '1' ? '' : ' (not counted)'}">${f ? '' : n}</span>`; }).replace(/\{([A-Z][A-Z ]*?)(?: ([+−-]?[\d/]+))?\}/g, (_, k, v) => icon(k, v)); };
+  const evs = DL.events(S.log.slice(-LOGMAX)).slice(-60);
+  return evs.map(e => {
+    if (e.kind === 'turn') return `<h4 class="th ${cls(e.who)}"><span>${esc(e.who)}'s ${e.allies ? 'allies' : 'turn'}</span><i>Round ${e.r}</i></h4>`;
+    if (e.kind === 'round') return `<h4 class="th rd"><span>Round ${e.r}</span></h4>`;
+    let who = e.who, t = e.t; if (e.kind !== 'fight' && !who && lead) { const m = lead.exec(t); if (m) { who = m[1]; t = t.slice(who.length + 1); } }
+    const full = e.ls.map(l => `<p>${text(DL.line(l))}</p>`).join(''), plain = e.ls.length === 1 && (e.ls[0].msg.replace(/\W/g, '').length <= ((who || '') + t).replace(/\W/g, '').length + 2 || DL.icons(e.ls[0].msg).replace(/\.$/, '') === ((who ? who + ' ' : '') + t));
+    const more = plain ? '' : `<div class="more">${full}</div>`, attr = `data-ev="${e.i}"${plain ? '' : ' tabindex="0"'}`;
+    if (e.kind === 'fight') return `<div class="ev fight ${cls(e.at.a.n)}" ${attr}><div class="row">${pic(e.at.a.n)}<span class="ar">→</span>${pic(e.at.b.n)}<span class="mid">${name(e.at.b.n)}<span class="by"><b>${esc(e.by)}</b>${e.sub ? ', ' + text(e.sub) : ''}</span></span><span class="end">${text(e.dice)}<span class="rs">${text(e.res)}</span></span></div>${more}</div>`;
+    return `<div class="ev small ${esc(e.type)} ${plain ? 'plain' : ''}" ${attr}><div class="row">${pic(who)}<span>${who && W.has(who) ? name(who) + ' ' : who ? esc(who) + ': ' : ''}${text(t)}</span></div>${more}</div>`;
+  }).join('');
+}
+// Portraits and dice are page styles, one rule for each, so the log's own text stays short (an online table sends it after every step). Which events are open is a style rule as well: each player's own, and a redraw leaves it alone.
+const picStyle = document.createElement('style'), openStyle = document.createElement('style'), PICS = new Set(), LOGOPEN = new Set(); document.head.append(picStyle, openStyle);
+for (const [k, src] of Object.entries(window.DROGUE_DICE || {})) picStyle.append(`.hl-body .ld.ld-${k}{background-image:url(${src})}\n`);
+function logPics() { for (const el of document.querySelectorAll('#hl-body [data-pk]')) { const k = el.dataset.pk; if (!PICS.has(k) && TOK[k]) { PICS.add(k); picStyle.append(`.hl-body .pc[data-pk="${CSS.escape(k)}"]{background-image:url(${TOK[k]})}\n`); } } }
+function logToggle(el) { const i = el.dataset.ev; if (LOGOPEN.has(i)) LOGOPEN.delete(i); else LOGOPEN.add(i); openStyle.textContent = [...LOGOPEN].map(x => `#hl-body [data-ev="${x}"] > .more{display:block}`).join(''); if (LOGOPEN.has(i)) { const m = el.querySelector('.more'); if (m) m.scrollIntoView({ block: 'nearest' }); } }
+document.addEventListener('keydown', e => { if (e.key === 'Enter' && e.target.matches && e.target.matches('#hl-body .ev')) { e.stopPropagation(); logToggle(e.target); } }, true);
 function renderRail() {
   const S = G.S, h = G.hero || S.fallenHero, rail = root.querySelector('#rail'), usable = G.hero ? G.usableItems() : [];
   const insp = UI.inspect && S.figs[UI.inspect];
@@ -16966,6 +17149,7 @@ document.documentElement.classList.toggle('panel-lock', !!store.get('panelLock')
 function panelClick(t) {
   if (!t || !t.closest) return false;
   const fh = t.closest('.fold'); if (fh) { setFold(fh.dataset.fold, !document.documentElement.classList.contains('fold-' + fh.dataset.fold)); return true; }
+  const ev = t.closest('#hl-body .ev'); if (ev) { if (!t.closest('.more') && ev.querySelector('.more')) logToggle(ev); return true; }
   if (t.closest('#ptab')) { panelLock(!panelLocked()); return true; }
   if (!panelLocked() && t.closest('#rail') && !t.closest('button,a,input,.imenu,.section,.plog,[data-pile],[data-card],[data-item],[data-vault],[data-fig]')) { panelLock(true); return true; }
   return false;
@@ -17751,7 +17935,7 @@ window.__mpHooks = {
     return { phase: 'create', heroes: [], ownerSeat: null };
   },
   screen: () => UI.screen,
-  tipFor: el => tipFor(el), placeTip, hoverUnit, panelClick, trackScroll, placeMsg, msgDown, msgMove, msgUp, msgReset: () => { MSG.off = null; }, pastOpen: () => pastOpen(), pastAdd: (t, b) => pastAdd(t, b),
+  tipFor: el => tipFor(el), placeTip, hoverUnit, panelClick, logPics, trackScroll, placeMsg, msgDown, msgMove, msgUp, msgReset: () => { MSG.off = null; }, pastOpen: () => pastOpen(), pastAdd: (t, b) => pastAdd(t, b),
   // lobby: the host's settings for a joined page's own character creation
   lobbyCfg: () => ({ cfg: Object.assign({}, CR.cfg, { heroes: 1 }), startLevel: CR.startLevel || 1 }),
   clientCreate(lc) { closeModal(); delete CR.cfg.deal; /* the table's pools, not this page's */ CR.cfg = Object.assign({}, CR.cfg, lc.cfg, { heroes: 1 }); CR.startLevel = lc.startLevel || 1; CR.party = []; if (CR.step === 'settings') CR.step = 'class'; renderCreate(); },
