@@ -62,10 +62,7 @@ button:focus-visible, input:focus-visible, select:focus-visible { outline: 2px s
 /* main area */
 .main { display: grid; grid-template-columns: minmax(0, 1fr) min(calc(340px * var(--ts)), 42vw); grid-template-rows: minmax(0, 1fr); min-height: 0; overflow: hidden; }
 .boardwrap { position: relative; min-height: 0; min-width: 0; overflow: hidden; background: radial-gradient(ellipse at 50% 40%, #174437 0%, var(--felt) 60%, var(--felt-deep) 100%); }
-.boardwrap svg { position: absolute; inset: 0; width: 100%; height: 100%; display: block; touch-action: none; user-select: none; }
-.banner { position: absolute; left: 12px; right: 12px; top: 12px; display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; background: var(--paper); color: var(--ink); border-radius: 8px; padding: 8px 12px; box-shadow: 0 6px 18px #0007; font-weight: 600; }
-.banner .grow { flex: 1 1 200px; min-width: 0; }
-.banner .btn { background: var(--ink); color: var(--paper); border: none; }
+.boardwrap > svg { position: absolute; inset: 0; width: 100%; height: 100%; display: block; touch-action: none; user-select: none; }
 .zoom { position: absolute; right: 12px; bottom: 12px; display: flex; flex-direction: column; gap: 4px; }
 .zoom .btn { width: 34px; height: 34px; padding: 0; background: #000a; }
 .legend { position: absolute; left: 12px; bottom: 12px; font-size: calc(12px * var(--ts)); color: var(--rail-soft); background: #0008; padding: 6px 10px; border-radius: 6px; display: flex; gap: 10px; flex-wrap: wrap; max-width: calc(100% - 80px); }
@@ -556,7 +553,6 @@ html, body { overflow: hidden; }
 .resolving .res-head { display: flex; justify-content: space-between; align-items: center; gap: 8px; padding: 0 4px; font-family: var(--f-display); font-size: calc(15px * var(--ts)); letter-spacing: .1em; text-transform: uppercase; color: #f0c75e; }
 .resolving .cfcard { --u: 5.4px; }
 @media (max-width: 900px) { .resolving .cfcard { --u: 4px; } }
-body.has-res .boardwrap .banner { left: var(--resw, 12px); }
 .resolving .cfcard { --u: 4.8px; }
 /* rolled dice show the printed dice's faces (Jason, 1 Dec; make_dice.py) */
 .die.dimg { display: inline-flex; align-items: center; justify-content: center; width: 1.7em; height: 1.7em; padding: 1px; vertical-align: middle; background: #f6f6f2; border: 1.5px solid #5b6064; border-radius: 5px; }
@@ -768,7 +764,6 @@ body.testing .modal-back { right: var(--tt-w); }
 .ri-goal { background: #0008; color: inherit; border: 1px solid #ffffff2e; border-radius: 6px; padding: 2px 9px; display: inline-flex; gap: 8px; align-items: center; }
 .ri-goal:hover { background: #000b; border-color: var(--brass); }
 .runinfo .chip { font-size: calc(11.5px * var(--ts)); padding: 0 8px; text-shadow: none; }
-.banner { top: 52px; }
 .goals { margin: 0 0 12px; padding-left: 20px; } .goals .chip { background: #23201b; color: #fff; } .goals .chip.key-blue { background: var(--blue-key); } .goals .chip.key-green { background: var(--green-key); }
 .section h3 .xp { float: right; font-family: var(--f-mono); letter-spacing: 0; }
 .zoom .btn#z-fit { width: auto; min-width: 34px; padding: 0 6px; font-size: calc(12px * var(--ts)); }
@@ -855,8 +850,65 @@ body:has(> .modal-back:not(.side)) .pane { z-index: 1; }
 .main > .track .t::before, .main > .track .t::after { content: none; }
 .main > .track.many { gap: 2px; } .many .tk { width: 27px; height: 27px; border-width: 2px; } .many .nm { font-size: calc(12.5px * var(--ts)); }
 .hlr { opacity: 0; fill: none; stroke: #fff6d8; stroke-width: 4; pointer-events: none; }
-.banner { right: clamp(12px, 24vw, 300px); }
-@media (max-width: 640px) { .banner { right: 12px; } .pl2 { flex-wrap: wrap; } }
+@media (max-width: 640px) { .pl2 { flex-wrap: wrap; } }
+
+/* ==== 1 Jan (Jason, D1112): the message pane beside the hexes, the end of turn window, Undo in the middle of an action ==== */
+.hexmsg { position: absolute; z-index: 6; width: max-content; max-width: 330px; min-width: 210px; padding: 0 14px 12px; background: var(--paper); color: var(--ink); border: 2px solid var(--brass); border-radius: 12px; box-shadow: 0 8px 26px #000a; cursor: grab; touch-action: none; }
+.hexmsg.drag { cursor: grabbing; opacity: .93; } .hexmsg.info { pointer-events: none; border-color: #c0392b; min-width: 0; }
+.msg-h { display: flex; align-items: center; justify-content: space-between; gap: 14px; padding: 9px 0 4px; } .msg-h b { font: 700 calc(21px * var(--ts))/1.15 var(--f-display); } .msg-h i { font-style: normal; font-size: 22px; color: #8a8070; }
+.hexmsg p { margin: 0; font-size: calc(16.5px * var(--ts)); line-height: 1.4; } .msg-b { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 11px; }
+.hexmsg .btn { font: 600 calc(16px * var(--ts)) var(--f-body); padding: 8px 14px; background: var(--ink); color: var(--paper); border: 2px solid var(--ink); border-radius: 8px; } .hexmsg .btn:hover { background: #4b2a7b; border-color: #4b2a7b; }
+.hexmsg .msg-undo { background: none; color: #a3261a; border-color: #a3261a; margin-left: auto; } .hexmsg .msg-undo:hover { background: #a3261a; color: #fff; border-color: #a3261a; }
+.hexmsg.new { animation: msgin .9s ease-out; } @keyframes msgin { 0% { transform: scale(.9); opacity: 0; } 25% { transform: none; opacity: 1; box-shadow: 0 0 0 10px #d6a74088, 0 8px 26px #000a; } 100% { box-shadow: 0 0 0 0 #d6a74000, 0 8px 26px #000a; } } @media (prefers-reduced-motion: reduce) { .hexmsg.new { animation: none; } }
+.modal .msg-undo { background: none; color: #ffb3a8; border: 2px solid #e0705f; border-radius: 8px; font: 600 calc(16px * var(--ts)) var(--f-body); padding: 8px 14px; } .modal .msg-undo:hover { background: #a3261a; color: #fff; } #m-undo { display: block; margin: 12px 0 0; }
+.hexmsg button[aria-disabled] { cursor: not-allowed; }
+/* the end of turn window takes the place of the hand; the board stays free */
+.modal-back.side.endturn { position: fixed; inset: auto 0 0 0; z-index: 29; display: block; padding: 0; background: none; } .panel-lock .modal-back.side.endturn { right: var(--panel-w); }
+.modal-back.side.endturn .modal { position: relative; width: auto; max-width: none; max-height: calc(100vh - 60px); box-sizing: border-box; display: grid; gap: 10px; margin: 0; padding: 12px 58px 14px 18px; background: #0b211a; border: 0; border-top: 3px solid var(--brass); border-radius: 0; box-shadow: 0 -10px 30px #000a; color: var(--rail-ink); overflow: auto; }
+.endturn > .peek { display: none; } .endturn .modal h2 { color: var(--brass); }
+.et-sure { position: absolute; inset: 0; z-index: 9; display: grid; place-items: center; background: #0009; } .et-sure > div { max-width: 560px; padding: 18px 22px; border-radius: 12px; border: 2px solid var(--brass); background: var(--paper); color: var(--ink); box-shadow: 0 10px 40px #000; } .et-sure h2 { margin: 0 0 8px; font: 700 calc(24px * var(--ts))/1.1 var(--f-display); } .endturn .modal .et-sure h2 { color: var(--ink); } .et-sure p { margin: 0 0 16px; font-size: calc(18px * var(--ts)); line-height: 1.45; } .et-sure .msg-undo { color: #a3261a; border-color: #a3261a; }
+.et-top { display: flex; align-items: baseline; flex-wrap: wrap; gap: 4px 16px; } .et-top h2 { margin: 0; font: 700 calc(24px * var(--ts))/1.1 var(--f-display); color: var(--brass); } .et-top > span { font-size: calc(16.5px * var(--ts)); }
+.et-mid { display: flex; gap: 24px; align-items: stretch; } .et-cards { flex: 1 1 auto; min-width: 0; display: flex; gap: 12px; align-items: flex-end; overflow-x: auto; padding: 12px 4px 4px; } 
+.et-c { flex: none; display: grid; gap: 8px; justify-items: center; } .et-c .pcard { transition: none; } .et-c.rec .pcard { outline-color: #43b96a; transform: translateY(-8px); } .et-c.dis .pcard { outline-color: #e2503f; } .et-c.dis .cfcard { filter: grayscale(.8) brightness(.55); }
+.et-tag { position: absolute; left: 50%; top: 38%; transform: translate(-50%, -50%); z-index: 4; padding: 6px 12px; border-radius: 8px; background: #1e6b3c; color: #fff; font: 700 17px var(--f-body); white-space: nowrap; box-shadow: 0 3px 12px #000c; } .dis .et-tag { background: #a3261a; }
+.et-seg { display: grid; width: 100%; grid-template-columns: repeat(3, auto); border: 1.5px solid #ffffff44; border-radius: 8px; overflow: hidden; } .et-seg button { padding: 7px 7px; border: 0; background: #ffffff10; color: #fff; font: 600 calc(14.5px * var(--ts)) var(--f-body); cursor: pointer; } .et-seg button + button { border-left: 1.5px solid #ffffff33; } .et-seg button:hover { background: #ffffff2c; } .et-seg .on { background: var(--paper); color: var(--ink); } .et-seg .on.rec { background: #2b8a4f; color: #fff; } .et-seg .on.dis { background: #b5382a; color: #fff; }
+.et-side { width: var(--side, 430px); box-sizing: border-box; flex: none; display: flex; flex-direction: column; gap: 8px; justify-content: center; } .et-pts { font-size: calc(17px * var(--ts)); font-weight: 600; } .et-left { display: inline-block; min-width: 30px; text-align: center; padding: 1px 7px; border-radius: 8px; background: #2b8a4f; color: #fff; font: 700 calc(20px * var(--ts)) var(--f-mono); }
+.et-r { display: flex; gap: 6px; } .et-go { flex: 1; min-width: 0; display: flex; align-items: center; gap: 12px; padding: 7px 12px; border: 2px solid #43b96a; border-radius: 9px; background: #43b96a26; color: #fff; text-align: left; cursor: pointer; font-family: var(--f-body); } .et-go:hover:not(:disabled) { background: #43b96a55; } .et-go:disabled { border-color: #ffffff22; background: #ffffff0a; cursor: default; } .et-r:not(.has) .et-go:disabled { opacity: .6; }
+.et-go .ic { display: grid; place-items: center; width: 42px; height: 42px; border-radius: 50%; background: #f3efe4; color: #23201b; } .et-go .ic svg { width: 28px; height: 28px; display: block; } .et-go .tx { flex: 1; min-width: 0; display: grid; } .et-go b { font-size: calc(17px * var(--ts)); } .et-go small { font-size: calc(15px * var(--ts)); color: #d5ded9; } .et-go em { font-style: normal; font-weight: 700; color: #8ee6ab; } .et-go .pl { font: 700 calc(21px * var(--ts)) var(--f-mono); }
+.et-mi { width: 42px; border: 2px solid #ffffff44; border-radius: 9px; background: none; color: #fff; font: 700 24px var(--f-mono); cursor: pointer; }
+.et-sum { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; padding: 10px 14px; border-radius: 9px; background: #ffffff10; font-size: calc(16px * var(--ts)); } .et-sum b { font: 700 calc(20px * var(--ts)) var(--f-mono); } .et-sum .big b { color: #8ee6ab; font-size: calc(26px * var(--ts)); }
+.et-foot { display: flex; align-items: center; justify-content: space-between; gap: 12px; } .et-foot .btn { font: 600 calc(17px * var(--ts)) var(--f-body); padding: 9px 18px; } .et-foot .primary { min-width: 240px; } 
+.slim .et-side { gap: 5px; } .slim .et-go { padding: 3px 10px; gap: 9px; } .slim .et-go .ic { width: 30px; height: 30px; flex: none; } .slim .et-go .ic svg { width: 21px; height: 21px; } .slim .et-go .tx { line-height: 1.15; } .slim .et-go b { font-size: calc(15.5px * var(--ts)); } .slim .et-go small { font-size: calc(14.5px * var(--ts)); } .slim .et-sum { padding: 4px 12px; }
+.tight .et-seg { grid-template-columns: 1fr; } .tight .et-seg button { padding: 4px 6px; } .tight .et-seg button + button { border-left: 0; border-top: 1.5px solid #ffffff33; }
+@media (max-width: 900px) { .et-mid { flex-direction: column; } .et-side { width: auto; } }
+/* the test table has one row more, the TEST bar: without this the board had no height */
+.app:has(> .test-banner) { grid-template-rows: auto auto minmax(0, 1fr); } .app:has(> .test-banner) .pane { top: calc(44px + 1.45 * 19px * var(--ts) + 14px); }
+
+/* ==== 1 Jan (Jason, D1113): questions, notes and Recovery Points in the message pane; full cards in every choice; look back; which messages show ==== */
+.hexmsg.pn.wide { max-width: 400px; width: 400px; box-sizing: border-box; } .hexmsg p + .pn-box { margin-top: 10px; }
+.pn-box { display: flex; align-items: center; gap: 14px; width: 100%; margin: 0 0 8px; padding: 11px 14px; border: 3px solid #b5382a; border-radius: 10px; background: #b5382a14; color: var(--ink); font: 500 calc(19px * var(--ts)) var(--f-body); text-align: left; cursor: pointer; }
+.pn-box .mk { display: grid; place-items: center; flex: none; width: 42px; height: 42px; border-radius: 9px; background: #b5382a; color: #fff; font: 700 27px/1 var(--f-body); } .pn-box.yes { border-color: #1e7a42; background: #1e7a421c; } .pn-box.yes .mk { background: #1e7a42; } .pn-box:hover:not(:disabled) { box-shadow: 0 0 0 3px #d6a740; } .pn-box:disabled { opacity: .5; cursor: default; }
+.pn-left b { font: 700 calc(19px * var(--ts)) var(--f-mono); }
+.pn-tile { cursor: pointer; } .pn-tile polygon { fill: #b5382a30; stroke: #e2674f; stroke-width: 3; } .pn-tile circle { fill: #b5382a; stroke: #fff; stroke-width: 2; } .pn-tile text { fill: #fff; font: 700 26px var(--f-body); } .pn-tile.held polygon { fill: #1e7a4240; stroke: #4cc27a; } .pn-tile.held circle { fill: #1e7a42; } .pn-tile.hot polygon, .pn-tile:hover polygon { stroke: #ffd76a; stroke-width: 6; }
+.pn-ring { fill: none; stroke: #ffd76a; stroke-width: 4; pointer-events: none; }
+.pn .pn-yes { background: #1e6b3c; border-color: #1e6b3c; }
+.pn-auto { display: grid; gap: 2px; margin: 2px 0 10px; padding: 8px 12px; border-radius: 9px; background: #1e7a421c; font-size: calc(16px * var(--ts)); } .pn-rows { display: grid; gap: 6px; margin-top: 8px; }
+.pn .et-go { background: #1e7a4214; color: var(--ink); border-color: #1e7a42; } .pn .et-go:hover:not(:disabled) { background: #1e7a4238; } .pn .et-go:disabled { border-color: #23201b33; background: none; } .pn .et-go small { color: #4a443a; } .pn .et-go em { color: #14602f; } .pn .et-go .ic { border: 1.5px solid #23201b33; } .pn .et-mi { border-color: #23201b66; color: var(--ink); }
+.pn-sure b { font: 700 calc(21px * var(--ts)) var(--f-display); } .pn-bar { height: 5px; margin-top: 10px; border-radius: 3px; background: var(--brass); transform-origin: left; animation: pnbar linear forwards; } .hexmsg:hover .pn-bar { animation-play-state: paused; } @keyframes pnbar { to { transform: scaleX(0); } }
+@media (max-height: 850px) { .hexmsg.pn.wide { width: 545px; max-width: 545px; padding-bottom: 9px; } .pn .msg-h { padding: 5px 0 1px; } .pn .msg-b { margin-top: 6px; } .pn-boxes, .pn-rows { display: grid; grid-template-columns: 1fr 1fr; gap: 6px 8px; margin-top: 6px; } .pn-box { margin: 0; padding: 7px 10px; } .pn-box .mk { width: 34px; height: 34px; } .hexmsg p.pn-left { margin-top: 4px; } .pn-auto { display: flex; flex-wrap: wrap; gap: 0 12px; margin-bottom: 4px; padding: 4px 10px; font-size: calc(15px * var(--ts)); } .pn-auto > b { display: none; } .pn .et-pts { font-size: calc(15.5px * var(--ts)); } .pn .slim .et-go { padding-block: 1px; } .hexmsg.pn:has(> .pn-auto) p, .hexmsg.pn .pn-auto { margin-block: 0 2px; } .pn:has(> .pn-auto) .pn-rows { margin-top: 3px; } .hexmsg.pn:has(> .pn-auto) { display: grid; grid-template: 'h h' 'a a' 'p b' 'r r' / 1fr auto; align-items: center; } .pn:has(> .pn-auto) .msg-h { grid-area: h; } .pn:has(> .pn-auto) .pn-auto { grid-area: a; } .pn:has(> .pn-auto) .et-pts { grid-area: p; } .pn:has(> .pn-auto) .pn-rows { grid-area: r; } .hexmsg.pn:has(> .pn-auto) .msg-b { grid-area: b; position: static; margin: 0; padding: 0; } .pn:has(> .pn-auto) .msg-b .btn { padding-block: 4px; } }
+.hexmsg.pn { overflow-y: auto; } .hexmsg.pn.ask { max-width: 380px; } .hexmsg .msg-b .btn:disabled { opacity: .5; } .hexmsg .less, .fact-back .less { background: none; color: inherit; border: 2px solid #23201b55; font-size: calc(15px * var(--ts)); } .hexmsg .less:hover { color: #fff; } .hexmsg .facts { margin-bottom: 8px; max-height: none; font-size: calc(16px * var(--ts)); }
+.hexmsg.pn.note { max-width: 400px; } .hexmsg.pn.mon { width: 390px; max-width: 390px; box-sizing: border-box; } .pn-hex.hot .pn-ring { stroke-width: 7; } .pn-tile.pick polygon { fill: #2f6fb530; stroke: #6fa8e0; } .pn-tile.pick circle { fill: #2f6fb5; } .pn-tile.pick text { font-size: 18px; }
+.et-go .tx small { display: block; } .et-go .dn { color: #8ee6ab; font-weight: 700; } .pn .et-go .dn { color: #14602f; }
+#b-past { position: absolute; right: calc(var(--strip-w) + 62px); bottom: 12px; z-index: 4; padding: 7px 13px; background: #000a; color: #fff; border: 1.5px solid #ffffff55; border-radius: 8px; font: 600 calc(15px * var(--ts)) var(--f-body); } #b-past[hidden] { display: none; } #b-past:hover { background: #4b2a7b; } #b-past.new { animation: pastnew 1.6s ease-out 2; } @keyframes pastnew { 0% { box-shadow: 0 0 0 0 #d6a740; } 100% { box-shadow: 0 0 0 14px #d6a74000; } } @media (prefers-reduced-motion: reduce) { #b-past.new { animation: none; } }
+#past-box { position: fixed; right: 70px; bottom: 90px; z-index: 70; width: min(620px, calc(100vw - 90px)); max-height: calc(100vh - 150px); box-sizing: border-box; display: flex; flex-direction: column; gap: 10px; padding: 14px 18px; background: var(--paper); color: var(--ink); border: 2px solid var(--brass); border-radius: 12px; box-shadow: 0 10px 40px #000c; } .past-h { display: flex; align-items: baseline; justify-content: space-between; gap: 14px; } .past-h b { font: 700 calc(21px * var(--ts))/1.15 var(--f-display); } .past-h span { font-size: calc(15px * var(--ts)); } .past-b { overflow-y: auto; min-height: 0; } .past-b .facts { max-height: none; font-size: calc(16px * var(--ts)); } .past-f { display: flex; gap: 8px; } .past-f .btn { font: 600 calc(16px * var(--ts)) var(--f-body); padding: 8px 14px; } .past-f .primary { margin-left: auto; }
+.modal.m-faces { width: fit-content; max-width: 94vw; } .cardopts { justify-content: center; } .cardopts .copt .cfcard { --u: var(--cu, 5.6px); } .cardopts .copt > span { font: 600 calc(17px * var(--ts)) var(--f-body); } .cardopts .copt.off { opacity: .55; } .cardopts .opt.copt:hover:not(:disabled) { box-shadow: 0 0 0 4px var(--brass); } .monface { width: 270px; text-align: left; } .vote-face .cfcard { --u: 3.6px; }
+.set-show { padding: 8px 0 12px; } .set-show h3 { margin: 0 0 4px; } .set-show p { margin: 0 0 6px; } .ss-row { display: flex; align-items: center; justify-content: space-between; gap: 14px; padding: 4px 0; border-bottom: 1px solid #23201b22; font-size: calc(16px * var(--ts)); } .ss-row .et-seg { width: auto; flex: none; border-color: #23201b66; } .ss-row .et-seg button { padding: 6px 11px; background: none; color: inherit; font-size: calc(15px * var(--ts)); } .ss-row .et-seg button + button { border-color: #23201b44; } .ss-row .et-seg .on { background: #1e6b3c; color: #fff; }
+/* the buttons of a message stay in sight when it scrolls */
+.hexmsg.pn .msg-b { position: sticky; bottom: 0; z-index: 2; padding: 6px 0 2px; margin-top: 6px; background: var(--paper); }
+.past-f .btn:not(.primary) { background: var(--ink); color: var(--paper); } .past-f .btn:disabled { opacity: .35; }
+/* D1114 (Jason, 1 Jan): the item's name along the bottom of its picture */
+.icell[data-item] > span { position: absolute; z-index: 1; left: 0; right: 0; bottom: 0; padding: 7px 3px 3px; background: linear-gradient(#0000, #000c 35%, #000e); color: #fff; font: 600 13.5px/1.08 var(--f-body); text-shadow: 0 1px 2px #000; overflow-wrap: anywhere; } .icell[data-item] .iex { bottom: 24px; }
+.pbelt .icell[data-item] > span { padding: 5px 2px 2px; font-size: 12px; line-height: 1.02; }
 
 /* The four pile icons (Jason's files, 1 Jan: stack, card-pick without its magnifying glass, snowflake-1, card-burn), as masks so CSS gives the colour. Generated once; see D1111. */
 .pi-deck { --m: url(data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAKAAAACgCAYAAACLz2ctAAAH7ElEQVR4nO2dTYhWZRTHfzbKTBmpCWVZkX3RohYZtCisnRYxtohSmFo6UFRLC6yWBkHWIkihaJUu0pYKtpyJPlY2aC4a0Fo42sK3D8pqpm5cuiPTNO87z3Pvc+/z9f/D2Q7vPPfc9/1zzvk9ByRJkiRJkiRJkqRotAG4xfeHkPLTauBF4CxwHtgNrPH9oaT0tQIYBb4EikVxAtgBDPn+kFKa2gwcBv5aIvkWxlHgQd8fVkpHG4F9wM/LJN7CuATsBzb5/vBS3D7vBeA7i8RbHDPAy8Ba3/+MFJe29/F5dUP+UDL2eUcMfF7dOCZ/KLnyeXWj9IfvAbfpUUjz9bwmPk/+UArC59WNr4GdwBV6jnmobZ8nfygtqZsqn/dLAMnWL36TP0xPVy/o2xaRxAzwivrL8SsUn1c3ptRfjtfnfQL8HUASuaofPuT7UCUzn/dWR/U8H/5wP3C7EiHs+bwi8ZiRPwxrPq/0eV8FkBhdx5T8YRj1vFR8XlEzyvlD+UMP9bwUfV7R0B+qv5xo3zaWOK/5Q/fK2ecVDfvLK1t4Hlnp/kD7trHEMfnD+vN5b8vn4Wr+8ID8oZ3P+z6Ab4/UYkb+cLDPe0I+jy79ofjlBT6v7NvK59HpN2L2fIrqeXj/Wb6UY39Z9bxw5w/Xkrjk88LvL+9MkU9JbT4v9TiWCr98cwQchoL0/GHJYbykvm0SyT0Tmz+Uz0vbHw4RuM/zfVAK8ukvr6hm0DSfl9/84QHg7ioHvGldNZHr+0AUeDmDz4Ab8KzrgFeBH5QI2bwIPeCNamopGN0JfAD8HsABKWjlDOaAQ8C9BKxHgE+VBMm9BJPANiLRKuAZ4JsADk5BozOYBsaBK4lQ1wKvyR9G+RL8WPm8chtU9JI/jMvnHQzd59WV/GHYMQE8SuKSPwwvpmP2eXUlf0gw9bzryVh3Ae+rfkiXiTebss+rq4dVP0Q+z7NWVvXDUwH8PKXo83YBI74fcgxaX/WXLwTw4GKPi/J5zf3hHwE8yBh93iH5PDeSPyTdvq0v3Qjsre4rWWNYP3xW/WUGJd6ZasfxsCGf/TzwDnArmV8oXt5XssOQRy3rh/KH/K+et9einje6aH9KNhcXLbc45qgFj1r2l3OvH85V9bx7HN2rneziRJsFgbb70nLtL09a+Dzb/SnJgOlNFgSes/CH8/XDkwEkRld925GW96dEffH5PJh+tuN9GOsS5lN6DX1eNmB6WxeK2/rDVPiUuRo+73AL9/AEvxinCzDd9meh9IfHA0iiJvN52wz/140d7ckTmG5ZNlgVYX/526pvazKfd5WH/SkC0xeUDZ6y8IevB+4Pe8CbhhxGeSPB48DnHj+vwPRE6oezNX2er3u1BaYPuM9uk0V/+XiEPm+fx/0pAtMN/eFuC3845qm/PG0xn7e66vH63JMX1YBDCODRCYuyQZf95YuW9bztjup5WQJLIYBHofhDWw5js+c9eQLTHftDm/6ya38YYj2v6BMC0zuoH5r2l8ca9pfnfd5wJD5vQmB6NwdtO3+4x9IfyudFoNj8oQm/XPq8jyx83n2efZ7A9ADAdNv5wy19/GFZptja0nxe4TgEpgdYGD5XjR1dY+EPT1cjZ+OGPm+k8nkuxtSKBu2z5C8gqquhCjw65bl++LShP1xvcX/eaPXwff1f08BzsdbzcgTTbfxhEw6jaDkEpkcMptv6w9B83iGB6WmA6TZ8yvx8nk+fNxlT39aXYgTTy7H0Jwf0lx8DvvD4+c4ITM8DTF/sD9viMArDEJhuqG0GYPoDhn/rDuBD4E+P/vDdaoLZZ9/2iIXPKwdePx7wokxVE+ZZg+m/CkynLTD9J8PEFpguMJ0QwPS6FQDvEpju/ue2JzDdTALT3fu8gwLTl5fAdPffehMBDrIKTM8ETB8XmB7+xnSB6QhMD2FjeijgUd2YFZjeXL5vpBKYTutnLDDd4JAEptNK8kU14CAwvf+DFLDUoWIDjwSmc/ncBKY79ocC0zH2eclu0vR9o73AdAaej8D0jhJRYDrpXECUiz8UmJ6oBKbT+YsnMH0JCUynk+QTmD5AAtNpLfEEpltIYDrOEk9gegMJTKeRzxOY7kgC00m3b+tLAtNx7vMEphtIYLr7xOtpY7qZBKa7Tbw5gelmEpju/ltvUmD68tLGdPeJNy0wfXkJTA/P5xU1QxvTq4PQxnQzaWN6i6GN6f0lML3FxFvqZ0Fg+r/SxvQOE29xCExHYLrA9OYv0qzA9OYSmF4v+Sa0MT098Egb08l7wEFgev8HKTC9Q8UGHglM5/K5CUx3mIQC0zE+K4HpLftDbUyn7/kITO/oZ1lgOv85D4HpEfhDgemJSmA6nb94AtOXkMB0Okk+gekDJDCd1hJPYLqFBKbjLPEEpjeQwHTk80JQTGB6kwWBRY5929j6yyc9PtiparH2UMscRtGwnjfc8bPJStqYTmNgSXIgbUzHGkyXEpw/lM+TWBmAPwxxY7rkYXun78WJbUVPPi8e+eZTfG5MlwLzh8cDSKIugCUpUMW6MX1XbotjUlcM/rBX+bwNvg9Lak8pbEyXEpDv+cOiCvm8zP3hmCd/OF35PNXzpMv+8EKAYLqUkUIC06WM5dofyudJtfrLYw37y/M+T/N5UqP5wz2W/lA+T3KuNsB0SbLWlj7+sOQwtuo8pS794ekKPhKHIXnjl9W3lSRJkiRJkiRJIhL9A0XguOd1lwC7AAAAAElFTkSuQmCC); }
@@ -4598,6 +4650,14 @@ E.addCooldown = function (S, h, n) {
   }
   return n - left;
 };
+// One Recovery Point: on the top cooldown card, on one exhausted item, or 1 HP. false = nothing to spend it on. The end of turn window tries it on a copy first.
+E.canSpend = h => !!(h.cooldown.length || Object.keys(h.exhausted || {}).length || h.hp < h.maxHp);
+E.spendPoint = function (S, h, p) {
+  if (p === 'cooldown') return E.addCooldown(S, h, 1) > 0;
+  if (p === 'regen') { if (h.hp >= h.maxHp) return false; h.hp++; return true; }
+  const id = String(p).slice(6); if (!h.exhausted[id]) return false;
+  if (--h.exhausted[id] <= 0) delete h.exhausted[id]; return true;
+};
 E.toCooldown = function (S, h, c) {
   // D576: CD ∞ (rulebook, card anatomy) = the card is removed from the game when played and returns after the
   // scenario. It never goes to the cooldown pile - at cooldown 99 it used to sit there absorbing every cooldown
@@ -4721,13 +4781,13 @@ E.Game = class {
   async drawn(x) { if (this.io.drawn && this.S.settings.pauseSteps !== false) await this.io.drawn(x); }
   async flushHeld() { if (this.io.flushHeld) await this.io.flushHeld(); }   // D874: a drawn card the UI held for its explanation, still unshown, shows on its own
   async showDrawn() { while (this._drawn && this._drawn.length) await this.drawn(this._drawn.shift()); }
-  async beat(title, card) {
+  async beat(title, card, o) {
     // Jason, 21 Dec: the dungeon card that spawns a monster shows FIRST (beside its explanation), then the monster card it drew
     const dungeonFirst = !!(this._drawn && this._drawn.length && this.io.hasHeld && this.io.hasHeld());
     if (!dungeonFirst) await this.showDrawn();
     if (!this.io.fact || this.S.settings.pauseSteps === false) { await this.showDrawn(); this._beatIdx = this.S.log.length; return; }
     const lines = this.takeBeat();
-    if (card) await this.io.fact(title, lines, { card }); else if (lines.length || dungeonFirst) await this.io.fact(title, lines);
+    if (card || lines.length || dungeonFirst) await this.io.fact(title, lines, Object.assign({ card }, o));
     if (dungeonFirst) await this.showDrawn();
   }
   // D597: the manual-adjust panel. The Sandbox has no way to apply a Reaction or card effect it cannot read, so the PLAYER does it: HP, tokens,
@@ -4808,7 +4868,7 @@ E.Game = class {
       // D867: the player places the model, may move it until satisfied, then confirms (test and bot io place once)
       while (hk && this.io.confirmSetup) {   // only the real UI sets confirmSetup (test and bot io pick once)
         [h.q, h.r] = C.unkey(hk); this.io.update();
-        const nk = await this.io.pickHex(`Set up: ${h.name} starts here. Click another blue hex to move, or confirm`, spots.filter(k => k !== hk), true, { skipLabel: 'Confirm start hex' });
+        const nk = await this.io.pickHex(`Set up: ${h.name} starts here. Click another blue hex to move, or confirm`, spots.filter(k => k !== hk), true, { skipLabel: 'Start here' });
         if (!nk) break;
         hk = nk;
       }
@@ -4953,7 +5013,7 @@ E.Game = class {
       if (kind === 'regen') { if (h.hp >= h.maxHp) return false; h.fp--; h.hp++; gained.regen++; return true; }
       return false;
     };
-    const order = ['ready', 'cooldown', 'regen'];
+    const order = ['ready', 'cooldown', 'regen'], exh0 = Object.keys(h.exhausted), top0 = h.cooldown[0];
     for (const k of order) trySpend(k, true);
     // D302(a): after the first 3 points (one each) the player chooses where each remaining point goes.
     const left0 = h.fp;
@@ -4962,6 +5022,15 @@ E.Game = class {
     const summary = parts.length ? `Ready phase: ${parts.join(', ')}${gained.regen ? ` (HP ${h.hp}/${h.maxHp})` : ''}.` : 'Ready phase: nothing to spend.';
     this.log('upkeep', summary);
     this.io.update();
+    if (this.io.points) {
+      const auto = [];
+      if (gained.ready) auto.push('Ready: ' + exh0.map(id => `${(C.ITEMS[id] || {}).name || id} ${h.exhausted[id] ? h.exhausted[id] + ' to go' : 'ready'}`).join(', '));
+      if (gained.cooldown) { const t = E.card(top0), c = h.cooldown.find(x => x.uid === top0.uid); auto.push(`Cooldown: ${t.name} ${c ? `${c.paid}/${t.cd}` : 'to your discard pile'}`); }
+      if (gained.regen) auto.push(`Regenerate: HP ${h.hp}/${h.maxHp}`);
+      if (h.fp > 0 && E.canSpend(h)) await this.settleRecovery(true, auto);
+      else { if (h.fp > 0) await this.settleRecovery(true); if (this.io.fact) await this.io.fact('Start of your turn', [], { kind: 'start', auto: auto.length ? auto : ['Nothing to spend Recovery Points on'] }); }
+      return this.finishUpkeep();
+    }
     await this.io.ask('Ready phase', summary + (h.fp > 0 ? ` ${h.fp} more Recovery Point${h.fp > 1 ? 's' : ''} are yours to place.` : ''), [{ label: 'Continue', value: true }]);
     if (h.fp > 0) await this.settleRecovery(true);
     await this.finishUpkeep();
@@ -4970,6 +5039,7 @@ E.Game = class {
   async drawPhase() {
     const S = this.S, h = this.hero;
     S.phase = 'draw'; S.pending = null;
+    if (h.hand.length && this.io.endTurn) { await this.endTurnCards(h, await this.io.endTurn(h, { recover: !h.deb.stun })); await this.drawUp(h); if (S.status === 'playing') await this.actionDone(); return; }   // D1112: one window
     if (h.hand.length && this.io.pickCards && !h.deb.stun) {
       const pitched = await this.io.pickCards('Pitch for Recovery', 'Optional, before you draw: pitch cards you did not use, 1 Recovery Point each (you place the points next). Pick none to skip.', h.hand.map(c => c.uid), 0, h.hand.length, { okLabel: 'Pitch for Recovery' });
       if (pitched && pitched.length) {
@@ -4987,6 +5057,24 @@ E.Game = class {
     if (S.status !== 'playing') return;
     await this.actionDone();   // monsters that a reshuffle's dungeon die brought act now
   }
+  // the points a window gave back, in order; one that no longer fits goes back to h.fp and is asked again. Returns what they did, as text.
+  async placePoints(h, pts) {
+    const got = {}, nm = k => k === 'cooldown' ? 'Cooldown' : k === 'regen' ? 'HP' : `Ready (${(C.ITEMS[k.slice(6)] || {}).name || k.slice(6)})`;
+    for (const p of pts) if ((p === 'cooldown' && await this.spellbookPoint(h)) || E.spendPoint(this.S, h, p)) got[p] = (got[p] || 0) + 1; else h.fp++;
+    return Object.entries(got).map(([k, n]) => `+${n} ${nm(k)}`).join(', ');
+  }
+  // D1112: what the end of turn window gives back: { pitch: [uid], points: ['cooldown' | 'regen' | 'ready:<item>'], toss: [uid] }. Points the player left are lost (they were asked).
+  async endTurnCards(h, r) {
+    const at = u => h.hand.find(c => c.uid === u), pitch = (r.pitch || []).map(at).filter(Boolean), pts = (r.points || []).slice(0, pitch.length);
+    if (pitch.length) {
+      this.pitch(h, pitch, 'recovery'); const unused = pitch.length - pts.length, got = await this.placePoints(h, pts);
+      this.log('recovery', `${h.name} pitches ${pitch.length} card${pitch.length > 1 ? 's' : ''} for Recovery${got ? ': ' + got : ''}.${unused ? ` ${unused} point${unused > 1 ? 's' : ''} unspent: lost.` : ''}`);
+      if (h.fp > 0) await this.settleRecovery(true);
+    }
+    const toss = (r.toss || []).map(at).filter(Boolean);
+    for (const c of toss) { E.removeFromHand(h, c.uid); h.discard.push(c); }
+    if (toss.length) this.log('draw', `${h.name} discards ${toss.length} leftover card${toss.length > 1 ? 's' : ''} to draw fresh ones.`);
+  }
   async drawUp(h) {
     let n = 0;
     while (h.hand.length < h.handSize) { if (!E.drawOne(this.S, h)) break; n++; }
@@ -4996,10 +5084,22 @@ E.Game = class {
 
   // Recovery Points gained mid-turn (Catch Breath, Inner Calm, …) are spent by the player, one at a
   // time: Cooldown, Ready or Regenerate (D122, D217). Called when an action finishes. Unspent ones are lost.
-  async settleRecovery(inUpkeep) {
+  async settleRecovery(inUpkeep, auto) {
     const S = this.S, h = this.hero;
     if (h && h._readyOwed) { const n = h._readyOwed; h._readyOwed = 0; for (let i = 0; i < n; i++) if (!(await this.readyChoose(h))) break; }
     if (!h || h.hp <= 0 || S.status !== 'playing' || (S.phase === 'upkeep' && !inUpkeep) || !(h.fp > 0) || !this.io.ask) return;
+    if (this.io.points) {   // D1113: one window for the start of the turn, points gained during it, and readying an item
+      while (h.fp > 0) {
+        const n = h.fp;
+        if (!E.canSpend(h)) { this.log('upkeep', `${n} Recovery Point${n > 1 ? 's' : ''} had nothing to spend on: lost.`); h.fp = 0; break; }
+        const pts = (await this.io.points(h, { n, auto })).slice(0, n); auto = null; h.fp = 0;
+        const did = await this.placePoints(h, pts), lost = n - pts.length;
+        if (did) this.log('upkeep', `Recovery Points spent: ${did}.`);
+        if (lost) this.log('upkeep', `${lost} Recovery Point${lost > 1 ? 's' : ''} left unspent: lost.`);
+        this.io.update();
+      }
+      return;
+    }
     const got = { cooldown: 0, ready: 0, regen: 0 };
     while (h.fp > 0) {
       const top = h.cooldown[0], tc = top && E.card(top);
@@ -5029,7 +5129,7 @@ E.Game = class {
     const spells = h.cooldown.map((c, i) => [c, i]).filter(([c, i]) => i > 0 && (E.card(c).subtypes || []).includes('SPELL') && c.paid < E.card(c).cd);
     if (!spells.length) return false;
     const top = h.cooldown[0];
-    const v = await this.io.ask('Spellbook', 'Once per turn: put this Cooldown point on any Spell in your Cooldown pile instead of the top card?', [{ label: `Top card: ${E.card(top).name} (${top.paid}/${E.card(top).cd})`, value: -1 }].concat(spells.map(([c, i]) => ({ label: `${E.card(c).name} (${c.paid}/${E.card(c).cd})`, value: i }))));
+    const v = await this.io.ask('Spellbook', 'Once per turn: put this Cooldown point on any Spell in your Cooldown pile instead of the top card?', [{ label: `Top card: ${E.card(top).name} (${top.paid}/${E.card(top).cd})`, value: -1, card: top.id }].concat(spells.map(([c, i]) => ({ label: `${E.card(c).name} (${c.paid}/${E.card(c).cd})`, value: i, card: c.id }))));
     if (v == null || v < 0) return false;
     (h.usedThisTurn = h.usedThisTurn || {}).spellbook = true;
     const c = h.cooldown[v]; c.paid++;
@@ -5150,7 +5250,7 @@ E.Game = class {
   // ------------------------------------------------------------ the dungeon die
   async rollDungeonDie(why) {
     await this._rollDungeonDie(why);
-    await this.beat('Dungeon die');
+    await this.beat('Dungeon die', null, { kind: 'die', at: this.S.token ? [this.exitHexKey(this.S.token.tile + ':' + this.S.token.side)] : null });
   }
   async _rollDungeonDie(why) {
     const S = this.S;
@@ -5174,7 +5274,7 @@ E.Game = class {
       const keys = Object.keys(S.threat).filter(k => S.threat[k] > 0);
       if (!keys.length) { this.log('threat', 'Dungeon die: 6. Respite: no Threat to remove.', { die: roll }); return; }
       let k = keys[0];
-      if (keys.length > 1) k = await this.io.ask('Dungeon die: 6 (respite)', 'Remove 1 Threat token from which exit?', keys.map(x => ({ label: this.exitName(x) + ` (${S.threat[x]} Threat)`, value: x, hex: this.exitHexKey(x) })));
+      if (keys.length > 1) k = await this.io.ask('Dungeon die: 6 (respite)', 'Remove 1 Threat token from which exit?', keys.map(x => ({ label: this.exitName(x) + ` (${S.threat[x]} Threat)`, value: x, hex: this.exitHexKey(x) })), { at: keys.map(x => this.exitHexKey(x)) });
       S.threat[k]--; if (!S.threat[k]) delete S.threat[k];
       this.log('threat', `Dungeon die: 6. Respite: 1 Threat removed from ${this.exitName(k)}.`, { die: roll });
       return;
@@ -5297,6 +5397,7 @@ E.Game = class {
     const same = Object.values(S.figs).filter(m => m.mname === md.name).length;
     const hp = md.hp + (md.hpPerHero || 0) * (S.heroes || 1);
     (S.appeared = S.appeared || {})[cardId] = true;
+    { const d = (this._drawn || []).find(x => x.kind === 'monster' && x.id === cardId && !x.at); if (d) d.at = hk; }   // where its message goes
     const f = { id, side: 'monster', mname: md.name, cardId, name: md.name + (same ? ' ' + (same + 1) : ''), q, r, hp, maxHp: hp, deb: {}, armourMod: 0, ready: {}, round: S.round, called: !!o.called, quarry: !!o.quarry };
     S.figs[id] = f;
     S.stats.spawns++;
@@ -5364,7 +5465,7 @@ E.Game = class {
     for (const m of mons) this.placeOnTrack(m);
     const sl = mons.filter(m => m.asleep); mons = mons.filter(m => !m.asleep);
     if (sl.length) this.applySleepResult(sl, res);
-    if (!mons.length) { await this.beat('Surprise Check'); this.io.update(); return; }
+    if (!mons.length) { await this.beat('Surprise Check', null, { kind: 'surprise' }); this.io.update(); return; }
     const names = mons.map(m => m.name).join(', ');
     if (res === 'success') { for (const m of mons) E.surprise(m); this.log('surprise', `Success: the heroes surprise ${names}. They skip their first activation and gain Muddle 1 (their next check only).`); }
     else if (res === 'partial') {
@@ -5378,11 +5479,11 @@ E.Game = class {
         this.log('surprise', `Fail: ${names} surprise ${h.name}. ${h.name} finishes the current action, then ${mons.length > 1 ? 'they act' : 'it acts'} (D273).`);
       } else {
         this.log('surprise', `Fail: ${names} surprise ${h.name} and act immediately.`);
-        await this.beat('Surprise Check');
+        await this.beat('Surprise Check', null, { kind: 'surprise' });
         for (const m of mons) if (m.hp > 0) { await this.activateMonster(m); if (S.status !== 'playing') return; }
       }
     }
-    await this.beat('Surprise Check');
+    await this.beat('Surprise Check', null, { kind: 'surprise' });
     this.io.update();
   }
 
@@ -5436,7 +5537,7 @@ E.Game = class {
           this.log('explore', `Past the plan: a reserve tile (${nb.id}) fills the gap beyond ${t.id}${S.settings.mapEdgeDraw !== false ? '; +1 dungeon draw' : ''} (D313, D810).`);
         } else {
           const opts = cands.map(x => ({ label: `${x.id} – ${E.compass(S, x)}`, value: x.id, hex: 'tile:' + x.id }));
-          const pickId = opts.length === 1 ? opts[0].value : await this.io.ask('Map edge', `The exit leads past the map. Choose any unexplored tile to move here and reveal (D203). Moving it adds 1 extra dungeon draw.`, opts);
+          const pickId = opts.length === 1 ? opts[0].value : await this.io.ask('Map edge', `The exit leads past the map. Choose any unexplored tile to move here and reveal (D203). Moving it adds 1 extra dungeon draw.`, opts, { at: [C.key(f.q, f.r)] });
           nb = S.tiles[pickId];
           nb.tq = pos[0]; nb.tr = pos[1]; nb.ring = E.ringOf(t) + 1;
           this.log('explore', `Map edge: ${nb.id} is moved to the gap beyond ${t.id}${S.settings.mapEdgeDraw !== false ? '; +1 dungeon draw' : ''} (D203).`);
@@ -5449,7 +5550,7 @@ E.Game = class {
     const h = this.hero;
     if (f.side === 'hero' && h.tokens.explore > 0) {
       const opts = toReveal.map(x => ({ label: `Delay ${this.tileName(x.id)}`, value: x.id, hex: C.key(...C.tileCentre(S.tiles[x.id].tq, S.tiles[x.id].tr)) }));
-      const chosen = await this.io.pickMany('Explore tokens', `${toReveal.length} tile${toReveal.length > 1 ? 's' : ''} will be revealed. Spend an Explore token per tile to delay its reveal to the start of your next turn (it happens only if you are still standing here)?`, opts, 0, Math.min(h.tokens.explore, opts.length));
+      const chosen = this.io.delayTiles ? await this.io.delayTiles(h, toReveal.map(x => x.id)) : await this.io.pickMany('Explore tokens', `${toReveal.length} tile${toReveal.length > 1 ? 's' : ''} will be revealed. Spend an Explore token per tile to delay its reveal to the start of your next turn (it happens only if you are still standing here)?`, opts, 0, Math.min(h.tokens.explore, opts.length));
       for (const id of chosen) { h.tokens.explore--; S.delayed.push({ id, at: C.key(f.q, f.r), via: toReveal.find(x => x.id === id).via }); this.log('explore', `${h.name} places an Explore token: ${this.tileName(id)} is held back until next turn.`); }
       await this.revealTiles(f, toReveal.filter(x => !chosen.includes(x.id)));
     } else await this.revealTiles(f, toReveal);
@@ -5470,12 +5571,12 @@ E.Game = class {
     if (tk && tk.kind === 'spring') { delete S.tokens[k]; const n = 3 + S.dungeonLevel; this.heal(f, n, 'Healing Spring'); }
     // DUN-B19 Forgotten Shrine: lose 2 HP while on it for (FOCUS 2) and 1 Explore token; then it is gone
     if (tk && tk.kind === 'shrine' && f.hp > 2) {
-      const ok = await this.io.ask('Forgotten Shrine', 'Lose 2 HP: gain (FOCUS 2) and 1 Explore token? The shrine is then removed.', [{ label: 'Lose 2 HP', value: true }, { label: 'Not now', value: false }]);
+      const ok = await this.io.ask('Forgotten Shrine', 'Lose 2 HP: gain (FOCUS 2) and 1 Explore token? The shrine is then removed.', [{ label: 'Lose 2 HP', value: true }, { label: 'Not now', value: false }], { at: [k] });
       if (ok) { delete S.tokens[k]; f.hp -= 2; f.tokens.focus += 2; f.tokens.explore += 1; this.log('event', `${f.name} loses 2 HP at the shrine: +2 Focus, +1 Explore token.`); }
     }
     // DUN-E117 Bloodied Altar: lose 3 HP while on it to draw 1 treasure card; then it is gone
     if (tk && tk.kind === 'altar' && f.side === 'hero' && f.hp > 3) {
-      const ok = await this.io.ask('Bloodied Altar', 'Lose 3 HP: draw 1 treasure card? The altar is then removed.', [{ label: 'Lose 3 HP', value: true }, { label: 'Not now', value: false }]);
+      const ok = await this.io.ask('Bloodied Altar', 'Lose 3 HP: draw 1 treasure card? The altar is then removed.', [{ label: 'Lose 3 HP', value: true }, { label: 'Not now', value: false }], { at: [k] });
       if (ok) { delete S.tokens[k]; f.hp -= 3; this.log('event', `${f.name} loses 3 HP at the altar.`); await this.drawTreasure(f, 1, 99, 'the altar'); }
     }
     for (const m of E.monsters(S)) if (m.dormant && C.dist([m.q, m.r], [f.q, f.r]) <= m.dormant) {
@@ -5529,7 +5630,7 @@ E.Game = class {
       const h = this.hero;
       for (const key of into) {
         while (S.threat[key] && h && h.tokens.explore > 0) {
-          const ok = await this.io.ask('Clear Threat', `${S.threat[key]} Threat on the exit into this tile adds ${S.threat[key]} dungeon draw${S.threat[key] > 1 ? 's' : ''}. Spend an Explore token to remove 1 (you have ${h.tokens.explore})?`, [{ label: 'Spend 1 Explore token', value: true }, { label: 'No', value: false }]);
+          const ok = await this.io.ask('Clear Threat', `${S.threat[key]} Threat on the exit into this tile adds ${S.threat[key]} dungeon draw${S.threat[key] > 1 ? 's' : ''}. Spend an Explore token to remove 1 (you have ${h.tokens.explore})?`, [{ label: 'Spend 1 Explore token', value: true }, { label: 'No', value: false }], { at: [this.exitHexKey(key)] });
           if (!ok) break;
           h.tokens.explore--; S.threat[key]--; this.log('explore', `${h.name} spends an Explore token to clear 1 Threat.`);
         }
@@ -5540,7 +5641,7 @@ E.Game = class {
       const draws = E.heroes(S).length + extra;
       const kindName = { generic: 'a room', key: 'the KEY room', exit: 'the EXIT (stairs behind a locked door)' }[t.kind] || 'a room';
       this.log('explore', `Revealed ${kindName} (${t.id}, tile ${t.tid}). Dungeon draws: ${draws}${extra ? ` (${extra} from Threat)` : ''}.`);
-      await this.beat('A tile is revealed');
+      await this.beat('A tile is revealed', null, { kind: 'tile', at: [C.key(...E.tileCentre(t))] });
       await this.placeSetpieces();   // 9e: a set piece on this tile (the Hall found without the War Map)
       for (const mons of await this.drawDungeon(t, draws, f)) spawned.push({ tile: t.id, mons });
       if (S.status !== 'playing') return;
@@ -5589,14 +5690,14 @@ E.Game = class {
           const c2 = S.dungeonDeck.pop();
           if (c2) {
             await this.drawn({ kind: 'dungeon', t: c2.t, id: c2.id, name: c2.name });
-            const lab = x => `${x.t}${x.name ? ': ' + x.name : x.x ? ' ' + x.x : ''}`, v = await this.io.ask(rd.card, 'Resolve which dungeon card? The other goes to the bottom of the dungeon deck.', [{ label: lab(c), value: 0 }, { label: lab(c2), value: 1 }]);
-            const other = v ? c : c2; c = v ? c2 : c; S.dungeonDeck.unshift(other); this.log('react', `${rd.card}: ${lab(c)} is resolved, ${lab(other)} goes to the bottom of the dungeon deck.`);
+            const lab = x => `${x.t}${x.name ? ': ' + x.name : x.x ? ' ' + x.x : ''}`, v = await this.io.ask(rd.card, 'Resolve which dungeon card? The other goes to the bottom of the dungeon deck.', [{ label: 'Resolve ' + lab(c), value: 0, dun: c }, { label: 'Resolve ' + lab(c2), value: 1, dun: c2 }]);
+            const other = v ? c : c2; c = v ? c2 : c; if (this.io.dropHeld) this.io.dropHeld(other); S.dungeonDeck.unshift(other); this.log('react', `${rd.card}: ${lab(c)} is resolved, ${lab(other)} goes to the bottom of the dungeon deck.`);
           } else this.log('react', `${rd.card}: there is no other dungeon card.`);
         }
       }
       S.dungeonDiscard.push(c);
       S.stats.dungeonCards[c.t] = (S.stats.dungeonCards[c.t] || 0) + 1;
-      if (c.id && C.DUNGEON_BY_ID[c.id]) { queue += await this.resolveDungeonRecord(c, t, hero, mons); if (c.banish) { const bi = S.dungeonDiscard.lastIndexOf(c); if (bi >= 0) S.dungeonDiscard.splice(bi, 1); } if (S.status === 'playing') await this.beat(`Dungeon card: ${c.t} – ${c.name}`); await this.flushHeld(); continue; } // item 9a: the base deck as data
+      if (c.id && C.DUNGEON_BY_ID[c.id]) { queue += await this.resolveDungeonRecord(c, t, hero, mons); if (c.banish) { const bi = S.dungeonDiscard.lastIndexOf(c); if (bi >= 0) S.dungeonDiscard.splice(bi, 1); } if (S.status === 'playing') await this.beat(`Dungeon card: ${c.t} – ${c.name}`, null, { kind: 'dungeon' }); await this.flushHeld(); continue; } // item 9a: the base deck as data
       if (c.t === 'Monster') {
         const m = this.spawnMonster(this.nearestEmpty(this.spawnHexOnTile(t, c.x), t.id));
         this.log('dungeon', `Dungeon card: Monster ${c.x}.`);
@@ -5622,7 +5723,7 @@ E.Game = class {
         if (c.t === 'Trap') { queue += 1; if (S.status === 'playing') this.log('dungeon', 'Draw another dungeon card.'); }
       }
       else this.log('dungeon', 'Dungeon card: Quiet.');
-      await this.beat(`Dungeon card: ${c.t}${c.name ? ' – ' + c.name : ''}`);
+      await this.beat(`Dungeon card: ${c.t}${c.name ? ' – ' + c.name : ''}`, null, { kind: 'dungeon' });
       await this.flushHeld();
     }
     group();
@@ -5744,11 +5845,11 @@ E.Game = class {
         const top = S.dungeonDeck.splice(-Math.min(st.n, S.dungeonDeck.length)).reverse(), order = []; // top-first
         if (st.removeTrap) { const ti = top.findIndex(x => x.t === 'Trap'); if (ti >= 0) { const gone = top.splice(ti, 1)[0]; this.log('event', `${rec.name}: ${gone.name || gone.t} is removed from the dungeon deck.`); } }   // D820: Safe Passage
         if (st.bottom && top.length) {   // D831 (Echoing Footsteps): put 1 on the bottom first
-          const bi = top.length === 1 ? 0 : await this.io.ask(rec.name, 'Which card goes on the bottom of the dungeon deck?', top.map((x, j) => ({ label: `${x.t}${x.name ? ': ' + x.name : ''}`, value: j, dcard: x.id })));
+          const bi = top.length === 1 ? 0 : await this.io.ask(rec.name, 'Which card goes on the bottom of the dungeon deck?', top.map((x, j) => ({ label: `${x.t}${x.name ? ': ' + x.name : ''}`, value: j, dcard: x.id, dun: x })));
           S.dungeonDeck.unshift(top.splice(bi || 0, 1)[0]); this.log('event', `${rec.name}: 1 card goes to the bottom of the dungeon deck.`);
         }
         while (top.length) {
-          const i = top.length === 1 ? 0 : await this.io.ask(rec.name, `Which card goes ${order.length ? 'next' : 'on top'}?`, top.map((x, j) => ({ label: `${x.t}${x.name ? ': ' + x.name : ''}`, value: j, dcard: x.id })));
+          const i = top.length === 1 ? 0 : await this.io.ask(rec.name, `Which card goes ${order.length ? 'next' : 'on top'}?`, top.map((x, j) => ({ label: `${x.t}${x.name ? ': ' + x.name : ''}`, value: j, dcard: x.id, dun: x })));
           order.push(top.splice(i || 0, 1)[0]);
         }
         S.dungeonDeck.push(...order.reverse());
@@ -5778,7 +5879,7 @@ E.Game = class {
       }
       else if (st.k === 'heroState') { for (const x of E.heroes(S).filter(x => x.hp > 0)) { x.deb[st.tok] = true; this.log('debuff', `${x.name} gains (${st.tok.toUpperCase()}).`); } }
       else if (st.k === 'heroLose') { for (const x of E.heroes(S).filter(x => x.hp > 0)) { this.log('event', `${x.name} loses ${st.n} HP.`); await this.damage(x, st.n, { ignoreArmour: true, src: rec.name }); } }
-      else if (st.k === 'cooldownMove') { for (const x of E.heroes(S).filter(x => x.hp > 0 && x.cooldown.length)) { const pick = x.cooldown.length === 1 ? 0 : await this.io.ask(rec.name, 'Move which card from your cooldown pile to your discard pile?', x.cooldown.map((c, j) => ({ label: E.card(c).name, value: j }))); const c = x.cooldown.splice(pick || 0, 1)[0]; x.discard.push(c); this.log('event', `${x.name}: ${E.card(c).name} moves from cooldown to discard.`); } }
+      else if (st.k === 'cooldownMove') { for (const x of E.heroes(S).filter(x => x.hp > 0 && x.cooldown.length)) { const pick = x.cooldown.length === 1 ? 0 : await this.io.ask(rec.name, 'Move which card from your cooldown pile to your discard pile?', x.cooldown.map((c, j) => ({ label: E.card(c).name, value: j, card: c.id }))); const c = x.cooldown.splice(pick || 0, 1)[0]; x.discard.push(c); this.log('event', `${x.name}: ${E.card(c).name} moves from cooldown to discard.`); } }
       else if (st.k === 'alertUnique') { (S.poolOps = S.poolOps || []).push({ op: 'ALERT_UNIQUE', level: dl }); this.log('dungeon', 'A Presence Stirs: a Unique of the party level may come into the monster pool when the scenario ends.'); }
       else if (st.k === 'heroHeal') { for (const x of E.heroes(S).filter(x => x.hp > 0)) this.heal(x, st.n, rec.name); }
       else if (st.k === 'gold') { for (const x of E.heroes(S).filter(x => x.hp > 0)) { const g = st.per * dl; x.gold += g; S.stats.goldGained += g; this.log('loot', `${x.name} finds ${g} gold (${x.gold} gold).`); } }
@@ -5788,7 +5889,7 @@ E.Game = class {
       else if (st.k === 'nothing') { this.log('event', `${rec.name}: nothing happens.`); }   // D840: a Reprieve
       else if (st.k === 'peekMonster') {
         const top = S.monsterDeck[S.monsterDeck.length - 1]; if (!top || !hero || C.isReprieve(top)) continue;
-        const bot = await this.io.ask(rec.name, `The top monster card is ${C.MONID[top].name} (level ${C.MONID[top].level}). Put it on the bottom?`, [{ label: 'Put it on the bottom', value: true }, { label: 'Leave it', value: false }]);
+        const bot = await this.io.ask(rec.name, `The top monster card is ${C.MONID[top].name} (level ${C.MONID[top].level}). Put it on the bottom?`, [{ label: 'Put it on the bottom', value: true }, { label: 'Leave it', value: false }], { show: [{ mon: top }] });
         if (bot) { S.monsterDeck.unshift(S.monsterDeck.pop()); this.log('event', `${C.MONID[top].name} goes to the bottom of the monster deck.`); }
       }
       else if (st.k === 'lootX') { if (hero && hero.hp > 0) await this.lootRoll(hero, hero.level || 1, hero.level || 1, 'the abandoned pack'); }   // ASSUMPTION (asked 6 Dec): items up to the hero's level may be kept
@@ -5894,7 +5995,7 @@ E.Game = class {
     let res = read(r.pick);
     const rollCard = (rr, rs, rerolled) => this.checkCard(actor, aVal, bVal, o, net, cmods, { roll: { dice: rr.d, pick: rr.pick, label: (rerolled ? 'Reroll: ' : '') + rs.toUpperCase(), tone: rs === 'partial' ? 'mid' : ((rs === 'success') === (actor.side !== 'monster') ? 'good' : 'bad') } });
     this.log('check', `${o.label || 'Check'}: ${aVal} vs ${bVal}, ${E.ladderName(net)} (${net >= 0 ? '+' : ''}${net}: ${why.join(', ')}). Odds: ${E.checkOdds(net, o.three)}. ${E.diceFor(net)} di${E.diceFor(net) > 1 ? 'ce' : 'e'}${net > 0 ? ', keep the highest' : net < 0 ? ', keep the lowest' : ''}: [${r.d.join(', ')}] → ${r.pick} = ${res.toUpperCase()} (${o.three ? '1-2 fail, 3-4 partial, 5-6 success' : '1-3 fail, 4-6 success'}).`, { dice: r.d, pick: r.pick, kind: 'skill' });
-    await this.beat(`${o.label || 'Check'}: ${res}`, rollCard(r, res)); // D421: a pause after every roll; now every check (Jason, 1 Dec)
+    await this.beat(`${o.label || 'Check'}: ${res}`, rollCard(r, res), { kind: 'check' }); // D421: a pause after every roll; now every check (Jason, 1 Dec)
     // Stage A, YOU CHECK (Save): you fail a Save, BEFORE the result stands
     if (res === 'fail' && o.passFail && actor.side === 'hero') {
       const sv = await this.offerReactions(actor, ['saveFail'], { check: true, prompt: 'You fail a Save. React?' });
@@ -5905,7 +6006,7 @@ E.Game = class {
       if (rr === 'reroll' || rr === 'rerollEither') {
         const r2 = roll(), res2 = read(r2.pick);
         this.log('check', `Reroll: [${r2.d.join(', ')}] → ${r2.pick}: ${res2.toUpperCase()}.`, { dice: r2.d, pick: r2.pick, kind: 'skill' });
-        await this.beat(`${o.label || 'Check'} (reroll): ${res2}`, rollCard(r2, res2, true));
+        await this.beat(`${o.label || 'Check'} (reroll): ${res2}`, rollCard(r2, res2, true), { kind: 'check' });
         const order = { fail: 0, partial: 1, success: 2 };
         res = rr === 'rerollEither' && order[res] > order[res2] ? res : res2;
       }
@@ -6154,7 +6255,8 @@ E.Game = class {
     const ids = Object.keys(h.exhausted); if (!ids.length) return false;
     let id = ids[0];
     const nm = x => C.ITEMS[x] ? C.ITEMS[x].name : x;
-    if (this.io.ready) id = await this.io.ask('Ready which item?', 'Remove 1 exhaust token from one item.', ids.map(x => ({ label: `${nm(x)} (${h.exhausted[x]} exhaust token${h.exhausted[x] > 1 ? 's' : ''})`, value: x })));
+    if (this.io.points) { if (ids.length > 1) { const v = await this.io.points(h, { n: 1, only: 'ready' }); if (!v.length) return false; id = v[0].slice(6); } }
+    else if (this.io.ready) id = await this.io.ask('Ready which item?', 'Remove 1 exhaust token from one item.', ids.map(x => ({ label: `${nm(x)} (${h.exhausted[x]} exhaust token${h.exhausted[x] > 1 ? 's' : ''})`, value: x })));
     h.exhausted[id]--; const left = h.exhausted[id]; if (left <= 0) delete h.exhausted[id];
     this.log('ready', `${nm(id)}: 1 exhaust token removed${left > 0 ? ` (${left} left)` : ': ready'}.`);
     return true;
@@ -6449,7 +6551,7 @@ E.Game = class {
       const T = type[0] + type.slice(1).toLowerCase() + (type === 'AWARENESS' ? ' card' : '');
       let out = have[0];
       if (have.length > 1) {
-        const v = await this.askFor(h, playing || `Too many ${T}s in play`, `You may have ${E.slotLimit(h, type)} ${T}${E.slotLimit(h, type) > 1 ? 's' : ''} in play. Which one moves to your Cooldown pile?`, have.map(q => ({ label: `${E.card(q).name}${q.tokens ? ` (${q.tokens} token${q.tokens > 1 ? 's' : ''} left)` : ''}`, value: q.uid })));
+        const v = await this.askFor(h, playing || `Too many ${T}s in play`, `You may have ${E.slotLimit(h, type)} ${T}${E.slotLimit(h, type) > 1 ? 's' : ''} in play. Which one moves to your Cooldown pile?`, have.map(q => ({ label: `${E.card(q).name}${q.tokens ? ` (${q.tokens} token${q.tokens > 1 ? 's' : ''} left)` : ''}`, value: q.uid, card: q.id })));
         out = have.find(q => q.uid === v) || have[0];
       }
       gone.push(out); this.leavePlay(h, out, playing ? `is replaced by ${playing}` : `has no place left (you may have ${E.slotLimit(h, type)})`);
@@ -6702,7 +6804,7 @@ E.Game = class {
     } else if (st.t === 'recall') {
       const ok = h.cooldown.filter(c => { const d = E.card(c); return (!st.tag || (d.subtypes || []).includes(st.tag)) && d.level >= (st.minLevel || 0) && d.level <= st.maxLevel; });
       if (!ok.length) this.log('action', `${ctx.card.name}: no level ${st.maxLevel} ${st.tag ? st.tag.toLowerCase() : 'card'} in your Cooldown pile.`);
-      else { const u = await this.io.ask(ctx.card.name, 'Return which card from your Cooldown pile to your hand?', ok.map(c => ({ label: E.card(c).name, value: c.uid }))); const i = h.cooldown.findIndex(c => c.uid === u); if (i >= 0) { const c = h.cooldown.splice(i, 1)[0]; h.hand.push({ uid: c.uid, id: c.id }); this.log('fx', `${ctx.card.name}: ${E.card(c).name} returns to your hand.`); } }
+      else { const u = await this.io.ask(ctx.card.name, 'Return which card from your Cooldown pile to your hand?', ok.map(c => ({ label: E.card(c).name, value: c.uid, card: c.id }))); const i = h.cooldown.findIndex(c => c.uid === u); if (i >= 0) { const c = h.cooldown.splice(i, 1)[0]; h.hand.push({ uid: c.uid, id: c.id }); this.log('fx', `${ctx.card.name}: ${E.card(c).name} returns to your hand.`); } }
       return this.nextStep();
     } else if (st.t === 'flushCooldown') {
       // the card being played is not in the pile yet (it is resolving), so it stays
@@ -6714,9 +6816,9 @@ E.Game = class {
     } else if (st.t === 'scry') {
       // "Look at the top 3 cards of your deck. Draw 1. Put the rest back in any order." (D683: the player chooses the order)
       const top = []; for (let i = 0; i < st.look; i++) { if (!h.deck.length && h.discard.length) { h.deck = C.shuffle(S, h.discard.splice(0)); S.stats.reshuffles++; E.noteReshuffle(S, h); this.log('deck', `${h.name} reshuffles the discard pile into a new deck.`); } const c = h.deck.pop(); if (c) top.push(c); }
-      for (let k = 0; k < st.draw && top.length; k++) { const u = top.length === 1 ? top[0].uid : await this.io.ask(ctx.card.name, `Top ${top.length} of your deck: draw which?`, top.map(c => ({ label: E.card(c).name, value: c.uid }))); const i = Math.max(0, top.findIndex(c => c.uid === u)); h.hand.push(top.splice(i, 1)[0]); }
+      for (let k = 0; k < st.draw && top.length; k++) { const u = top.length === 1 ? top[0].uid : await this.io.ask(ctx.card.name, `Top ${top.length} of your deck: draw which?`, top.map(c => ({ label: E.card(c).name, value: c.uid, card: c.id }))); const i = Math.max(0, top.findIndex(c => c.uid === u)); h.hand.push(top.splice(i, 1)[0]); }
       const order = []; // order[0] ends on top of the deck
-      while (top.length > 1) { const u = await this.io.ask(ctx.card.name, `Put the rest back in any order: which card goes ${order.length ? 'next' : 'on top'}?`, top.map(c => ({ label: E.card(c).name, value: c.uid }))); const i = Math.max(0, top.findIndex(c => c.uid === u)); order.push(top.splice(i, 1)[0]); }
+      while (top.length > 1) { const u = await this.io.ask(ctx.card.name, `Put the rest back in any order: which card goes ${order.length ? 'next' : 'on top'}?`, top.map(c => ({ label: E.card(c).name, value: c.uid, card: c.id }))); const i = Math.max(0, top.findIndex(c => c.uid === u)); order.push(top.splice(i, 1)[0]); }
       if (top.length) order.push(top.pop());
       for (let i = order.length - 1; i >= 0; i--) h.deck.push(order[i]);
       this.log('draw', `${ctx.card.name}: ${h.name} looks at ${st.look} and draws ${st.draw}.`); await this.resolveReshuffleRolls();
@@ -6904,7 +7006,7 @@ E.Game = class {
       return this.nextStep();
     } else if (st.t === 'peekDungeon') {
       const top = S.dungeonDeck[S.dungeonDeck.length - 1];
-      if (top) { const ok = await this.io.ask(ctx.card.name, 'Look at the top card of the dungeon deck?', [{ label: 'Look', value: true }, { label: 'No', value: false }]); if (ok) { this.log('fx', `${ctx.card.name}: the top dungeon card is ${top.t}${top.name ? ' (' + top.name + ')' : ''}.`); await this.io.ask(ctx.card.name, `Top of the dungeon deck: ${top.t}${top.name ? ' — ' + top.name : ''}.`, [{ label: 'OK', value: true }]); } }
+      if (top) { const ok = await this.io.ask(ctx.card.name, 'Look at the top card of the dungeon deck?', [{ label: 'Look', value: true }, { label: 'No', value: false }]); if (ok) { this.log('fx', `${ctx.card.name}: the top dungeon card is ${top.t}${top.name ? ' (' + top.name + ')' : ''}.`); await this.io.ask(ctx.card.name, `Top of the dungeon deck: ${top.t}${top.name ? ' — ' + top.name : ''}.`, [{ label: 'OK', value: true }], { show: [{ dun: top }] }); } }
       return this.nextStep();
     } else if (st.t === 'mark') {
       const cands = E.enemiesOf(S, h).filter(m => C.dist([h.q, h.r], [m.q, m.r]) <= st.range && E.los(S, [h.q, h.r], [m.q, m.r]));
@@ -6991,7 +7093,7 @@ E.Game = class {
       if (onLoot) { const ek = this.nearestExitHex(h); const m = ek && this.spawnNamed(ek, onLoot.card); if (m) { this.log('dungeon', `${m.name} comes for the loot.`); await this.surpriseCheck([m], S.hexes[ek].tile); } }   // 9c
       this.log('loot', `${h.name} opens the hidden cache (${E.LOOT_COST} Move, ${p.points} left).`);
       await this.drawTreasure(h, stashN, 99, 'the hidden cache');
-      await this.beat('Hidden cache');
+      await this.beat('Hidden cache', null, { kind: 'loot' });
     } else {
       this.log('loot', `${h.name} loots a corpse (${E.LOOT_COST} Move, ${p.points} left).`);
       await this.loot(h, 1, hk);
@@ -7546,10 +7648,10 @@ E.Game = class {
     if (top) { this._inAttack = true; dice0 = S.stats.dice || 0; }
     try { await this._resolveAttack(att, def, spec, o, heroAtt); delete def._retOnMiss; }
     finally { if (top) { this._inAttack = false; const n = (S.stats.dice || 0) - dice0; S.stats.attacks++; S.stats.attackDice += n; if (heroAtt) { S.stats.heroAttacks++; S.stats.heroAttackDice += n; } } }
-    if (top) await this.beat(`${att.name}: ${spec.name} → ${def.name}`);
+    if (top) await this.beat(`${att.name}: ${spec.name} → ${def.name}`, null, { kind: def.side === 'hero' ? 'defend' : 'attack', at: def.q != null ? [C.key(def.q, def.r)] : null });
   }
   // A1 (D406): after each combat roll show the dice and the outcome and wait for OK
-  async rollBeat(att, def, spec) { const card = this._rc; this._rc = null; await this.beat(`Roll: ${att.name} → ${def.name} (${spec.name})`, card); }
+  async rollBeat(att, def, spec) { const card = this._rc; this._rc = null; await this.beat(`Roll: ${att.name} → ${def.name} (${spec.name})`, card, { kind: def.side === 'hero' ? 'defend' : 'attack', at: def.q != null ? [C.key(def.q, def.r)] : null }); }
   async _resolveAttack(att, def, spec, o, heroAtt) {
     const S = this.S;
     if (def.side === 'summon' && !def.unit) { // D479: an attack against a summon is not rolled: it hits and removes one token
@@ -8094,11 +8196,11 @@ E.Game = class {
   // A card on its own pop-up (nothing to decide): only when pauses are on, never for the bots (they have no io.fact)
   async showCard(title, card) {
     if (!this.io.fact || this.S.settings.pauseSteps === false) return;
-    await this.io.fact(title, this.takeBeat(), { card });
+    await this.io.fact(title, this.takeBeat(), { card, kind: 'check' });
   }
   // A decision frame (Jason, 1 Dec): who is involved left and right, the action as text with icons; the choices go below it
   frame(title, left, right, text, tags) {
-    return { kind: 'decision', title, tags: (tags || []).filter(Boolean), left: left ? this.figSide(left, '', '') : null, right: right ? this.figSide(right, '', '') : null, text };
+    return { kind: 'decision', title, tags: (tags || []).filter(Boolean), left: left ? this.figSide(left, '', '') : null, right: right ? this.figSide(right, '', '') : null, text, at: [left, right].filter(f => f && f.q != null).map(f => C.key(f.q, f.r)) };
   }
   async heroFocusPrompt(h, net, minHit, title, defending, facts) {
     if (h.side !== 'hero') return 0;
@@ -8564,7 +8666,7 @@ E.Game = class {
   }
   async offerLeave() {
     const L = this.S.scenarioRaw.LEAVE, n = this.S.delivered[L.carrying] || 0;
-    const ok = await this.io.ask('Leave now?', `${n} delivered. You may leave by the ${(C.FEATURE_REC[L.feature] || {}).NAME || 'exit'}: the scenario is failed, because not everyone got out.`, [{ label: 'Stay for the rest', value: false }, { label: 'Leave', value: true }]);
+    const ok = await this.io.ask('Leave now?', `${n} delivered. You may leave by the ${(C.FEATURE_REC[L.feature] || {}).NAME || 'exit'}: the scenario is failed, because not everyone got out.`, [{ label: 'Stay for the rest', value: false }, { label: 'Leave', value: true }], { at: [C.key(this.hero.q, this.hero.r)] });
     if (ok) await this.endScenario('failed', `You leave with ${n} delivered. Not everyone got out.`);
   }
   async useFeature(key) {
@@ -8625,7 +8727,7 @@ E.Game = class {
     if (/snivvel/i.test(what)) {
       const top = S.dungeonDeck.slice(-3).reverse();
       for (const c of top) {
-        const down = await this.io.ask('Snivvel shows the way', `Put ${c.t}${c.name ? ': ' + c.name : ''} on the bottom of the dungeon deck?`, [{ label: 'Leave it', value: false }, { label: 'Bottom', value: true }]);
+        const down = await this.io.ask('Snivvel shows the way', `Put ${c.t}${c.name ? ': ' + c.name : ''} on the bottom of the dungeon deck?`, [{ label: 'Leave it', value: false }, { label: 'Bottom', value: true }], { show: [{ dun: c }] });
         if (down) { S.dungeonDeck.splice(S.dungeonDeck.lastIndexOf(c), 1); S.dungeonDeck.unshift(c); this.log('quest', `${c.t} goes to the bottom of the dungeon deck.`); }
       }
     }
@@ -8798,7 +8900,7 @@ E.Game = class {
     const here = C.key(h.q, h.r);
     const keys = Object.keys(rc.ends).filter(k => k !== here);
     if (!keys.length) return;
-    const hk = await this.io.pickHex(`Follow Up ${n} (optional: pick a hex, or skip)`, keys, true);
+    const hk = await this.io.pickHex(`Follow Up ${n} (optional: pick a hex, or skip)`, keys, true, { skipLabel: 'Stay here' });
     if (!hk || hk === here) return;
     [h.q, h.r] = C.unkey(hk); h.movedThisTurn = true;
     this.log('move', `${h.name} follows up.`);
@@ -9016,7 +9118,7 @@ E.Game = class {
       if (!pk || !pk.length) { this.undo.pop(); this.io.update(); return; }
       this.pitch(h, pk.map(u => h.hand.find(c => c.uid === u)), 'other'); h.acted = true;
       const top = h.deck.slice(-A.look), arrows = top.filter(c => (E.card(c).subtypes || []).includes(A.tag));
-      const v = await this.io.ask(E.card(p).name, `The top ${top.length} cards: ${top.map(c => E.card(c).name).join(', ') || 'none'}. Which Arrow goes under this card?`, arrows.map(c => ({ label: E.card(c).name, value: c.uid, card: c.id })).concat([{ label: 'None', value: null }]));
+      const v = await this.io.ask(E.card(p).name, `The top ${top.length} cards: ${top.map(c => E.card(c).name).join(', ') || 'none'}. Which Arrow goes under this card?`, arrows.map(c => ({ label: E.card(c).name, value: c.uid, card: c.id })).concat([{ label: 'None', value: null }]), { show: top.filter(c => !arrows.includes(c)).map(c => ({ card: c.id })) });
       const c = v != null && arrows.find(x => x.uid === v);
       if (c) { h.deck.splice(h.deck.indexOf(c), 1); (p.under = p.under || []).push(c); }
       h.deck = C.shuffle(S, h.deck);
@@ -9105,7 +9207,7 @@ E.Game = class {
     const keys = only ? [only] : Object.keys(S.corpses).filter(k => C.dist(C.unkey(k), [h.q, h.r]) <= range);
     // D304/UNI017: Loot takes every lootable object in range, caches included (own hex counts, D303)
     const caches = only ? [] : Object.keys(S.tokens || {}).filter(k => S.tokens[k].kind === 'cache' && C.dist(C.unkey(k), [h.q, h.r]) <= range);
-    for (const k of caches) { const sn = S.tokens[k].n || 1; delete S.tokens[k]; this.log('loot', `${h.name} opens the hidden cache.`); await this.drawTreasure(h, sn, 99, 'the hidden cache'); await this.beat('Hidden cache'); }
+    for (const k of caches) { const sn = S.tokens[k].n || 1; delete S.tokens[k]; this.log('loot', `${h.name} opens the hidden cache.`); await this.drawTreasure(h, sn, 99, 'the hidden cache'); await this.beat('Hidden cache', null, { kind: 'loot' }); }
     if (!keys.length) { if (!caches.length) this.log('loot', 'Nothing to loot in range.'); return; }
     for (const k of keys) {
       // a Loot card takes every corpse in range, stacked ones included; looting one hex (1 Move) takes its top corpse (D851)
@@ -9122,7 +9224,7 @@ E.Game = class {
     h.gold += gold; S.stats.goldGained += gold;
     this.log('loot', `Looting ${from}: dice [${dice.join(', ')}] → (${sum}) × DL ${S.dungeonLevel} = ${gold} gold${sixes ? `, ${sixes} treasure card${sixes > 1 ? 's' : ''}` : ''}. (${h.gold} gold)`);
     if (sixes) await this.drawTreasure(h, sixes, maxLevel, from);
-    await this.beat('Loot');
+    await this.beat('Loot', null, { kind: 'loot' });
   }
   async drawTreasure(h, n, maxLevel, from) {
     const S = this.S, DK = window.DK;
@@ -9144,7 +9246,7 @@ E.Game = class {
     else if (ok.length) {
       const opts = ok.map(id => ({ label: `Keep ${C.ITEMS[id].name} (L${C.ITEMS[id].level} ${C.ITEMS[id].cat}, worth ${C.ITEMS[id].sell} gold)`, value: id, item: id }));
       opts.push({ label: 'Keep none', value: null });
-      keep = await this.io.ask('Treasure', `From ${from}: ${drawn.map(id => C.ITEMS[id].name).join(', ')}. Keep one; the rest go to the treasure spent pile.${drawn.length > ok.length ? ' (Items above the monster\'s level, or that you already own, can\'t be kept.)' : ''}`, opts);
+      keep = await this.io.ask('Treasure', `From ${from}: ${drawn.map(id => C.ITEMS[id].name).join(', ')}. Keep one; the rest go to the treasure spent pile.${drawn.length > ok.length ? ' (Items above the monster\'s level, or that you already own, can\'t be kept.)' : ''}`, opts, { show: drawn.filter(id => !ok.includes(id)).map(id => ({ item: id, note: "Can't be kept" })) });
     }
     for (const id of drawn) {
       if (id === keep) continue;
@@ -9563,7 +9665,7 @@ E.Game = class {
   async activateMonster(m, opt) {
     await this._activateMonster(m, opt);
     this.endDebuffs(m);   // D935: also when it lost its activation (Stunned, Surprised, held)
-    if (this.S.status === 'playing') await this.beat(`${m.name} acts`);
+    if (this.S.status === 'playing') await this.beat(`${m.name} acts`, null, { kind: 'move', at: m.q != null ? [C.key(m.q, m.r)] : null });
   }
   async _activateMonster(m, opt) {
     const S = this.S;
@@ -12627,13 +12729,13 @@ K.townAct = async function (ctx, a) {
     case 'DRAW_KEEP': {
       const got = K.drawTreasure(camp, a.draw, a.level === 'PARTY' ? lvl : null); if (!got.length) return;
       let keep = got[0];
-      if (got.length > 1) { const v = await io.ask(name, 'Keep 1; the other goes to the bottom of the treasure deck.', got.map(id => ({ label: `${C.ITEMS[id].name} (L${C.ITEMS[id].level}, ${C.ITEMS[id].price} g)`, value: id }))); if (got.includes(v)) keep = v; }
+      if (got.length > 1) { const v = await io.ask(name, 'Keep 1; the other goes to the bottom of the treasure deck.', got.map(id => ({ label: `${C.ITEMS[id].name} (L${C.ITEMS[id].level}, ${C.ITEMS[id].price} g)`, value: id, item: id }))); if (got.includes(v)) keep = v; }
       for (const id of got) if (id !== keep) camp.treasureDeck.unshift(id);
       K.giveItem(camp, keep); K.log(camp, `${name}: kept ${C.ITEMS[keep].name}.`); return;
     }
     case 'RETURN_SCAR': {
       if (!K.scars(h).length) { K.log(camp, `${name}: no Scars to return.`); return; }
-      const v = await io.ask(name, 'You may return 1 Scar to your draft pool.', h.banished.map((id, i) => ({ label: C.CARDS[id].name, value: i })).concat([{ label: 'None', value: -1 }]));
+      const v = await io.ask(name, 'You may return 1 Scar to your draft pool.', h.banished.map((id, i) => ({ label: C.CARDS[id].name, value: i, card: id })).concat([{ label: 'None', value: -1 }]));
       if (v >= 0 && h.banished[v]) { const id = h.banished.splice(v, 1)[0]; h.draftPool.push(id); K.log(camp, `${name}: ${C.CARDS[id].name} returns to the draft pool.`); } return;
     }
     case 'GAMBLE': {
@@ -12644,7 +12746,7 @@ K.townAct = async function (ctx, a) {
     }
     case 'LOOK_REORDER': {
       const deck = camp.monsterDeck, n = Math.min(a.count, deck.length), rest = deck.slice(deck.length - n).reverse(), order = [];   // rest[0] is the top card
-      while (rest.length > 1) { const v = await io.ask(name, `Choose card ${order.length + 1} of ${n} from the top of the monster deck.`, rest.map((id, i) => ({ label: C.isReprieve(id) ? 'Reprieve' : C.MONID[id].name, value: i }))); order.push(rest.splice(rest[v] ? v : 0, 1)[0]); }
+      while (rest.length > 1) { const v = await io.ask(name, `Choose card ${order.length + 1} of ${n} from the top of the monster deck.`, rest.map((id, i) => ({ label: C.isReprieve(id) ? 'Reprieve' : C.MONID[id].name, value: i, mon: C.isReprieve(id) ? null : id }))); order.push(rest.splice(rest[v] ? v : 0, 1)[0]); }
       order.push(...rest); deck.splice(deck.length - n, n, ...order.reverse()); K.log(camp, `${name}: the top ${n} monster cards are put back in a new order.`); return;
     }
     case 'MARKET_DISCOUNT': {
@@ -14127,10 +14229,11 @@ function renderVote(v, me, cast) {
   if (!v) { const el = document.getElementById('mp-vote'); if (el) el.remove(); return; }
   const mine = v.votes[me], names = c => Object.entries(v.votes).filter(([, x]) => x === c).map(([n]) => n);
   const b = box('mp-vote', `<h3>Party vote: ${esc(v.title)}</h3>${v.text ? `<div class="muted" style="margin-bottom:8px">${esc(v.text)}</div>` : ''}
-    ${v.opts.map((o, i) => `<div class="row"><button data-vote="${i}" class="${mine === i ? 'primary' : ''}" ${o.disabled || v.result ? 'disabled' : ''}>${mine === i ? '✓ ' : ''}${esc(o.label)}</button><span>${names(i).map(esc).join(', ')}</span></div>`).join('')}
+    ${v.opts.map((o, i) => `${o.face ? `<div class="vote-face">${o.face}</div>` : ''}<div class="row"><button data-vote="${i}" class="${mine === i ? 'primary' : ''}" ${o.disabled || v.result ? 'disabled' : ''}>${mine === i ? '✓ ' : ''}${esc(o.label)}</button><span>${names(i).map(esc).join(', ')}</span></div>`).join('')}
     ${v.tied ? `<div class="row"><button data-vote="roll" class="${mine === 'roll' ? 'primary' : ''}" ${v.result ? 'disabled' : ''}>${mine === 'roll' ? '✓ ' : ''}Roll off: ${v.tied.map(i => esc(v.opts[i].label)).join(' vs ')}</button><span>${names('roll').map(esc).join(', ')}</span></div>
       <div class="muted">A tie. Change your vote, or choose Roll off: when most players do, a die is rolled for each tied option.</div>` : ''}
     <div class="row now">${v.result ? esc(v.result) : v.waiting.length ? 'Waiting for: ' + v.waiting.map(esc).join(', ') : ''}</div>`);
+  if (window.CF && b.querySelector('.cfcard')) try { CF.autofit(b, { grow: 1.6 }); } catch (e) { /* ignore */ }
   b.onclick = e => { const t = e.target.closest && e.target.closest('[data-vote]'); if (!t || t.disabled) return; cast(t.dataset.vote === 'roll' ? 'roll' : +t.dataset.vote); };
 }
 
@@ -14189,10 +14292,10 @@ function mayAct(name, el) {
 // D915 (Jason, 21 Dec): the lobby (every player builds a hero at once) and Town (every player shops at once)
 MP.voteActive = () => MP.host && players().length > 1;
 MP.voteAsk = (title, text, opts) => new Promise(resolve => {
-  H.vote = { id: Date.now(), title: String(title || ''), text: String(text || '').replace(/<BR>/gi, ' ').replace(/<[^>]+>/g, ''), opts: opts.map(o => ({ label: String(o.label), disabled: !!o.disabled, value: o.value })), votes: {}, tied: null, result: null, resolve };
+  H.vote = { id: Date.now(), title: String(title || ''), text: String(text || '').replace(/<BR>/gi, ' ').replace(/<[^>]+>/g, ''), opts: opts.map(o => ({ label: String(o.label), disabled: !!o.disabled, value: o.value, face: o.face || '' })), votes: {}, tied: null, result: null, resolve };
   voteUpdate();
 });
-function voteView() { const v = H.vote; if (!v) return null; return { id: v.id, title: v.title, text: v.text, opts: v.opts.map(o => ({ label: o.label, disabled: o.disabled })), votes: v.votes, tied: v.tied, waiting: players().filter(n => !(n in v.votes)), result: v.result }; }
+function voteView() { const v = H.vote; if (!v) return null; return { id: v.id, title: v.title, text: v.text, opts: v.opts.map(o => ({ label: o.label, disabled: o.disabled, face: o.face })), votes: v.votes, tied: v.tied, waiting: players().filter(n => !(n in v.votes)), result: v.result }; }
 function castVote(name, c) {
   const v = H.vote; if (!v || v.result) return;
   if (c === 'roll' ? !v.tied : !(v.opts[c] && !v.opts[c].disabled)) return;
@@ -14439,7 +14542,9 @@ function apply(msg) {
   document.documentElement.classList.toggle('mp-watch', Cl.mode === 'mirror' && !mine());
   renderBar();
   localHand();
-  if (mode === 'mirror') hooks().trackScroll();
+  if (mode === 'mirror') { const m = document.getElementById('hexmsg'), k = m ? m.querySelector('b').textContent.replace(/\d+/g, '') : ''; if (k !== Cl.msgKey) { Cl.msgKey = k; hooks().msgReset(); }
+    const nt = document.querySelector('[data-note]'); if (nt && nt.dataset.note !== Cl.note) { Cl.note = nt.dataset.note; hooks().pastAdd(nt.dataset.title, nt.querySelector('.note-body').innerHTML); }   // this page keeps its own earlier messages (D1113)
+    hooks().placeMsg(); hooks().trackScroll(); }
 }
 // D915 (Jason, 21 Dec): character creation and Town run on this page, at the same time as everyone else's; the rest mirrors the host
 const mySeats = () => Cl.turn ? Cl.turn.heroes.filter(h => h.player === Cl.name).map(h => h.seat) : [];
@@ -14558,7 +14663,7 @@ function showTip(d) {
 function hideTip() { clearTimeout(Cl.tipT); Cl.tipN++; const tip = document.querySelector('body > .tooltip'); if (tip) tip.style.display = 'none'; }
 // the board: pan and zoom are this player's own; a click (no drag) is sent as a hex
 function viewOf(svg) { if (Cl.view) return Cl.view; const v = (svg.getAttribute('viewBox') || '0 0 100 100').split(/[\s,]+/).map(Number); return { x: v[0], y: v[1], w: v[2], h: v[3] }; }
-function setView(svg, v) { Cl.view = v; svg.setAttribute('viewBox', `${v.x} ${v.y} ${v.w} ${v.h}`); }
+function setView(svg, v) { Cl.view = v; svg.setAttribute('viewBox', `${v.x} ${v.y} ${v.w} ${v.h}`); hooks().placeMsg(); }
 function zoomBy(svg, f) { const v = Object.assign({}, viewOf(svg)), cx = v.x + v.w / 2, cy = v.y + v.h / 2; v.w *= f; v.h *= f; v.x = cx - v.w / 2; v.y = cy - v.h / 2; setView(svg, v); }
 let drag = null;
 if (MP.client) {
@@ -14570,6 +14675,7 @@ if (MP.client) {
     stop(e); e.preventDefault();
     if (t.closest && t.closest('#hand-toggle')) { const v = !document.documentElement.classList.contains('hand-hidden'); try { localStorage.setItem('drogue:handHidden', JSON.stringify(v)); } catch (err) { /* ignore */ } document.documentElement.classList.toggle('hand-hidden', v); localHand(); return; }   // this player's own (Jason, 21 Dec)
     if (t.closest && t.closest('#t-hand')) { const v = localHand(), n = HAND_ORDER[(HAND_ORDER.indexOf(v) + 1) % HAND_ORDER.length]; try { localStorage.setItem('drogue:mpHand', JSON.stringify(n)); } catch (err) { /* ignore */ } localHand(); return; }
+    if (t.closest && t.closest('#b-past')) { hooks().pastOpen(); return; }
     if (hooks().panelClick(t)) return;   // the player panel opens and closes on this page only (D1111)
     const svg = document.getElementById('svg');
     if (t.closest && t.closest('#z-in')) { if (svg) zoomBy(svg, 1 / 1.25); return; }
@@ -14607,11 +14713,13 @@ if (MP.client) {
   window.addEventListener('pointerdown', e => {
     const t = e.target; if (isLocal(t) || Cl.mode !== 'mirror') return; stop(e);
     const pk = t.closest && t.closest('.peek'); if (pk) { const mb = pk.closest('.modal-back'); if (mb) mb.classList.add('peeking'); return; }
+    if (hooks().msgDown(e)) return;   // the message pane is dragged on this page only (D1112)
     const svg = t.closest && t.closest('#svg');
     if (svg) { drag = { x: e.clientX, y: e.clientY, moved: false, v: Object.assign({}, viewOf(svg)), svg }; }
   }, true);
   window.addEventListener('pointermove', e => {
     if (isLocal(e.target) || Cl.mode !== 'mirror') return; stop(e);
+    if (hooks().msgMove(e)) return;
     if (!drag) return;
     const dx = e.clientX - drag.x, dy = e.clientY - drag.y;
     if (Math.abs(dx) + Math.abs(dy) > 5) drag.moved = true;
@@ -14620,6 +14728,7 @@ if (MP.client) {
   window.addEventListener('pointerup', e => {
     for (const mb of document.querySelectorAll('.modal-back.peeking')) mb.classList.remove('peeking');
     if (isLocal(e.target) || Cl.mode !== 'mirror') return; stop(e);
+    if (hooks().msgUp()) return;
     const d = drag; drag = null;
     if (d && !d.moved) {
       if (!mine()) { toast('Not your turn.'); return; }
@@ -15240,6 +15349,7 @@ function openModal(html, onMount, size) {
   const pk = modalEl.querySelector('.peek');
   if (pk) { const on = v => modalEl && modalEl.classList.toggle('peeking', v); pk.onpointerdown = () => on(true); pk.onpointerup = pk.onpointerleave = () => on(false); }
   if (onMount) onMount(modalEl.querySelector('.modal'));
+  if (modalEl && UI.busy && midUndo()) { const u = document.createElement('button'); u.type = 'button'; u.className = 'btn msg-undo'; u.id = 'm-undo'; u.textContent = 'Undo action'; u.onclick = undoNow; modalEl.querySelector('.modal').appendChild(u); }   // D1112
   const f = modalEl.querySelector('button.primary, button.opt:not(:disabled), button');
   if (f) f.focus();
 }
@@ -15257,14 +15367,15 @@ document.addEventListener('keydown', e => {
   if (!G) return;
   const S = G.S, h = G.hero || S.fallenHero;
   if (!h || S.status !== 'playing') return;
-  if (/^[1-9]$/.test(e.key) && !modalEl && !UI.busy && !UI.pickHex) {
+  if (/^[1-9]$/.test(e.key) && !modalEl && !UI.busy && !UI.pickHex && !UI.pane) {
     const c = h.hand[+e.key - 1];
     if (c) { e.preventDefault(); UI.sel.has(c.uid) ? UI.sel.delete(c.uid) : UI.sel.add(c.uid); renderHand(); }
     return;
   }
   if (e.key === ' ') {
     e.preventDefault();
-    if (modalEl) { const b = modalEl.querySelector('button.primary:not(:disabled), .opts .opt:not(:disabled)'); if (b) b.click(); return; }
+    if (modalEl) { const b = modalEl.querySelector('button.primary:not(:disabled), .cardopts .opt:not(:disabled), .opts .opt:not(:disabled)'); if (b) b.click(); return; }
+    if (UI.pane) { const b = root.querySelector('#hexmsg .pn-ok, #hexmsg .opt:not(:disabled)'); if (b) b.click(); return; }
     const bar = root.querySelector('#handbar'), play = bar && bar.querySelector('#a-play');
     if (play && !play.disabled) play.click();
     return;
@@ -15275,7 +15386,7 @@ document.addEventListener('keydown', e => {
     if (UI.sel.size) { UI.sel.clear(); renderHand(); }
     return;
   }
-  if ((e.key === 'e' || e.key === 'E') && !modalEl) {
+  if ((e.key === 'e' || e.key === 'E') && !modalEl && !UI.pane) {
     const bar = root.querySelector('#handbar'), end = bar && bar.querySelector('#a-end');
     if (end && !end.disabled) { e.preventDefault(); end.click(); }
   }
@@ -15606,7 +15717,7 @@ function resumeCampaign() {
 function startGame(camp, S, resumed) {
   closeModal(); UI.screen = 'play';
   CAMP = camp;
-  UI.sel.clear(); UI.inspect = null; UI.itemMenu = null; UI.pickHex = null; UI.view = null; UI.moved = false;
+  UI.sel.clear(); UI.inspect = null; UI.itemMenu = null; UI.pickHex = null; UI.pane = null; briefStop(); PAST.length = 0; UI.view = null; UI.moved = false;
   G = new E.Game(S, io, camp);
   root.innerHTML = `<div class="app">
     <header class="topbar"><div class="brand">DUNGEON SANDBOX<small>DROGUE</small></div>
@@ -15972,6 +16083,96 @@ function focusAction(card, m) {
 }
 const factBox = lines => lines.length ? `<div class="facts">${lines.map(logLine).join('')}</div>` : '';
 const pausesOn = () => G && G.S.settings.pauseSteps !== false;
+// ---------------------------------------------------------------- choices, notes, look back (Jason, 1 Jan, D1113)
+// The full card of a choice: a class card, item, monster or dungeon card. Everything a player chooses between is shown.
+function choiceFace(o) {
+  if (o.card && C.CARDS[o.card]) return faceHTML(C.CARDS[o.card]) || cardHTML(C.CARDS[o.card], { cls: 'mini' });
+  if (o.item && C.ITEMS[o.item]) return itemFace(o.item) || itemHTML(o.item);
+  if (o.mon && C.MONID[o.mon]) return `<div class="monface">${monHTML(C.MONID[o.mon])}</div>`;
+  const d = o.dun || (o.dcard && { id: o.dcard }); if (!d) return '';
+  return dunFace(d.id) || (d.t ? `<div class="monface"><h3>${esc(d.t)}${d.name ? ': ' + esc(d.name) : d.x ? ' ' + esc(d.x) : ''}</h3></div>` : '');
+}
+// The rows Recovery Points go on. x = the hero on a copy with the points so far spent. A card that is done stays above, in green, and the next one shows below it.
+function pointRows(h, x, pts, left) {
+  const ic = k => window.CF && CF.ICONS[k] ? CF.svg(k) : '', cnt = k => pts.filter(p => p === k).length, nm = id => esc((C.ITEMS[id] || {}).name || id);
+  const row = (k, i, t, now, full) => [k, `<div class="et-r ${cnt(k) ? 'has' : ''}"><button type="button" class="et-go" data-add="${k}" ${left > 0 && !full ? '' : 'disabled'}><span class="ic">${ic(i)}</span><span class="tx"><b>${t}</b>${now}</span><span class="pl">+${cnt(k) || ''}</span></button>${cnt(k) ? `<button type="button" class="et-mi" data-sub="${k}" aria-label="Take a point back">−</button>` : ''}</div>`];
+  const sm = (a, b) => `<small>${a}${b ? ` <em>→ ${b}</em>` : ''}</small>`, gone = h.cooldown.filter(c => !x.cooldown.some(y => y.uid === c.uid)), cur = x.cooldown[0], was = cur && h.cooldown.find(c => c.uid === cur.uid), cd = c => esc(E.card(c).cdText || E.card(c).cd);
+  const cool = (gone.length > 2 ? `<small class="dn">✓ ${gone.length - 2} more done</small>` : '') + gone.slice(-2).map(c => `<small class="dn">✓ ${esc(E.card(c).name)} ${cd(c)}/${cd(c)}</small>`).join('') + (cur ? sm(`${esc(E.card(cur).name)} ${was ? was.paid : 0}/${cd(cur)}`, was && was.paid !== cur.paid ? `${cur.paid}/${cd(cur)}` : '') : sm(gone.length ? 'No card left in cooldown' : 'No card in cooldown'));
+  const exh = Object.keys(h.exhausted);
+  return [row('cooldown', 'COOLDOWN', 'Cooldown', cool, !cur), ...(exh.length ? exh.map(id => row('ready:' + id, 'READY', 'Ready: ' + nm(id), sm(`${h.exhausted[id]} to go`, cnt('ready:' + id) ? (x.exhausted[id] ? `${x.exhausted[id]} to go` : 'ready') : ''), !x.exhausted[id])) : [row('ready:', 'READY', 'Ready', sm('No exhausted item'), true)]), row('regen', 'HP', 'Regenerate', sm(`HP ${h.hp}/${h.maxHp}`, cnt('regen') ? `${x.hp}/${h.maxHp}` : ''), x.hp >= h.maxHp)];
+}
+// Which messages wait, show briefly or only go to the log. At an online table (two or more players) what waits for OK shows briefly, unless set otherwise there.
+const SHOW = [['attack', 'Your attack: dice and damage', 'ok'], ['defend', 'An attack on you: dice and damage', 'ok'], ['check', 'Your other checks', 'ok'], ['surprise', 'Surprise Check', 'ok'], ['dungeon', 'Dungeon card drawn', 'ok'], ['loot', 'Loot', 'ok'], ['monster', 'A monster appears', 'brief'], ['tile', 'A tile is revealed', 'brief'], ['die', 'Dungeon die', 'brief'], ['move', 'A monster moves, no attack', 'brief'], ['other', 'Anything else', 'brief'], ['start', 'Start of turn, nothing to choose', 'log']];
+const SHOW_OPTS = [['ok', 'Wait for OK'], ['brief', 'Show briefly'], ['log', 'Log only']];
+const onlineTable = () => !!(window.MP && MP.voteActive && MP.voteActive());
+function showMode(kind, set, online) { set = set || (G ? G.S.settings : {}); if (set.pauseSteps === false) return 'log'; if (online == null) online = onlineTable(); const d = (SHOW.find(x => x[0] === kind) || SHOW.find(x => x[0] === 'other'))[2], v = (set[online ? 'showOnline' : 'show'] || {})[kind]; return v || (online && d === 'ok' ? 'brief' : d); }
+let noteN = 0, BRIEF = null; const PAST = [];
+function pastAdd(title, body) { PAST.push({ title, body, when: G ? `Round ${G.S.round || 1}` : '' }); if (PAST.length > 30) PAST.shift(); const b = document.querySelector('#b-past'); if (b) b.hidden = false; const x = document.querySelector('#past-box'); if (x && x.__i === PAST.length - 2) pastOpen(); }
+// Look back: on this page only, so at an online table it stops nobody
+function pastOpen(i) {
+  let d = document.querySelector('#past-box'); if (!d) { d = document.createElement('div'); d.id = 'past-box'; d.setAttribute('data-mp-local', ''); d.setAttribute('role', 'dialog'); d.setAttribute('aria-label', 'Earlier messages'); document.body.appendChild(d); }
+  if (i == null) i = PAST.length - 1; const x = PAST[i]; d.__i = i;
+  d.innerHTML = `<div class="past-h"><b>${x ? esc(x.title) : 'No messages yet'}</b><span>${x ? `${esc(x.when)}${x.when ? ' · ' : ''}${PAST.length - i === 1 ? 'the last message' : `${PAST.length - i - 1} before the last`}` : ''}</span></div><div class="past-b">${x ? x.body : ''}</div><div class="past-f"><button class="btn" data-go="${i - 1}" ${i > 0 ? '' : 'disabled'}>‹ Earlier</button><button class="btn" data-go="${i + 1}" ${i < PAST.length - 1 ? '' : 'disabled'}>Later ›</button><button class="btn primary" data-go="x">Close</button></div>`;
+  d.querySelector('.past-b').scrollTop = 0; if (window.CF) try { CF.autofit(d, { grow: 1.6 }); } catch (e) { /* ignore */ }
+  d.onclick = e => { const b = e.target.closest('[data-go]'); if (!b) return; if (b.dataset.go === 'x') d.remove(); else pastOpen(+b.dataset.go); };
+}
+document.addEventListener('keydown', e => { const d = e.key === 'Escape' && document.querySelector('#past-box'); if (d) { e.stopImmediatePropagation(); d.remove(); } }, true);
+document.addEventListener('click', e => { if (e.target.closest && e.target.closest('#b-past')) pastOpen(); });
+function briefStop() { if (BRIEF) clearInterval(BRIEF.t); BRIEF = null; }
+function briefRun(el, ms, done) {   // it goes away by itself; the mouse on it (not online: others are waiting), Peek and the look-back window hold it
+  briefStop(); const B = BRIEF = { ms, left: ms, at: Date.now() };
+  B.t = setInterval(() => { const now = Date.now(), dt = now - B.at; B.at = now; const e = el(); if (!e) return; if (!onlineTable() && (e.matches(':hover') || document.querySelector('.modal-back.peeking, #past-box'))) return; B.left -= dt; if (B.left <= 0) { briefStop(); done(); const p = document.querySelector('#b-past'); if (p) { p.classList.remove('new'); void p.offsetWidth; p.classList.add('new'); } } }, 100);
+}
+const briefBar = () => BRIEF ? `<div class="pn-bar" style="animation-duration:${BRIEF.ms}ms;animation-delay:${Math.round(BRIEF.left - BRIEF.ms)}ms"></div>` : '';
+// One message: { kind, title, body, at (hexes), pane: beside its hex instead of a window, card }
+function noteShow(n) {
+  const mode = showMode(n.kind); pastAdd(n.title, n.body); if (G) render(); if (mode === 'log' || !G) return Promise.resolve();
+  const id = ++noteN, brief = mode === 'brief', txt = n.body.replace(/<svg[\s\S]*?<\/svg>|<[^>]+>/g, ' ').replace(/\s+/g, ' ').length, ms = window.__briefMs || Math.min(12000, Math.max(5000, 2500 + txt * 35)), less = '<button class="btn less" data-less type="button" data-tip="From now on this kind of message goes away by itself. Change it in Settings.">Show briefly from now on</button>';
+  const setBrief = () => { const S = G.S, k = onlineTable() ? 'showOnline' : 'show', st = store.get('settings') || {}; for (const o of [S.settings, st]) o[k] = Object.assign({}, o[k], { [n.kind]: 'brief' }); store.set('settings', st); E.log(S, 'warn', `Settings changed: ${(SHOW.find(x => x[0] === n.kind) || [])[1]} = show briefly`); };
+  return new Promise(resolve => {
+    const h = G.hero, at = n.at && n.at.length ? n.at : h && h.q != null ? [C.key(h.q, h.r)] : null;
+    if (n.pane && at) {
+      const end = () => { briefStop(); paneClose(); resolve(); };
+      const el = () => document.querySelector(`#hexmsg[data-note="${id}"]`); if (brief) briefRun(el, ms, end);
+      paneOpen({ head: esc(n.title), cls: 'note' + (/drawncard/.test(n.body) ? ' mon' : ''), note: id, about: at, clear: h && h.q != null ? [C.key(h.q, h.r)] : [], svg: n.at && n.at.length ? () => ringSvg(n.at[0]) : null, body: () => `<div class="note-body">${n.body}</div>${brief ? briefBar() : ''}`, btns: () => `<button class="btn pn-ok" data-ok>OK</button>${brief ? '' : less}`, on: q => { if (q('[data-less]')) setBrief(); else if (!q('[data-ok]')) return; end(); } });
+      if (el()) animateDice(el(), diceAnimMs()); return;
+    }
+    openModal(`${n.card ? '' : `<h2>${esc(n.title)}</h2>`}<div class="note-body">${n.body}</div>${brief ? '<div id="f-bar"></div>' : ''}<div class="foot">${brief ? '' : less.replace('class="btn less"', 'class="btn less" id="f-off"')}<button class="btn primary" id="f-ok">OK</button></div>`, m => {
+      m.parentElement.classList.add('fact-back'); m.dataset.note = id; m.dataset.title = n.title; if (n.card) focusAction(n.card, m);
+      if (/drawncard/.test(n.body) && window.CF) try { CF.autofit(m, { grow: 1.6 }); } catch (e) { /* ignore */ }
+      animateDice(m, diceAnimMs());
+      const end = () => { briefStop(); closeModal(); resolve(); }; m.querySelector('#f-ok').onclick = end; if (!brief) m.querySelector('#f-off').onclick = () => { setBrief(); end(); };
+      if (brief) { briefRun(() => m.isConnected ? m : null, ms, end); m.querySelector('#f-bar').innerHTML = briefBar(); }
+    });
+  });
+}
+// A yes or no question (or a few answers) beside the unit or hex it is about
+function askPane(title, text, opts, at, before) {
+  return new Promise(resolve => {
+    const hexOpts = opts.filter(o => o.hex), tiles = hexOpts.filter(o => /^tile:/.test(o.hex)), keys = hexOpts.filter(o => !/^tile:/.test(o.hex)), h = G.hero, yes = opts.length === 2 && !hexOpts.length;
+    const end = o => { if (o.disabled) return; paneClose(); UI.hover = null; resolve(o.value); }, hexesOf = id => { const c = E.tileCentre(G.S.tiles[id]); return C.LOCAL.map(l => C.key(c[0] + l[0], c[1] + l[1])); };
+    paneOpen({ head: fmt(title), cls: 'ask' + (opts.length > 3 ? ' wide' : ''), about: at, clear: h && h.q != null ? [C.key(h.q, h.r), ...C.neighbours([h.q, h.r]).map(x => C.key(...x))] : [],
+      svg: () => tiles.map(o => tileBadge(o.hex.slice(5), o.hex.slice(5), 'pick')).join('') + keys.map(o => `<g class="pn-hex" data-tile="${o.hex}">${ringSvg(o.hex)}</g>`).join('') + (hexOpts.length ? '' : ringSvg(at[at.length - 1])),
+      hex: k => { const o = keys.find(x => x.hex === k) || tiles.find(x => hexesOf(x.hex.slice(5)).includes(k)); if (o) end(o); },
+      body: () => `${factBox(before)}<p>${fmt(text)}</p>`, btns: () => opts.map((o, i) => `<button class="btn opt${yes && o.value && o.value !== 'no' ? ' pn-yes' : ''}" data-i="${i}" ${o.hex ? `data-tile="${o.hex.replace(/^tile:/, '')}"` : ''} ${o.disabled ? 'disabled' : ''}>${fmt(o.label)}${o.why ? ` <small>(${esc(o.why)})</small>` : ''}</button>`).join(''),
+      on: q => { const b = q('[data-i]'); if (b) end(opts[+b.dataset.i]); } });
+  });
+}
+let paneN = 0;
+const paneOpen = P => { UI.pane = Object.assign({ id: ++paneN }, P); render(); }, paneClose = () => { UI.pane = null; render(); };
+const ringSvg = k => { const [x, y] = C.toPixel(...C.unkey(k), HEX); return `<circle class="pn-ring" cx="${x}" cy="${y}" r="19"/>`; };
+const tilePoly = id => { const [cx, cy] = C.toPixel(...E.tileCentre(G.S.tiles[id]), HEX); return C.tileCorners(cx, cy, HEX).map(p => p.map(v => v.toFixed(1)).join(',')).join(' '); };
+const tileBadge = (id, lab, cls) => { const [x, y] = C.toPixel(...E.tileCentre(G.S.tiles[id]), HEX); return `<g class="pn-tile ${cls}" data-tile="${id}"><polygon points="${tilePoly(id)}"/><circle cx="${x}" cy="${y}" r="19"/><text x="${x}" y="${y + 9}" text-anchor="middle">${lab}</text></g>`; };
+function renderPane(P) {
+  const slot = root.querySelector('#banner-slot'), svg = root.querySelector('#svg'), S = G.S, old = slot.querySelector('#hexmsg'), top = old && MSG.key === 'pane' + P.id ? old.scrollTop : 0, fresh = MSG.key !== 'pane' + P.id;
+  if (fresh) { MSG.key = 'pane' + P.id; MSG.off = null; }
+  const others = Object.values(S.figs).filter(f => f.q != null && f.hp > 0).map(f => C.key(f.q, f.r));
+  slot.innerHTML = `<div class="hexmsg pn ${P.cls || ''}${fresh ? ' new' : ''}" id="hexmsg" role="dialog" ${P.note ? `data-note="${P.note}" data-title="${P.head}"` : ''} data-at="${esc(JSON.stringify([P.about, P.clear || [], others]))}"><div class="msg-h"><b>${P.head}</b><i aria-hidden="true" title="Drag to move">⠿</i></div>${P.body()}<div class="msg-b">${P.btns()}${midUndo() ? '<button class="btn msg-undo" id="b-undo">Undo</button>' : ''}</div></div>`;
+  const el = slot.firstChild; if (P.svg) svg.insertAdjacentHTML('beforeend', P.svg());
+  el.onclick = e => { const b = e.target.closest('button'); if (!b || b.disabled) return; if (b.id === 'b-undo') return undoNow(); P.on(q => e.target.closest(q)); };
+  el.onmouseover = e => { const b = e.target.closest('[data-tile]'), t = b && b.dataset.tile; svg.querySelectorAll('[data-tile]').forEach(x => x.classList.toggle('hot', x.dataset.tile === t)); }; el.onmouseleave = () => svg.querySelectorAll('.hot').forEach(x => x.classList.remove('hot'));
+  placeMsg(); el.scrollTop = top;
+}
 // ---------------------------------------------------------------- io for the engine
 const io = {
   confirmSetup: true,   // D867: place the hero, then confirm the start hex
@@ -16015,60 +16216,79 @@ const io = {
       html = dunFace(x.id) || `<h3>${esc(x.t)}${x.name ? ' – ' + esc(x.name) : ''}</h3>`;
     }
     if (G) render();
-    if (x.kind === 'dungeon' && pausesOn()) { (UI.held = UI.held || []).push({ html, title: x.name ? `${x.t} – ${x.name}` : x.t }); return Promise.resolve(); }   // D874: shown beside its explanation
-    return new Promise(resolve => openModal(`<h2>${title}</h2><div class="drawncard">${html}</div><div class="foot"><button class="btn primary" id="f-ok">OK</button></div>`, m => {
-      m.parentElement.classList.add('fact-back');
-      if (window.CF) try { CF.autofit(m, { grow: 1.6 }); } catch (e) {}
-      m.querySelector('#f-ok').onclick = () => { closeModal(); resolve(); };
-    }));
+    if (x.kind === 'dungeon' && pausesOn()) { (UI.held = UI.held || []).push({ id: x.id, t: x.t, name: x.name, html, title: x.name ? `${x.t} – ${x.name}` : x.t }); return Promise.resolve(); }   // D874: shown beside its explanation
+    if (x.kind === 'monster') return noteShow({ kind: 'monster', title: `${C.MONID[x.id].name} appears`, body: `<div class="drawncard">${html}</div>`, at: x.at ? [x.at] : null, pane: true });
+    return noteShow({ kind: x.kind === 'item' ? 'loot' : 'dungeon', title, body: `<div class="drawncard">${html}</div>` });
   },
   // D874: a held dungeon card whose explanation never came (a draw during setup, a cancelled card) is shown on its own, as before
+  dropHeld(c) { const L = UI.held || [], i = L.map(x => x.id === c.id && x.t === c.t && x.name === c.name).lastIndexOf(true); if (i >= 0) L.splice(i, 1); },   // the card the player did not choose
   hasHeld() { return !!(UI.held && UI.held.length); },
   flushHeld() {
     const held = UI.held || []; UI.held = [];
     if (!held.length) return Promise.resolve();
-    return new Promise(resolve => openModal(`<h2>Dungeon card${held.length > 1 ? 's' : ''} drawn</h2>${held.map(x => `<div class="drawncard">${x.html}</div>`).join('')}<div class="foot"><button class="btn primary" id="f-ok">OK</button></div>`, m => {
-      m.parentElement.classList.add('fact-back');
-      if (window.CF) try { CF.autofit(m, { grow: 1.6 }); } catch (e) {}
-      m.querySelector('#f-ok').onclick = () => { closeModal(); resolve(); };
-    }));
+    return noteShow({ kind: 'dungeon', title: `Dungeon card${held.length > 1 ? 's' : ''} drawn`, body: held.map(x => `<div class="drawncard">${x.html}</div>`).join('') });
   },
   // D209 pause: one card per event; OK (or Enter/Space) to go on. Bots never call this.
   fact(title, lines, extra) {
-    const card = extra && extra.card, held = (UI.held || []).length ? UI.held : null;
-    if (!pausesOn() || (!lines.length && !card && !held)) return Promise.resolve();
+    extra = extra || {}; const card = extra.card, held = (UI.held || []).length ? UI.held : null, auto = extra.auto;
+    if (!lines.length && !card && !held && !auto) return Promise.resolve();
     UI.held = [];
-    render();
     if (card) lines = lines.filter(l => !(l.data && l.data.dice) && l.type !== 'announce'); // the card shows the roll
-    return new Promise(resolve => {
-      openModal(`${held ? `<h2>Dungeon card${held.length > 1 ? 's' : ''}: ${held.map(x => esc(x.title)).join(', ')}</h2>` : ''}${beside(held && held.map(x => `<div class="drawncard">${x.html}</div>`).join(''), `${card ? checkCardHTML(card) : held ? '' : `<h2>${esc(title)}</h2>`}${factBox(lines)}`)}
-        <div class="foot"><button class="btn" id="f-off" data-tip="Stop pausing after each step (switch back on in Settings)">Stop pausing</button><button class="btn primary" id="f-ok">OK</button></div>`, m => {
-        m.parentElement.classList.add('fact-back'); if (card) focusAction(card, m);
-        if (held && window.CF) try { CF.autofit(m, { grow: 1.6 }); } catch (e) {}
-        animateDice(m, diceAnimMs());
-        m.querySelector('#f-ok').onclick = () => { closeModal(); resolve(); };
-        m.querySelector('#f-off').onclick = () => { G.S.settings.pauseSteps = false; const st = store.get('settings') || {}; st.pauseSteps = false; store.set('settings', st); E.log(G.S, 'warn', 'Settings changed: pauseSteps=false'); closeModal(); resolve(); };
-      });
-    });
+    const head = held ? `Dungeon card${held.length > 1 ? 's' : ''}: ${held.map(x => x.title).join(', ')}` : title;
+    return noteShow({ kind: extra.kind || 'other', title: head, at: extra.at, pane: !card && !held, card,
+      body: beside(held && held.map(x => `<div class="drawncard">${x.html}</div>`).join(''), `${card ? checkCardHTML(card) : ''}${factBox(lines)}${auto ? `<div class="pn-auto">${auto.map(a => `<span>${esc(a)}</span>`).join('')}</div>` : ''}`) });
   },
   ask(title, text, opts, extra) {
-    const before = (G && pausesOn()) ? G.takeBeat() : [];
+    extra = extra || {};
+    const before = (G && pausesOn()) ? G.takeBeat() : [], card = extra.card || extra.frame || null, faces = opts.map(choiceFace), anyFace = faces.some(Boolean);
+    const held = (UI.held || []).length && !opts.some(o => o.dun) ? UI.held : null;   // D874: a question asked while a drawn dungeon card waits shows the card beside it (it stays held for its explanation)
+    const same = !held && !anyFace && !extra.pic && Object.values(C.CARDS).find(c => c.name === title);   // a question a card asks shows that card (Jason, 1 Jan)
+    const show = (extra.show || []).concat(same ? [{ card: same.id }] : []), at = extra.at || (extra.frame && extra.frame.at);
+    if (before.length) pastAdd(title, factBox(before));
+    if (G && G.S.status === 'playing' && at && at.length && !held && !anyFace && !show.length && !extra.card) return askPane(title.replace(/^\(\w+\) /, ''), extra.frame ? extra.frame.text : text, opts, at, before);
     return new Promise(resolve => {
-      const hasCards = opts.some(o => o.card);
-      const card = (extra && (extra.card || extra.frame)) || null;
       const barRoll = !!(card && card.kind !== 'decision' && card.odds && opts.some(o => o.value === 'roll'));   // D894: the odds bar is the Roll button
-      const held = (UI.held || []).length ? UI.held : null;   // D874: a question asked while a drawn dungeon card waits shows the card beside it (it stays held for its explanation)
-      openModal(`${card ? '' : `<h2>${esc(title)}</h2>`}${beside(held && held.map(x => `<div class="drawncard">${x.html}</div>`).join(''), `${factBox(card ? before.filter(l => l.type !== 'announce') : before)}${card ? checkCardHTML(card, { barButton: barRoll }) : `${extra && extra.pic && artOf('', extra.pic) ? `<div class="modalart">${artStripHTML(artOf('', extra.pic))}</div>` : ''}<p>${fmt(text)}</p>`}`)}
-        ${hasCards ? `<div class="cards">${opts.filter(o => o.card).map(o => cardHTML(C.CARDS[o.card], { cls: 'mini' })).join('')}</div>` : ''}
-        ${opts.some(o => o.dcard && dunFace(o.dcard)) ? `<div class="cardopts">${opts.map((o, i) => `<button class="opt copt" data-i="${i}" ${o.disabled ? 'disabled' : ''}>${dunFace(o.dcard)}<span>${fmt(o.label)}</span></button>`).join('')}</div><div class="opts" style="display:none">` : (barRoll ? '<div class="opts ccopts">' : '<div class="opts">')}${opts.map((o, i) => barRoll && o.value === 'roll' ? `<button class="opt cc-rollbar" data-i="${i}" aria-label="Roll"><span class="cc-rolllab">Roll</span>${stackBar(card)}</button>` : `<button class="opt" data-i="${i}" ${o.item ? `data-item="${o.item}"` : ''} ${o.disabled ? 'disabled' : ''}${o.why ? ` data-tip="${esc(o.why)}"` : ''}>${fmt(o.label)}${o.why ? ` <small class="why">(${esc(o.why)})</small>` : ''}</button>`).join('')}</div>${extra && extra.footnote ? `<p class="footnote"><b>${esc(extra.footnote)}</b></p>` : ''}`, m => {
+      const side = held ? held.map(x => `<div class="drawncard">${x.html}</div>`).join('') : !anyFace && show.length ? show.map(x => `<div class="drawncard">${choiceFace(x)}</div>`).join('') : '';
+      const nF = faces.filter(Boolean).length + (anyFace ? show.length : 0), wide = opts.some(o => o.dun || o.dcard), items = opts.some(o => o.item), cu = items ? Math.max(4.1, Math.min(5.2, ((innerWidth * .92 - 60) / nF - 34) / 64)) : Math.max(wide ? 3.4 : 4.1, Math.min(wide ? 5.2 : 4.6, ((innerWidth * .92 - 60) / nF - 34) / (wide ? 89 : 64), innerHeight * (card ? .36 : .5) / (wide ? 64 : 89)));
+      const bt = (o, i, f) => `<button class="opt${f ? ' copt' : ''}" data-i="${i}" ${o.item && !f ? `data-item="${o.item}"` : ''} ${o.disabled ? 'disabled' : ''}${o.why ? ` data-tip="${esc(o.why)}"` : ''}>${f || ''}${f ? '<span>' : ''}${fmt(o.label)}${f ? '</span>' : ''}${o.why ? ` <small class="why">(${esc(o.why)})</small>` : ''}</button>`;
+      openModal(`${card ? '' : `<h2>${esc(title)}</h2>`}${beside(side, `${factBox(card ? before.filter(l => l.type !== 'announce') : before)}${card ? checkCardHTML(card, { barButton: barRoll }) : `${extra.pic && artOf('', extra.pic) ? `<div class="modalart">${artStripHTML(artOf('', extra.pic))}</div>` : ''}<p>${fmt(text)}</p>`}`)}
+        ${anyFace ? `<div class="cardopts" style="--cu:${cu.toFixed(2)}px">${opts.map((o, i) => faces[i] ? bt(o, i, faces[i]) : '').join('')}${show.map(x => `<div class="copt off">${choiceFace(x)}<span>${esc(x.note || '')}</span></div>`).join('')}</div>` : ''}
+        <div class="opts${barRoll ? ' ccopts' : ''}">${opts.map((o, i) => faces[i] ? '' : barRoll && o.value === 'roll' ? `<button class="opt cc-rollbar" data-i="${i}" aria-label="Roll"><span class="cc-rolllab">Roll</span>${stackBar(card)}</button>` : bt(o, i)).join('')}</div>${extra.footnote ? `<p class="footnote"><b>${esc(extra.footnote)}</b></p>` : ''}`, m => {
         if (card) focusAction(card, m);
-        if ((held || m.querySelector('.cardopts')) && window.CF) try { CF.autofit(m, { grow: 1.6 }); } catch (e) {}
+        if ((side || anyFace) && window.CF) try { CF.autofit(m, { grow: items ? 1 : 1.6 }); } catch (e) {}
         m.querySelectorAll('[data-i]').forEach(b => {
           const o = opts[+b.dataset.i];
           b.onclick = () => { closeModal(); UI.hover = null; resolve(o.value); };
           if (o.hex) { b.onmouseenter = () => { UI.hover = o.hex; renderBoard(); }; b.onmouseleave = () => { UI.hover = null; renderBoard(); }; }
         });
-      });
+      }, anyFace ? 'faces' : '');
+    });
+  },
+  // D1113: delay tiles. The boxes and the tiles themselves switch it
+  delayTiles(h, ids) {
+    return new Promise(resolve => {
+      const S = G.S, name = Object.fromEntries(ids.map((id, i) => [id, 'ABCDEF'[i]])), held = new Set(), list = a => a.map(id => name[id]).join(' and '), one = ids.length === 1;
+      const hexes = id => { const c = E.tileCentre(S.tiles[id]); return C.LOCAL.map(l => C.key(c[0] + l[0], c[1] + l[1])); }, max = h.tokens.explore;
+      const tog = id => { if (held.has(id)) held.delete(id); else if (held.size < max) held.add(id); renderBoard(); };
+      paneOpen({ head: `Reveal tile${one ? '' : 's'} ${list(ids)}`, cls: 'wide', about: ids.flatMap(hexes), clear: [C.key(h.q, h.r)],
+        svg: () => ids.map(id => tileBadge(id, name[id], held.has(id) ? 'held' : 'no')).join(''), hex: k => { const id = ids.find(x => hexes(x).includes(k)); if (id) tog(id); },
+        body: () => `<p>Keep a tile hidden for 1 Explore token. It is revealed at the start of your next turn if you are still here.</p><div class="pn-boxes">${ids.map(id => { const d = held.has(id); return `<button type="button" class="pn-box ${d ? 'yes' : 'no'}" role="checkbox" aria-checked="${d}" data-tog="${id}" data-tile="${id}" ${!d && held.size >= max ? 'disabled' : ''}><span class="mk">${d ? '✓' : '✕'}</span><span>${d ? 'Delay' : "Don't delay"} <b>Tile ${name[id]}</b></span></button>`; }).join('')}</div><p class="pn-left">Explore tokens: <b>${max - held.size}</b> of ${max} left</p>`,
+        btns: () => { const show = ids.filter(id => !held.has(id)); return `<button class="btn pn-ok" data-ok>${show.length ? `Reveal ${list(show)}${held.size ? `, delay ${list([...held])}` : ''}` : `Delay ${list(ids)}`}</button>`; },
+        on: q => { const b = q('[data-tog]'); if (b) tog(b.dataset.tog); else if (q('[data-ok]')) { paneClose(); resolve([...held]); } } });
+    });
+  },
+  // D1113: Recovery Points, one window: the start of the turn, points gained during it, readying an item. Gives back where each point goes.
+  points(h, o) {
+    return new Promise(resolve => {
+      const pts = []; let sure = false; const only = k => !o.only || k.startsWith(o.only);
+      const sim = () => { const S2 = JSON.parse(JSON.stringify(Object.assign({}, G.S, { log: [], flow: null }))), x = S2.figs[h.id]; for (const p of pts) E.spendPoint(S2, x, p); return x; };
+      const left = () => o.n - pts.length, fits = () => { const x = sim(); return o.only ? Object.keys(x.exhausted).length : E.canSpend(x); };
+      const hk = C.key(h.q, h.r), done = () => { paneClose(); resolve(pts); };
+      paneOpen({ head: o.only ? 'Ready an item' : o.auto ? 'Start of your turn' : `Spend ${o.n} Recovery Point${o.n > 1 ? 's' : ''}`, cls: 'wide', about: [hk], clear: C.neighbours(C.unkey(hk)).map(x => C.key(...x)),
+        body: () => { const l = left(); if (sure) return `<p class="pn-sure"><b>Are you sure?</b><br>${l} Recovery Point${l > 1 ? 's' : ''} left to place. ${l > 1 ? 'They are' : 'It is'} lost if you go on.</p>`;
+          return `${o.auto ? `<div class="pn-auto"><b>Done for you, 1 point each</b>${o.auto.map(a => `<span>${esc(a)}</span>`).join('')}</div>` : ''}<div class="et-pts">${l ? `<b class="et-left">${l}</b> ${o.only ? 'exhaust token to remove' : `point${l > 1 ? 's' : ''} to place`}` : 'All points placed'}</div><div class="pn-rows slim">${pointRows(h, sim(), pts, l).filter(x => only(x[0])).map(x => x[1]).join('')}</div>`; },
+        btns: () => sure ? '<button class="btn pn-ok" data-back>Go back</button><button class="btn msg-undo" data-lose>Lose and go on</button>' : '<button class="btn pn-ok" data-ok>Done</button>',
+        on: q => { let b; if ((b = q('[data-add]'))) pts.push(b.dataset.add); else if ((b = q('[data-sub]'))) pts.splice(pts.lastIndexOf(b.dataset.sub), 1); else if (q('[data-back]')) sure = false; else if (q('[data-lose]')) return done(); else if (q('[data-ok]')) { if (left() <= 0 || !fits()) return done(); sure = true; } else return; renderBoard(); } });
     });
   },
   pickCards(title, text, uids, min, max, o) {
@@ -16084,6 +16304,41 @@ const io = {
           m.querySelector('#pc-cancel').onclick = () => { closeModal(); resolve(null); };
           m.querySelector('#pc-ok').onclick = () => { closeModal(); resolve([...chosen]); };
         });
+      };
+      draw();
+    });
+  },
+  // D1112 (Jason, 1 Jan): one window for the unused cards at the end of the turn: keep, recover or discard each, place the points, draw. It takes the place of the hand; the board stays in view.
+  endTurn(h, o) {
+    return new Promise(resolve => {
+      const st = { pitch: [], points: [], toss: [], sure: false };
+      const sim = () => { const S2 = JSON.parse(JSON.stringify(Object.assign({}, G.S, { log: [], flow: null }))), x = S2.figs[h.id]; for (const p of st.points) E.spendPoint(S2, x, p); return x; };
+      const draw = () => {
+        const x = sim(), left = st.pitch.length - st.points.length, kept = h.hand.length - st.pitch.length - st.toss.length, drawN = Math.max(0, h.handSize - kept), n = h.hand.length, ts = +getComputedStyle(document.documentElement).getPropertyValue('--ts') || 1;
+        const vw = document.documentElement.clientWidth, sideW = vw < 1500 ? 350 : 430, slim = innerHeight < 850 && o.recover || Object.keys(h.exhausted).length > 2;   // several exhausted items: one line each
+        const room = vw - (panelLocked() ? root.querySelector('#rail').offsetWidth : 0) - sideW - 110, tight = (room - 12 * n) / n < 172 * ts, hu = Math.max(2.2, Math.min(4, (room - 12 * n) / n / 64, (innerHeight * (innerHeight < 850 ? .6 : .56) - 200 * ts) / 89));
+        const face = c => { const on = st.pitch.includes(c.uid) ? 'rec' : st.toss.includes(c.uid) ? 'dis' : '';
+          return `<div class="et-c ${on}" data-u="${c.uid}"><div class="pcard" data-card="${c.id}">${faceHTML(E.card(c))}${on ? `<span class="et-tag">${on === 'rec' ? '+1 Recovery Point' : 'Discard'}</span>` : ''}</div><div class="et-seg" role="group" aria-label="${esc(E.card(c).name)}">${[['', 'Keep'], ['rec', 'Recover'], ['dis', 'Discard']].filter(z => o.recover || z[0] !== 'rec').map(([k, t]) => `<button type="button" data-set="${k}" aria-pressed="${on === k}" class="${on === k ? 'on ' + k : ''}">${t}</button>`).join('')}</div></div>`; };
+        const rows = pointRows(h, x, st.points, left).map(z => z[1]);
+        const pts = st.pitch.length ? (left ? `<b class="et-left">${left}</b> point${left > 1 ? 's' : ''} to place` : 'All points placed') : 'Choose Recover under a card to get 1 point', them = left > 1 ? 'them' : 'it', fits = x.cooldown.length || Object.keys(x.exhausted).length || x.hp < h.maxHp;
+        openModal(`<div class="et-top"><h2>End of turn: your unused cards</h2><span>${o.recover ? 'Keep a card, turn it into 1 Recovery Point, or discard it. Then you draw back up.' : 'Keep a card or discard it. Then you draw back up.'}</span></div>
+          <div class="et-mid${slim ? ' slim' : ''}${tight ? ' tight' : ''}" style="--side:${sideW}px"><div class="et-cards" style="--hu:${hu}px">${h.hand.map(face).join('')}</div><div class="et-side">${o.recover ? `<div class="et-pts">${pts}</div>${rows.join('')}` : ''}<div class="et-sum"><span>Hand size <b>${h.handSize}</b></span><span>Keep <b>${kept}</b></span><span class="big">Draw <b>${drawN}</b></span></div></div></div>
+          <div class="et-foot">${G.undo.length ? '<button class="btn msg-undo" id="et-undo" type="button">Undo End turn</button>' : ''}<button class="btn primary" id="et-ok" type="button">${st.pitch.length + st.toss.length ? 'Done' : 'Keep all'}: draw ${drawN}</button></div>
+          ${st.sure ? `<div class="et-sure" role="alertdialog" aria-label="Are you sure?"><div><h2>Are you sure?</h2><p>You have <b>${left}</b> Recovery Point${left > 1 ? 's' : ''} left to place. ${left > 1 ? 'They are' : 'It is'} lost when you draw.${fits ? '' : ' There is nothing left to spend ' + them + ' on: you could keep ' + (left > 1 ? 'those cards' : 'that card') + ' instead.'}</p><div class="et-foot"><button class="btn primary" id="et-back" type="button">${fits ? `Go back and place ${them}` : 'Go back'}</button><button class="btn msg-undo" id="et-lose" type="button">Lose ${them} and draw ${drawN}</button></div></div></div>` : ''}`, m => {
+          modalEl.classList.add('side', 'endturn');
+          if (window.CF) try { CF.autofit(m, { grow: 1.6 }); } catch (e) { /* ignore */ }
+          const done = () => { closeModal(); resolve({ pitch: st.pitch, points: st.points, toss: st.toss }); };
+          m.onclick = e => { const q = z => e.target.closest(z); let b;
+            if ((b = q('#et-undo'))) return undoNow();
+            if (q('#et-lose')) return done();
+            if (q('#et-ok')) { if (left <= 0) return done(); st.sure = true; }
+            else if (q('#et-back')) st.sure = false;
+            else if ((b = q('[data-set]'))) { const u = h.hand.find(c => String(c.uid) === b.closest('[data-u]').dataset.u).uid, k = b.dataset.set; st.pitch = st.pitch.filter(z => z !== u); st.toss = st.toss.filter(z => z !== u); if (k === 'rec') st.pitch.push(u); if (k === 'dis') st.toss.push(u); st.points.length = Math.min(st.points.length, st.pitch.length); }
+            else if ((b = q('[data-add]'))) st.points.push(b.dataset.add);
+            else if ((b = q('[data-sub]'))) st.points.splice(st.points.lastIndexOf(b.dataset.sub), 1);
+            else return; draw(); };
+        });
+        if (st.sure) modalEl.querySelector('#et-back').focus(); else modalEl.querySelector('#et-ok').focus();
       };
       draw();
     });
@@ -16190,7 +16445,7 @@ function renderStatus() {
 function hexPoly(cx, cy, s) { const p = []; for (let i = 0; i < 6; i++) { const a = Math.PI / 180 * (60 * i); p.push((cx + s * Math.cos(a)).toFixed(1) + ',' + (cy + s * Math.sin(a)).toFixed(1)); } return p.join(' '); }
 function setupBoard() {
   const wrap = root.querySelector('#board');
-  wrap.innerHTML = `<svg id="svg" aria-label="Dungeon board"></svg><div class="zoom"><button class="btn" id="z-in" aria-label="Zoom in">+</button><button class="btn" id="z-out" aria-label="Zoom out">−</button><button class="btn" id="z-fit" aria-label="Fit to window" data-tip="Fit to window: reset the zoom and show the whole board">Fit</button></div><div class="legend" id="legend"></div><div id="banner-slot"></div>`;
+  wrap.innerHTML = `<svg id="svg" aria-label="Dungeon board"></svg><div class="zoom"><button class="btn" id="z-in" aria-label="Zoom in">+</button><button class="btn" id="z-out" aria-label="Zoom out">−</button><button class="btn" id="z-fit" aria-label="Fit to window" data-tip="Fit to window: reset the zoom and show the whole board">Fit</button></div><button class="btn" id="b-past" type="button" hidden data-tip="See the last messages again">↺ Last message</button><div class="legend" id="legend"></div><div id="banner-slot"></div>`;
   const svg = wrap.querySelector('#svg');
   let drag = null;
   svg.addEventListener('pointerdown', e => { drag = { x: e.clientX, y: e.clientY, moved: false, v: Object.assign({}, UI.view) }; svg.setPointerCapture(e.pointerId); });
@@ -16217,7 +16472,7 @@ function setupBoard() {
   wrap.querySelector('#z-fit').onclick = () => fitToWindow();
 }
 function zoom(f) { UI.moved = true; const v = UI.view; const cx = v.x + v.w / 2, cy = v.y + v.h / 2; v.w *= f; v.h *= f; v.x = cx - v.w / 2; v.y = cy - v.h / 2; applyView(); }
-function applyView() { const svg = root.querySelector('#svg'); const v = UI.view; svg.setAttribute('viewBox', `${v.x} ${v.y} ${v.w} ${v.h}`); }
+function applyView() { const svg = root.querySelector('#svg'); const v = UI.view; svg.setAttribute('viewBox', `${v.x} ${v.y} ${v.w} ${v.h}`); placeMsg(); }
 function fitView() {
   const S = G.S; let minx = 1e9, miny = 1e9, maxx = -1e9, maxy = -1e9;
   const near = Object.values(S.tiles).filter(t => t.revealed || Object.values(S.tiles).some(u => u.revealed && C.dist([u.tq, u.tr], [t.tq, t.tr]) <= 1));
@@ -16240,6 +16495,7 @@ async function boardClick(e, kk) {
   if (!G || (modalEl && modalEl.classList.contains('side'))) return; // a frame is up: the board only pans and zooms
   if (!kk && window.MP && MP.localBlocked && MP.localBlocked()) return;   // D915: online, not this player's turn
   const k = kk || boardHit(e), S = G.S;
+  if (UI.pane) { if (UI.pane.hex) UI.pane.hex(k); return; }
   if (UI.pickHex) { if (UI.pickHex.keys.has(k)) UI.pickHex.resolve(k); return; }
   if (UI.busy) { const f = E.occupant(S, ...C.unkey(k)); if (f) { UI.inspect = f.id; renderRail(); } return; }
   const p = S.pending;
@@ -16252,7 +16508,7 @@ async function boardClick(e, kk) {
       if (canLoot) opts.push({ label: `Loot (${E.LOOT_COST} Move)`, value: 'loot' });
       opts.push({ label: 'Move onto it', value: 'move' }, { label: 'Cancel', value: 'no' });
       const dist = C.dist(C.unkey(k), [G.hero.q, G.hero.r]);
-      const v = await io.ask('Loot or Move?', canLoot ? `Loot the ${what} (${E.LOOT_COST} Move) or move onto its hex?` : (dist <= 1 && p.points < E.LOOT_COST ? `You have ${p.points} Move left: looting the ${what} needs ${E.LOOT_COST} Movement. Move onto its hex instead?` : `Move onto the ${what}'s hex? (You can loot from an adjacent hex or the hex itself with ${E.LOOT_COST} Move.)`), opts);
+      const v = await io.ask('Loot or Move?', canLoot ? `Loot the ${what} (${E.LOOT_COST} Move) or move onto its hex?` : (dist <= 1 && p.points < E.LOOT_COST ? `You have ${p.points} Move left: looting the ${what} needs ${E.LOOT_COST} Movement. Move onto its hex instead?` : `Move onto the ${what}'s hex? (You can loot from an adjacent hex or the hex itself with ${E.LOOT_COST} Move.)`), opts, { at: [k] });
       if (v === 'loot') busy(() => G.lootCorpse(k)); else if (v === 'move') busy(() => G.moveTo(k));
       return;
     }
@@ -16261,7 +16517,7 @@ async function boardClick(e, kk) {
     const acts = G.interactables().features.filter(a => a.hex === k && a.key !== 'leave');
     const canMove = k in E.reach(S, G.hero, p.points, { jump: p.jump, incorporeal: p.incorporeal, through: p.through }).ends && k !== C.key(G.hero.q, G.hero.r);
     if (acts.length) {
-      const v = await io.ask('Use it?', 'Choose what to do here.', acts.map(a => ({ label: a.label, value: a.key, disabled: a.disabled, why: a.why })).concat(canMove ? [{ label: 'Move onto it', value: 'move' }] : [], [{ label: 'Cancel', value: 'no' }]));
+      const v = await io.ask('Use it?', 'Choose what to do here.', acts.map(a => ({ label: a.label, value: a.key, disabled: a.disabled, why: a.why })).concat(canMove ? [{ label: 'Move onto it', value: 'move' }] : [], [{ label: 'Cancel', value: 'no' }]), { at: [k] });
       if (v === 'move') busy(() => G.moveTo(k)); else if (v !== 'no') busy(() => G.useFeature(v));
       return;
     }
@@ -16519,19 +16775,77 @@ function renderBoard() {
   svg.innerHTML = out.join('');
   // legend and banner
   root.querySelector('#legend').innerHTML = `<span><b style="color:#e0543e">●</b> Threat</span><span><b style="color:#d6a740">■</b> Dungeon token (last roll)</span><span>Red numbers: spawn hexes</span><span><b style="color:#a0663a">▬</b> Door</span><span>⚷ key · $ cache · ♥ spring</span><span>Hover anything for details</span>${S.darkUntil ? '<span><b>Darkness:</b> sight 3</span>' : ''}`;
-  const slot = root.querySelector('#banner-slot');
-  let b = '';
-  if (UI.pickHex) b = `<div class="banner"><span class="grow">${esc(UI.pickHex.title)}: click a blue hex.</span>${UI.pickHex.allowSkip ? `<button class="btn small${UI.pickHex.skipLabel !== 'Skip' ? ' primary' : ''}" id="b-skip">${esc(UI.pickHex.skipLabel)}</button>` : ''}</div>`;
-  else if (pend && !UI.busy && pend.type === 'move') b = `<div class="banner"><span class="grow">${esc(pend.source)}: ${pend.points} Move left${pend.jump ? ' (Jump)' : ''}${pend.noOA ? ', no Opportunity Attacks' : ''}. Click a green hex (numbers show the cost)${(G.interactables().doors.length || G.interactables().corpses.length) ? `; click a gold-ringed door (1 Move) or corpse or cache (${E.LOOT_COST} Move) to open or loot it; you can loot the hex you stand on` : ''}.</span>${G.interactables().features.map(a => `<button class="btn small" data-feat="${a.key}"${a.disabled ? ` aria-disabled="true" style="opacity:.55" data-tip="${esc(a.why)}"` : ''}>${esc(a.label)}${a.disabled ? ' ✕' : ''}</button>`).join(' ')}${G.canPitchMidMove() ? '<button class="btn small" id="b-pitchmove">Pitch a card: +2 Move</button>' : ''}<button class="btn small" id="b-done">Done moving</button></div>`;
-  else if (pend && !UI.busy && pend.type === 'attack') b = `<div class="banner"><span class="grow">${esc(pend.label)}: click a red-ringed target${targets.size ? '' : ' (none in range)'}.</span><button class="btn small" id="b-done">Skip attack</button></div>`;
-  else if (intent) { const hf = S.figs[UI.hoverFig]; b = `<div class="banner"><span class="grow">${esc(hf.mname)}: up to ${intent.move} Move${intent.target ? (intent.canAttack ? `, can attack ${esc(intent.target.name || 'you')} this turn` : `, can't reach ${esc(intent.target.name || 'you')} this turn`) : ', no target in range'}.</span></div>`; }
-  slot.innerHTML = b;
-  const sk = slot.querySelector('#b-skip'); if (sk) sk.onclick = () => UI.pickHex.resolve(null);
-  const dn = slot.querySelector('#b-done'); if (dn) dn.onclick = () => busy(() => G.skipStep());
-  slot.querySelectorAll('[data-feat]').forEach(el => { el.onclick = () => busy(() => G.useFeature(el.dataset.feat)); });
-  const pm = slot.querySelector('#b-pitchmove'); if (pm) pm.onclick = () => busy(async () => { const u = await io.pickCards('Pitch for Move', 'Pick a card to pitch: +2 Move added to what you have left (D789).', G.hero.hand.map(c => c.uid), 1, 1, { okLabel: 'Pitch' }); if (u && u.length) await G.pitchMidMove(u[0]); });
+  renderMsg(pend, targets, intent);
 }
 
+// ---------------------------------------------------------------- the message pane beside the hexes (Jason, 1 Jan, D1112)
+// It replaces the bar along the top of the board. What it must keep clear of travels in data-at, so a joined page places it for its own window and zoom.
+const MSG = { key: '', off: null, drag: null };
+function msgText(t) {   // the engine's one-line titles, split into a heading and what to do
+  let m;
+  if ((m = /^Set up: place (.*) on any/.exec(t))) return [`Place ${m[1]}`, 'Click any blue hex on the start tile.'];
+  if ((m = /^Set up: (.*) starts here/.exec(t))) return [`Place ${m[1]}`, 'Start here, or click another blue hex.'];
+  if ((m = /^Follow Up (\d+)/.exec(t))) return [`Follow Up ${m[1]}`, 'Click a blue hex to step after your target, or stay where you are.'];
+  t = t.replace(/ \((?:Skip|optional)[^)]*\)/, '');
+  if ((m = /^(.*?): (.*)$/.exec(t))) return [m[1], cap(m[2]) + (/[?.!]$/.test(m[2]) ? '' : '.') + ' Click a blue hex.'];
+  return [t, 'Click a blue hex.'];
+}
+function renderMsg(pend, targets, intent) {
+  if (UI.pane) return renderPane(UI.pane);
+  const S = G.S, slot = root.querySelector('#banner-slot'), h = G.hero, key = f => C.key(f.q, f.r), on = f => f && f.q != null, near = k => C.neighbours(C.unkey(k)).map(x => C.key(...x));
+  const foeAt = k => { const f = E.occupant(S, ...C.unkey(k)); return f && f.side === 'monster' && f.hp > 0; };
+  let head, body, btns = '', about = [], clear = on(h) ? [key(h)] : [], info = false, fight = false;
+  if (UI.pickHex) { [head, body] = msgText(UI.pickHex.title).map(esc); about = [...UI.pickHex.keys]; fight = about.some(foeAt); if (UI.pickHex.allowSkip) btns = `<button class="btn" id="b-skip">${esc(UI.pickHex.skipLabel)}</button>`; }
+  else if (pend && !UI.busy && pend.type === 'move') {
+    const ia = G.interactables(); about = Object.keys(E.reach(S, h, pend.points, { jump: pend.jump, incorporeal: pend.incorporeal, through: pend.through }).ends); head = `${esc(pend.source)}: ${pend.points} Move left`;
+    body = `Click a green hex. Its number is the cost.${pend.jump ? '<br>Jump: you pass over what is in the way.' : ''}${pend.noOA ? '<br>No Opportunity Attacks.' : ''}${ia.doors.length ? '<br>Door with a gold ring: open it for 1 Move.' : ''}${ia.corpses.length ? `<br>Corpse or cache with a gold ring: loot it for ${E.LOOT_COST} Move, also on your own hex.` : ''}`;
+    btns = ia.features.map(a => `<button class="btn" data-feat="${a.key}"${a.disabled ? ` aria-disabled="true" style="opacity:.55" data-tip="${esc(a.why)}"` : ''}>${esc(a.label)}${a.disabled ? ' ✕' : ''}</button>`).join('') + (G.canPitchMidMove() ? '<button class="btn" id="b-pitchmove">Pitch a card: +2 Move</button>' : '') + '<button class="btn" id="b-done">Done moving</button>';
+  } else if (pend && !UI.busy && pend.type === 'attack') { head = esc(pend.label); body = targets.size ? 'Click a target with a red ring.' : 'No target in range.'; about = [...targets].map(id => key(S.figs[id])); fight = true; btns = '<button class="btn" id="b-done">Skip attack</button>'; }
+  else if (intent) { const hf = S.figs[UI.hoverFig], tn = intent.target && esc(intent.target.name || 'you'); info = true; head = esc(hf.mname); body = `Up to ${intent.move} Move.<br>${tn ? (intent.canAttack ? `Can attack ${tn} this turn.` : `Can't reach ${tn} this turn.`) : 'No target in range.'}`; about = [key(hf)]; }
+  if (!head) { slot.innerHTML = ''; MSG.key = ''; MSG.off = null; return; }
+  if (!about.length) about = clear.slice();
+  if (fight) clear = [...new Set([...clear, ...clear.flatMap(near), ...about.flatMap(near)])];   // Jason: never over your unit, nor the hexes around the attacker and the possible targets
+  const others = Object.values(S.figs).filter(f => on(f) && f.hp > 0).map(key).concat(intent ? Object.keys(intent.moveHexes) : []);
+  if (!info && midUndo()) btns += '<button class="btn msg-undo" id="b-undo">Undo</button>';
+  const at = esc(JSON.stringify([about, clear, others])), nk = head.replace(/\d+ Move left/, '') + (info ? '' : S.turnCount), fresh = !info && nk !== MSG.key; if (nk !== MSG.key) { MSG.key = nk; MSG.off = null; }
+  slot.innerHTML = `<div class="hexmsg${info ? ' info' : ''}${fresh ? ' new' : ''}" id="hexmsg" data-at="${at}"><div class="msg-h"><b>${head}</b>${info ? '' : '<i aria-hidden="true" title="Drag to move">⠿</i>'}</div><p>${body}</p>${btns ? `<div class="msg-b">${btns}</div>` : ''}</div>`;
+  placeMsg();
+  const q = (id, fn) => { const e = slot.querySelector(id); if (e) e.onclick = fn; };
+  q('#b-skip', () => UI.pickHex.resolve(null)); q('#b-done', () => busy(() => G.skipStep())); q('#b-undo', undoNow);
+  slot.querySelectorAll('[data-feat]').forEach(el => { el.onclick = () => busy(() => G.useFeature(el.dataset.feat)); });
+  q('#b-pitchmove', () => busy(async () => { const u = await io.pickCards('Pitch for Move', 'Pick a card to pitch: +2 Move added to what you have left (D789).', G.hero.hand.map(c => c.uid), 1, 1, { okLabel: 'Pitch' }); if (u && u.length) await G.pitchMidMove(u[0]); }));
+}
+// The free spot nearest to the right of the hexes it is about. Order of what it may not cover: those hexes and the ones to keep clear, then the controls on the board, then other units.
+function placeMsg() {
+  const el = document.querySelector('#hexmsg'), svg = document.querySelector('#svg'), wrap = el && el.closest('.boardwrap'), M = svg && svg.getScreenCTM(); if (!wrap || !M) return;
+  const W = wrap.getBoundingClientRect(); el.style.maxHeight = W.height - 8 + 'px';
+  const w = el.offsetWidth, h = el.offsetHeight, tab = document.querySelector('#ptab'), tb = tab && tab.getBoundingClientRect(), mx = (tb && tb.width && tb.left < W.right ? tb.left - W.left : W.width) - w - 6, my = W.height - h - 6;
+  const put = (x, y) => { el.style.left = Math.max(4, Math.min(mx, x)) + 'px'; el.style.top = Math.max(4, Math.min(my, y)) + 'px'; };
+  if (MSG.off) return put(...MSG.off);
+  const r = HEX * Math.abs(M.a), hexes = ks => ks.map(k => { const [x, y] = C.toPixel(...C.unkey(k), HEX), X = M.a * x + M.e - W.left, Y = M.d * y + M.f - W.top; return [X - r, Y - r, X + r, Y + r]; });
+  const [about, clear, others] = JSON.parse(el.dataset.at).map(hexes), box = [Math.min(...about.map(a => a[0])), Math.min(...about.map(a => a[1])), Math.max(...about.map(a => a[2])), Math.max(...about.map(a => a[3]))];
+  const ui = [...document.querySelectorAll('#track .t, #status, .main .zoom, .resolving, #b-past')].map(e => { const b = e.getBoundingClientRect(); return [b.left - W.left, b.top - W.top, b.right - W.left, b.bottom - W.top]; });
+  const hits = (L, x, y, g) => { let n = 0; for (const a of L) if (x < a[2] + g && x + w > a[0] - g && y < a[3] + g && y + h > a[1] - g) n++; return n; };
+  const ty = (box[1] + box[3]) / 2 - h / 2; let best = null;
+  for (let x = 6; x <= Math.max(6, mx); x += 10) for (let y = 6; y <= Math.max(6, my); y += 10) {
+    const gap = x >= box[2] ? x - box[2] : x + w <= box[0] ? 60 + box[0] - x - w : 120, cost = 5000 * hits(about, x, y, 4) + 5000 * hits(clear, x, y, 4) + 3000 * hits(ui, x, y, 2) + 250 * hits(others, x, y, 0) + gap + Math.abs(y - ty) * .7;
+    if (!best || cost < best[0]) best = [cost, x, y];
+  }
+  put(best[1], best[2]);
+}
+function msgDown(e) { const el = e.target.closest && e.target.closest('#hexmsg'); if (!el || el.classList.contains('info')) return false; if (e.target.closest('button')) return true; e.preventDefault(); MSG.drag = [e.clientX - el.offsetLeft, e.clientY - el.offsetTop]; return true; }
+function msgMove(e) { if (!MSG.drag) return false; MSG.off = [e.clientX - MSG.drag[0], e.clientY - MSG.drag[1]]; placeMsg(); return true; }
+function msgUp() { const d = !!MSG.drag; MSG.drag = null; return d; }
+document.addEventListener('pointerdown', msgDown); document.addEventListener('pointermove', msgMove); document.addEventListener('pointerup', msgUp); document.addEventListener('pointercancel', msgUp);
+// ---------------------------------------------------------------- Undo in the middle of an action (Jason, 1 Jan, D1112)
+// Only in your own actions, and only where the Sandbox waits for a click. The half-resolved action is left behind with its Game object, so it can never carry on.
+const midUndo = () => !!(G && G.undo.length && G.S.phase === 'actions' && (UI.busy || G.S.pending));
+function undoNow() {
+  const old = G; if (!old || !old.undo.length) return;
+  closeModal(); UI.pickHex = null; UI.pane = null; briefStop(); UI.held = []; UI.busy = false; UI.hover = null; UI.sel.clear(); MSG.key = ''; MSG.off = null;
+  old.restore(); while (old.S.pending && old.S.pending.type === 'attack' && old.undo.length) old.restore();   // the target was chosen but nothing else done: back to before you paid
+  G = new E.Game(old.S, io, old.camp); G.undo = old.undo; render();
+}
 // ---------------------------------------------------------------- rail
 const SLOT_NAMES = { main: 'Main hand', off: 'Off hand', chest: 'Chest', head: 'Head', neck: 'Neck', boots: 'Boots', hand1: 'Ring/gloves', hand2: 'Ring/gloves' };
 // D914: every hero of the party (multihanded, open hands): HP, hand and Focus; the one whose turn it is is marked
@@ -16736,7 +17050,7 @@ function renderHand() {
     rows.push(A('a-end', null, wait, act || (playing && S.phase === 'stunned'), true, S.phase === 'stunned' ? 'You are Stunned: no actions this turn, but free actions (Inventory) still work.' : locked ? 'Finish the action in progress first (see the banner on the board).' : '', 'end'));
   }
   const nRows = rows.length + 1;
-  rows.push(`<div class="am-pair"><button class="am undo" id="t-undo" ${UI.busy || !G.undo.length ? 'disabled' : ''}><span>Undo</span></button>${TEST ? '' : '<button class="am adjust" id="t-adjust" data-tip="Manual adjust: change HP, tokens, debuffs, draw, discard or move a piece by hand when a card or Reaction has no effect in the Sandbox. Every change is logged."><span>Adjust</span></button>'}</div>`);
+  rows.push(`<div class="am-pair"><button class="am undo" id="t-undo" ${G.undo.length && (!UI.busy || midUndo()) ? '' : 'disabled'}><span>Undo</span></button>${TEST ? '' : '<button class="am adjust" id="t-adjust" data-tip="Manual adjust: change HP, tokens, debuffs, draw, discard or move a piece by hand when a card or Reaction has no effect in the Sandbox. Every change is logged."><span>Adjust</span></button>'}</div>`);
   // "Play card" stands above the one card you selected
   const playBtn = c => one && c === sel[0] && canPlay ? '<button class="btn primary playpop" id="a-play">Play card</button>' : '';
   const handCard = c => {
@@ -16776,7 +17090,7 @@ function renderHand() {
   pay('a-search', () => { const s = take(); busy(() => G.searchPassage(s)); });
   pay('a-util', () => { const s = take(); utilityModal(s); });
   on('a-inv', () => inventoryModal([...UI.sel]));
-  on('t-undo', () => { if (UI.busy) return; if (G.restore()) { UI.sel.clear(); render(); } });
+  on('t-undo', () => { if (UI.busy) { if (midUndo()) undoNow(); return; } if (G.restore()) { UI.sel.clear(); render(); } });
   on('t-adjust', () => toggleAdjust());
   pay('a-order', () => { const s = take(); busy(() => G.mercOrder(s[0])); });   // D885: discard a card, no resources
   on('a-report', () => reportModal());
@@ -16875,12 +17189,12 @@ const SETTINGS = [
   ['askDefence', 'Offer Focus (tokens or a pitched card) before each defence roll'],
   ['autoCounter', 'Always take free counter attacks without asking'],
   ['stepLevel', 'Step-through (D581)', [['basic', 'Basic: as before (an OK after each roll and step)'], ['perm', 'Also announce each permanent entering, triggering and leaving play, and each school resource going to the Cooldown pile'], ['all', 'Everything announced (slice 1: the same as the line above; more steps follow in slice 2)']]],
-  ['pauseSteps', 'Pause after each step (D209): an OK card after every roll, Dungeon die, dungeon card, reveal, Surprise Check, loot and monster activation'],
   ['banishDeck3', 'Banish to ignore damage (D437 test): banishing from your deck costs 3 cards instead of the normal 2'],
 ];
 function settingsModal(S) {
   const cur = Object.assign({}, E.DEFAULT_SETTINGS, store.get('settings') || {}, S ? S.settings : {});
   openModal(`<h2>Rule settings</h2><p>Provisional rules you can switch while testing. ${S ? 'Changes apply to this run from now on, and become the default for new runs.' : 'These become the default for new runs.'}</p>
+    <div class="set-show"><h3>Which messages show${onlineTable() ? ' (online table)' : ''}</h3><p>Questions always ask. For what happened, choose:</p>${SHOW.map(([k, t]) => `<div class="ss-row"><span>${t}</span><span class="et-seg" data-show="${k}">${SHOW_OPTS.map(([v, l]) => `<button type="button" data-v="${v}" aria-pressed="${showMode(k, cur) === v}" class="${showMode(k, cur) === v ? 'on' : ''}">${l}</button>`).join('')}</span></div>`).join('')}</div>
     ${SETTINGS.map(([k, label, opts]) => opts ? `<div class="set" style="padding:6px 0;border-bottom:1px solid #23201b14"><b>${esc(label)}</b>${opts.map(([v, l]) => `<label class="set" style="border:none"><input type="radio" name="s-${k}" value="${v}" ${cur[k] === v ? 'checked' : ''}><span>${esc(l)}</span></label>`).join('')}</div>` : `<label class="set"><input type="checkbox" data-k="${k}" ${cur[k] ? 'checked' : ''}><span>${esc(label)}</span></label>`).join('')}
     <label class="set"><span>Text size</span><select id="s-ts">${[['1', 'Normal'], ['1.25', 'Large'], ['1.5', 'Larger'], ['1.75', 'Largest']].map(([v, l]) => `<option value="${v}" ${String(textScale()) === v ? 'selected' : ''}>${l}</option>`).join('')}</select></label>
     <label class="set"><span>Dice animation</span><select id="s-dice">${[0, 250, 500, 750, 1000, 1250, 1500, 1750, 2000].map(v => `<option value="${v}" ${+cur.diceAnimMs === v ? 'selected' : ''}>${v ? v / 1000 + ' s' : 'Off'}</option>`).join('')}</select></label>
@@ -16888,8 +17202,10 @@ function settingsModal(S) {
     <label class="set"><input type="checkbox" id="s-flags" ${showFlagIcons() ? 'checked' : ''}><span>Flag icons on cards (⚑, for the Debrief) – turn off if they get in the way; flags you've already set are kept</span></label>
     <div class="foot"><button class="btn" id="s-close">Close</button><button class="btn primary" id="s-ok">Save</button></div>`, m => {
     m.querySelector('#s-close').onclick = closeModal;
+    m.querySelectorAll('[data-show] button').forEach(b => { b.onclick = () => b.parentElement.querySelectorAll('button').forEach(x => { x.classList.toggle('on', x === b); x.setAttribute('aria-pressed', x === b); }); });
     m.querySelector('#s-ok').onclick = () => {
-      const next = {};
+      const next = {}, onl = onlineTable() ? 'showOnline' : 'show';
+      next.show = cur.show; next.showOnline = cur.showOnline; next[onl] = Object.fromEntries([...m.querySelectorAll('[data-show]')].map(x => [x.dataset.show, x.querySelector('.on').dataset.v])); next.pauseSteps = Object.values(next[onl]).some(v => v !== 'log');
       m.querySelectorAll('[data-k]').forEach(x => next[x.dataset.k] = x.checked);
       for (const [k, , opts] of SETTINGS) if (opts) next[k] = (m.querySelector(`input[name="s-${k}"]:checked`) || {}).value || cur[k];
       UI.speed = +m.querySelector('#s-speed').value;
@@ -16897,7 +17213,7 @@ function settingsModal(S) {
       setTextScale(+m.querySelector('#s-ts').value);
       store.set('showFlagIcons', m.querySelector('#s-flags').checked);
       store.set('settings', next);
-      if (S) { Object.assign(S.settings, next); E.log(S, 'warn', 'Settings changed: ' + Object.entries(next).map(([k, v]) => `${k}=${v}`).join(', ')); }
+      if (S) { Object.assign(S.settings, next); E.log(S, 'warn', 'Settings changed: ' + Object.entries(next).map(([k, v]) => `${k}=${v && typeof v === 'object' ? JSON.stringify(v) : v}`).join(', ')); }
       closeModal(); if (G) render(); else if (CAMP && CAMP.status === 'town') renderTown(CAMP);
     };
   });
@@ -17014,7 +17330,7 @@ function startTest(cfg) {
 }
 function closeTest() {
   if (UI.busy) { toast('Finish the step on screen first (answer it, or cancel).'); return; }
-  closeModal(); toggleAdjust(); TEST = false; G = null; CAMP = null; UI.pickHex = null; UI.sel.clear();
+  closeModal(); toggleAdjust(); TEST = false; G = null; CAMP = null; UI.pickHex = null; UI.pane = null; briefStop(); UI.sel.clear();
   document.body.classList.remove('testing');
   if (store.get('campaign')) resumeCampaign(); else renderCreate();
 }
@@ -17249,7 +17565,7 @@ function renderTown(camp) {
     UI.screen = 'townEvent';
     if (!TOWN.busy) {
       TOWN.busy = true; root.innerHTML = '<div class="create"><div class="inner"><h1>Town</h1><p class="lede">A town card is drawn…</p></div></div>';
-      const tio = { ask: (t, x, o, e) => (window.MP && MP.voteActive && MP.voteActive()) ? MP.voteAsk(`Town Event: ${t}`, x, o) : io.ask(t, x, o, e), /* D917: online, the party votes */ die: () => 1 + Math.floor(C.rand(camp) * 6), show: (title, text, tag, id) => io.ask(`Town Event: ${title}`, `${tag ? tag + ' · ' : ''}${text}`, [{ label: 'OK', value: true }], id ? { pic: id } : undefined) };   // 19 Dec: the town card's picture
+      const tio = { ask: (t, x, o, e) => (window.MP && MP.voteActive && MP.voteActive()) ? MP.voteAsk(`Town Event: ${t}`, x, o.map(z => Object.assign({ face: choiceFace(z) }, z))) : io.ask(t, x, o, e), /* D917: online, the party votes */ die: () => 1 + Math.floor(C.rand(camp) * 6), show: (title, text, tag, id) => io.ask(`Town Event: ${title}`, `${tag ? tag + ' · ' : ''}${text}`, [{ label: 'OK', value: true }], id ? { pic: id } : undefined) };   // 19 Dec: the town card's picture
       DK.townEvent(camp, tio).catch(e => { console.error(e); camp.town.eventDone = true; }).then(() => { TOWN.busy = false; store.set('campaign', camp); renderTown(camp); });
     }
     return;
@@ -17438,7 +17754,7 @@ window.__mpHooks = {
     return { phase: 'create', heroes: [], ownerSeat: null };
   },
   screen: () => UI.screen,
-  tipFor: el => tipFor(el), placeTip, hoverUnit, panelClick, trackScroll,
+  tipFor: el => tipFor(el), placeTip, hoverUnit, panelClick, trackScroll, placeMsg, msgDown, msgMove, msgUp, msgReset: () => { MSG.off = null; }, pastOpen: () => pastOpen(), pastAdd: (t, b) => pastAdd(t, b),
   // lobby: the host's settings for a joined page's own character creation
   lobbyCfg: () => ({ cfg: Object.assign({}, CR.cfg, { heroes: 1 }), startLevel: CR.startLevel || 1 }),
   clientCreate(lc) { closeModal(); delete CR.cfg.deal; /* the table's pools, not this page's */ CR.cfg = Object.assign({}, CR.cfg, lc.cfg, { heroes: 1 }); CR.startLevel = lc.startLevel || 1; CR.party = []; if (CR.step === 'settings') CR.step = 'class'; renderCreate(); },
