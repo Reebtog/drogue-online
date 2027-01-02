@@ -4234,6 +4234,8 @@ E.stepCost = function (S, f, from, to, opts) {
 };
 
 // ================================================================ map queries
+E.doorMove = (S, h, k) => 1 + ((S.doorCost || {})[k] || 0);   // the Move it takes to open a door (mercs.js: 0 beside the Locksmith)
+E.stashExtra = () => 0;   // mercs.js: the Vault Breaker
 E.tileCentre = t => C.tileCentre(t.tq, t.tr);
 // The world map from revealed tiles. A shared exit hex is two halves; the
 // tile laid first decides whether it is open or closed (Jason, 31 Oct), like
@@ -4441,6 +4443,7 @@ E.reach = function (S, f, points, opts) {
   while (q.length) {
     const cur = q.shift(), ck = C.key(cur[0], cur[1]);
     if (cost[ck] >= points) continue;
+    if (E.held && E.held(S, f, cur)) continue;   // mercs.js: the Old Gatekeeper, "Enemies adjacent to it cannot (MOVE)"
     for (const n of C.neighbours(cur)) {
       const nk = C.key(n[0], n[1]);
       if (!E.isFloor(S, n[0], n[1], f) && !(opts.incorporeal && S.hexes[nk])) continue;
@@ -5540,6 +5543,7 @@ E.Game = class {
 
     // Jason, 1 Dec: the separate "Spend Explore tokens?" pop-up is gone: the TEST card offers the same Explore tokens (pool 'explore') before the roll
     const res = autoWin ? 'success' : await this.skillCheck(h, heroPerc, perc, { label: 'Surprise Check (PERC vs PERC)', focus, muddle, three: true, pool: 'explore', vs: mons.reduce((a, b) => E.stat(S, b, 'PERC') > E.stat(S, a, 'PERC') ? b : a) });
+    const guided = res === 'fail' && this.noSurprise && this.noSurprise(h);   // mercs.js: the Ruin Guide
     if (autoWin) this.log('surprise', 'The Surprise Check succeeds automatically (Reaction).');
     if (rx) rx.n += Math.max(0, tokBefore - (h.tokens.explore || 0));
     for (const m of mons) this.placeOnTrack(m);
@@ -5552,6 +5556,7 @@ E.Game = class {
       for (const m of mons) this.addSlow(m, 1);
       this.log('surprise', `Partial: no one is surprised. ${names} ${mons.length > 1 ? 'gain' : 'gains'} (SLOW) (D62, D935).`);
     }
+    else if (guided) this.log('surprise', `Fail, but ${guided}: ${h.name} cannot be Surprised. No one is surprised.`);
     else {
       // D273: the hero finishes the action they are in the middle of; then the surprising monsters act.
       if (S.phase === 'actions' && S.pending) {
@@ -5718,6 +5723,7 @@ E.Game = class {
         delete S.threat[key];
       }
       if (h && E.wears(h, 'ITM060') && !(h.usedThisTurn || {}).lantern) { (h.usedThisTurn = h.usedThisTurn || {}).lantern = true; h.tokens.explore++; this.log('item', 'Lantern Helm: +1 Explore token.'); }
+      if (h && this.onReveal) this.onReveal(h, t);   // mercs.js: the Lamplighter
       const draws = E.heroes(S).length + extra;
       const kindName = { generic: 'a room', key: 'the KEY room', exit: 'the EXIT (stairs behind a locked door)' }[t.kind] || 'a room';
       this.log('explore', `Revealed ${kindName} (${t.id}, tile ${t.tid}). Dungeon draws: ${draws}${extra ? ` (${extra} from Threat)` : ''}.`);
@@ -5817,6 +5823,7 @@ E.Game = class {
     if (!tr.save) { this.log('trap', 'The alarm rings out: roll the Dungeon die.'); await this.rollDungeonDie('alarm'); return; }
     let focus = 0;
     if (E.wears(h, 'ITM027')) { focus++; this.log('item', 'Scout\'s Hood: (FOCUS) 1 on the trap Save.'); }
+    if (this.trapFocus) focus += this.trapFocus(h);   // mercs.js: the Locksmith
     const r = await this.skillCheck(h, E.stat(S, h, tr.save), T, { label: `${h.name}: Save against ${name} (${tr.save} vs ${T})`, passFail: true, focus, pool: 'explore' });
     if (r !== 'fail') { this.log('trap', `${h.name} avoids the ${name}.`); return; }
     switch (name) {
@@ -6205,6 +6212,7 @@ E.Game = class {
       [m.q, m.r] = c[0]; moved++; await this.enterIce(m); if (m.hp <= 0) break;
     }
     this.log('combat', `${m.name} is pulled ${moved} hex${moved === 1 ? '' : 'es'} toward ${h.name}.`); this.io.update();
+    if (m.side === 'hero' && moved && m.hp > 0) await this.onEnterHex(m);   // as after a Push (D1129)
   }
   // Command Undead (NEC035): the enemy becomes your summon; tokens = its remaining HP (max N); it uses its own attack (printed damage, rolled with your stat)
   async dominate(h, m, max) {
@@ -7141,7 +7149,7 @@ E.Game = class {
     const S = this.S, h = this.hero, p = S.pending;
     if (!p || p.type !== 'move' || p.points < 1) return { doors: [], corpses: [], features: [] };
     const near = k => C.dist(C.unkey(k), [h.q, h.r]) <= 1;
-    const doors = Object.keys(S.doors || {}).filter(k => near(k) && p.points >= 1 + ((S.doorCost || {})[k] || 0));
+    const doors = Object.keys(S.doors || {}).filter(k => near(k) && p.points >= E.doorMove(S, h, k));
     const features = this.featureActions(h, p.points);
     if (p.points < E.LOOT_COST) return { doors, corpses: [], features };
     const corpses = Object.keys(S.corpses).filter(near).concat(Object.keys(S.tokens || {}).filter(k => S.tokens[k].kind === 'cache' && near(k)));
@@ -7151,12 +7159,12 @@ E.Game = class {
     const S = this.S, h = this.hero, p = S.pending;
     if (!this.interactables().doors.includes(hk)) return;
     this.snapshot();
-    p.points -= 1 + ((S.doorCost || {})[hk] || 0); // a Barred Door (DUN-B11) costs more
+    const dm = E.doorMove(S, h, hk); p.points -= dm; // a Barred Door (DUN-B11) costs more
     delete S.doors[hk]; if (S.doorCost) delete S.doorCost[hk];
     const hx = S.hexes[hk], t = S.tiles[hx.tile];
     let side = null;
     for (let k = 0; k < 6; k++) { const e = E.exitHex(t, k); if (C.key(e[0], e[1]) === hk) side = k; }
-    this.log('explore', `${h.name} opens a door (1 Move, ${p.points} left).`);
+    this.log('explore', `${h.name} opens a door (${dm} Move, ${p.points} left).`);
     if (side !== null) await this.onEnterHex(h, side, t);
     if (S.status !== 'playing') return;
     if (S.status === 'playing' && S.pending === p && p.points <= 0) await this.finishPending();
@@ -7168,7 +7176,7 @@ E.Game = class {
     this.snapshot();
     p.points -= E.LOOT_COST; // D787 (supersedes D221): looting a corpse or a cache costs 1 Move
     if (S.tokens[hk] && S.tokens[hk].kind === 'cache') {
-      const onLoot = S.tokens[hk].onLoot, stashN = S.tokens[hk].n || 1;   // D834: (STASH X) draws X, keep 1
+      const onLoot = S.tokens[hk].onLoot, stashN = (S.tokens[hk].n || 1) + E.stashExtra(S, h);   // D834: (STASH X) draws X, keep 1
       delete S.tokens[hk];
       if (onLoot) { const ek = this.nearestExitHex(h); const m = ek && this.spawnNamed(ek, onLoot.card); if (m) { this.log('dungeon', `${m.name} comes for the loot.`); await this.surpriseCheck([m], S.hexes[ek].tile); } }   // 9c
       this.log('loot', `${h.name} opens the hidden cache (${E.LOOT_COST} Move, ${p.points} left).`);
@@ -7928,6 +7936,8 @@ E.Game = class {
       // crit rule (Jason, 16 Nov): a crit rider the Sandbox cannot read is NAMED here, never silently dropped
       if (this.parseStar(st, spec, starFx, dmgCtx) === false && st) { this.log('manual', `Crit: "${st}" is not something the Sandbox can apply; apply it by hand.`); if (S.stats && S.stats.manualCards) S.stats.manualCards['crit: ' + st.slice(0, 40)] = (S.stats.manualCards['crit: ' + st.slice(0, 40)] || 0) + 1; }
     }
+    // mercs.js: the Squire takes the hit for an ally next to it; a Retaliate the roll gave stays with the one who was attacked
+    const def0 = def; if (hit && !cast && this.takeHit) def = await this.takeHit(def, att, spec) || def;
     // ---- damage
     let killed = false;
     let reapLater = []; // D790: a Reap from this hit waits until the corpse has been pushed
@@ -8078,6 +8088,7 @@ E.Game = class {
       // card pushes on a 3 still blocked; nothing
     }
     for (const [f, by] of reapLater.splice(0)) await this.reapOffer(f, by); // D790: no push happened (blocked by a counter, or a monster that does not push): Reap now
+    if (def !== def0) def = def0;
     // ---- counter attack
     if (counter && def.hp > 0 && att.hp > 0 && (!spec.ranged || pointBlank)) {   // 1 Jan: an Opportunity Attack can be Retaliated against too (Rulebook, Retaliate: no exception)
       // Someone is in the middle of a move then: no Follow Up, and no action ends (D1083)
@@ -8191,6 +8202,7 @@ E.Game = class {
       return null;
     }
     const d = C.MON[def.mname].def;
+    if (!String(d.raw || '').trim()) { this.log('combat', `Defence star: ${def.name} has none.`); return null; }   // a mercenary without a defence line: nothing to do by hand
     this.log('combat', `Defence star (${def.name}): ${d.raw.replace(/\n/g, ' ').replace(/\.+$/, '')}.`);
     switch (d.kind) {
       case 'reduce': return d.n;
@@ -8472,6 +8484,7 @@ E.Game = class {
     if (f.side === 'summon') { if (f.unit) return this.vestigeDestroyed(f, by); f.hp = 1; return this.summonLoseToken(f, 'is destroyed', true); }
     f.hp = 0;
     if (f.side === 'hero') {
+      if (this.saveHero && this.saveHero(f)) { this.io.update(); return; }   // mercs.js: the Field Surgeon, the Saint of the Wounded
       // D594: the damage has been taken and HP is below 1. The player admits defeat or triggers a defeat Reaction; its own printed outcome applies.
       const rr = await this.offerReactions(f, ['defeated'], { prompt: `${f.name} would be defeated. Admit defeat, or trigger a Reaction?`, facts: {}, noLabel: 'Admit defeat', cardLabel: n => `Trigger ${n}` });
       if (rr && await this.applyDefeatOutcome(f, rr)) { this.io.update(); return; }
@@ -8972,7 +8985,7 @@ E.Game = class {
   followsUp(m, def, to) {
     const S = this.S;
     if (S.settings.monsterFollow === false || m.side !== 'monster' || m.hp <= 0 || def.hp <= 0 || S.status !== 'playing') return false;
-    if (m.deb.immobilised || m.deb.stun || C.dist([m.q, m.r], to) !== 1 || E.occupant(S, to[0], to[1]) || !E.isFloor(S, to[0], to[1], m)) return false;
+    if (m.deb.immobilised || m.deb.stun || (E.held && E.held(S, m, [m.q, m.r])) || C.dist([m.q, m.r], to) !== 1 || E.occupant(S, to[0], to[1]) || !E.isFloor(S, to[0], to[1], m)) return false;
     const beh = E.behaviour(S, m);
     if (beh === 'Cautious') return false;
     if (beh === 'Guardian') { const w = this.wardOf(m); if (w && C.dist(to, [w.q, w.r]) > 3) return false; }
@@ -9298,7 +9311,7 @@ E.Game = class {
     const keys = only ? [only] : Object.keys(S.corpses).filter(k => C.dist(C.unkey(k), [h.q, h.r]) <= range);
     // D304/UNI017: Loot takes every lootable object in range, caches included (own hex counts, D303)
     const caches = only ? [] : Object.keys(S.tokens || {}).filter(k => S.tokens[k].kind === 'cache' && C.dist(C.unkey(k), [h.q, h.r]) <= range);
-    for (const k of caches) { const sn = S.tokens[k].n || 1; delete S.tokens[k]; this.log('loot', `${h.name} opens the hidden cache.`); await this.drawTreasure(h, sn, 99, 'the hidden cache'); await this.beat('Hidden cache', null, { kind: 'loot' }); }
+    for (const k of caches) { const sn = (S.tokens[k].n || 1) + E.stashExtra(S, h); delete S.tokens[k]; this.log('loot', `${h.name} opens the hidden cache.`); await this.drawTreasure(h, sn, 99, 'the hidden cache'); await this.beat('Hidden cache', null, { kind: 'loot' }); }
     if (!keys.length) { if (!caches.length) this.log('loot', 'Nothing to loot in range.'); return; }
     for (const k of keys) {
       // a Loot card takes every corpse in range, stacked ones included; looting one hex (1 Move) takes its top corpse (D851)
@@ -9500,9 +9513,22 @@ E.Game = class {
   }
 
   // ------------------------------------------------------------ monster AI (D155, D156, D127)
-  monsterSpec(m, a) {
+  monsterSpec(m, a) { return this.hitExtras(this._monsterSpec(m, a), a); }
+  _monsterSpec(m, a) {
     const kindType = { melee: a.finesse ? 'Finesse' : 'Martial', ranged: 'Ranged', rspell: 'Ranged spell', mspell: 'Melee spell' }[a.kind] || 'Martial';
     return { name: a.name, atype: kindType, range: a.range || 1, dam: a.dam || 0, damStat: a.damStat || 'STR', damType: a.damType, star: a.star, monsterAtk: true, check: a.cast ? { a: [a.cast.a], d: C.DEFENCE_STATS[a.cast.d] || [a.cast.d] } : undefined, onHit: (a.onHit || []).slice(), ranged: ['ranged', 'rspell'].includes(a.kind), spell: /spell/.test(a.kind), quick: a.quick, attack: a, burst: a.burst || 0, monsterThrown: !!a.thrown };
+  }
+  // D1129: what a Strike prints after its damage in the (HIT) line: ", (PUSH 1), (POISON 2)." A Push, a Pull, a Drain and a Save have code of their own.
+  hitExtras(sp, a) {
+    if (a.cast) return sp;
+    const t = ((String(a.raw || '').match(/\(HIT\):[^\n]*/) || [''])[0].split('(DAM)').slice(1).join(' ')).split('(SAVE)')[0];
+    const KEY = { ROOTED: 'immobilise', POISON: 'poison', BURN: 'burn', BLEED: 'bleed', SLOW: 'slow', MUDDLE: 'muddle', WEAKNESS: 'weakness', DISEASE: 'disease', PRONE: 'prone', STUN: 'stun', REND: 'rend' };
+    if (/, Pierce[;.,]/.test(t)) sp.pierce = 99;   // Spearmaiden Cyclops
+    for (const x of t.matchAll(/\(([A-Z]+)(?: (\d+))?\)/g)) {
+      if (x[1] === 'PIERCE') sp.pierce = (sp.pierce || 0) + +(x[2] || 99);
+      else if (KEY[x[1]] && !(x[1] === 'ROOTED' && a.immobilise) && !sp.onHit.some(f => f.k === KEY[x[1]])) sp.onHit.push({ k: KEY[x[1]], n: +(x[2] || 1) });
+    }
+    return sp;
   }
   monsterMeleeAttack(m, target) {
     const md = C.MON[m.mname];
@@ -9529,6 +9555,7 @@ E.Game = class {
     if (d > (a.range || 1)) return false;
     if (d > 1 && !E.los(S, from, [target.q, target.r])) return false;
     if (E.unseen(S, target, from)) return false;
+    if (a.area && !E.areaHits(S, m, a, from, target).includes(target)) return false;   // soulbinder.js: a Vestige's area attack
     return true;
   }
   // Guardian ward (D156): highest-level other monster; ties higher tier, nearest, roll.
@@ -9785,6 +9812,7 @@ E.Game = class {
     if (m.dormant) { this.log('monster', `${m.name} is a Sentry and does not activate yet.`); return; } // DUN-B04/B05 (item 9a)
     if (m.deb.surprised) { delete m.deb.surprised; this.log('monster', `${m.name} is Surprised and skips this activation. Surprised token removed.`); return; }
     if (m.deb.stun) { delete m.deb.stun; this.log('monster', `${m.name} is Stunned and misses this activation.`); return; }
+    if (m.deb.lulled) { delete m.deb.lulled; this.log('monster', `${m.name} is lulled and does not act.`); return; }   // mercs.js: the Mesmerist
     if (m.deb.held) {
       // Hold Monster (D678 RULES): Stunned until it passes a Save at the end of one of its turns
       const H = m.deb.held; this.log('monster', `${m.name} is Stunned (${H.src}) and misses this activation.`);
@@ -9895,6 +9923,7 @@ E.Game = class {
     const path = E.path(rc, from, to);
     for (let i = 1; i < path.length; i++) {
       const nxt = C.unkey(path[i]);
+      if (i > 1 && C.dist([m.q, m.r], nxt) > 1) { this.log('monster', `${m.name} was moved off its path and stops moving.`); this.io.update(); return; }   // an attack on the way pushed it
       for (const sm of E.summons(S)) { // summons take Opportunity Attacks automatically (Mindless, D480)
         if (E.adj(sm, m) && C.dist(nxt, [sm.q, sm.r]) > 1 && m.hp > 0) { this.log('combat', `${m.name} leaves ${sm.name}'s reach: Opportunity Attack!`); await this.summonStrike(sm, m, { oa: true }); if (m.hp <= 0 || S.status !== 'playing') return; }
       }
@@ -10049,6 +10078,9 @@ E.Game = class {
       // D525 (Giant Toad's Tongue): an unconditional on-hit rider with no damage, e.g. "(PULL 2)" -
       // same manual-resolution path as a saveFail text, just triggered by a hit rather than a failed Save.
       if (a.onHitText) await this.givenTextDebuff(m, target, a.onHitText);
+      // D1129: Eugor and Errtu, "(PULL 3); then, if adjacent, the Greatsword attack."
+      const nx = String(a.raw || '').match(/then, if adjacent, the ([\w' ]+) attack/), b = nx && C.MON[m.mname].attacks.find(x => x.name.endsWith(nx[1]));
+      if (b && !ended && m.hp > 0 && target.hp > 0 && S.status === 'playing' && E.adj(m, target)) { this.log('monster', `${m.name} follows with its ${b.name}.`); await this.resolveAttack(m, target, this.monsterSpec(m, b), {}); }
     }
     // D905: an attack printed "Name: Cleave (...)" is made against 1 more enemy within range that is adjacent to the target
     let o2 = null;
@@ -10301,6 +10333,8 @@ G.hitRiders = async function (att, def, spec, ctx) {
   const a = spec.attack, S = this.S; if (!a || !a.raw) return;
   const lines = String(a.raw).split('\n'), hitText = lines.filter(l => !/^\(CRIT\)|\(STAR\)/.test(l)).join('\n');
   const h = S.figs[att.owner] || this.hero;
+  // D1129: a Strike's printed Pull
+  const pl = att.side !== 'hero' && !a.cast && def.hp > 0 && hitText.match(/\(HIT\):[^\n]*\(PULL (\d+)\)/); if (pl) await this.pull(att, def, +pl[1]);
   const receiver = att.unit && /Its Drain heals you/i.test(E.vSpecial(att)) ? h : att;
   if (att.unit) { def._hitBy = def._hitBy || {}; def._hitBy[att.id] = S.round; }
   if (att.unit && h && def.hp > 0) { const vd = E.modSum(h, 'vestigeDrain'); if (vd) await this.drainDamage(att, def, vd, receiver); } // Bloodletting
@@ -10356,7 +10390,7 @@ G.vestigeAct = async function (f, o) {
   if (f.deb.immobilised) move = 0;
   if (f.deb.prone && move > 0) { move--; delete f.deb.prone; this.log('summon', `${f.name} stands up.`); }
   const beh = md.behaviour;
-  let noOA = false, cautious = false;
+  let noOA = !!(E.slips && E.slips(f)), cautious = false;   // mercs.js: it provokes no Opportunity Attacks
   if (beh === 'Cautious' && E.monsters(S).some(m => E.adj(m, f)) && move > 0) { move = Math.floor(md.move / 2); noOA = true; cautious = true; this.log('summon', `${f.name} Disengages.`); }
   const here = C.key(f.q, f.r);
   let rc = E.reach(S, f, move, { incorporeal: md.special.keywords.includes('Incorporeal') });
@@ -10374,6 +10408,7 @@ G.vestigeAct = async function (f, o) {
   }
   target = this.vestigeTarget(f, move, rc);
   if (!target) { this.log('summon', `${f.name} has no enemy to fight.`); return; }
+  if (this.holdsBack && this.holdsBack(f, md)) return;   // mercs.js: a Cautious shooter whose shot is exhausted does not walk into melee
   const spots = [[here, 0]].concat(Object.entries(rc.ends));
   let attacks = md.attacks.filter(a => a.kind !== 'heal' && !a.complex);
   if (beh === 'Aggressive' && attacks.some(a => ['melee', 'mspell'].includes(a.kind))) attacks = attacks.filter(a => ['melee', 'mspell'].includes(a.kind) || a.condMoved);
@@ -10390,6 +10425,7 @@ G.vestigeAct = async function (f, o) {
       const oas = noOA ? 0 : E.monsters(S).filter(m => E.adj(m, f) && k !== here && C.dist(pos, [m.q, m.r]) > 1).length;
       score += oas * 0.5;
       const w = f._ward && S.figs[f._ward]; if (w && C.dist(pos, [w.q, w.r]) > 3) score += 0.25;
+      if (this.pathValue) score -= this.pathValue(f, rc, here, k, target);   // mercs.js: the Sword Dancer
       if (!best.length || score < best[0].score) best = [{ k, cost, score }]; else if (score === best[0].score) best.push({ k, cost, score });
     }
     if (best.length) { const cand = Object.assign({ a }, best.length > 1 ? C.pick(S, best) : best[0]); if (!plan || cand.score < plan.score) plan = cand; }
@@ -10426,8 +10462,45 @@ G.vestigeWalk = async function (f, rc, from, to, noOA) {
   }
   this.log('summon', `${f.name} moves ${path.length - 1} hex${path.length === 2 ? '' : 'es'}.`);
 };
+// D1129: the area attacks of five Vestiges, "Wail (EXHAUST 2): each enemy within (RANGE 2)", "Grave Breath (EXHAUST 3): each enemy in (LINE 3)",
+// "Breath of Ending (EXHAUST 3): (RANGE 4) (BURST 1)", "Mark of Ending (EXHAUST 2): an enemy within (RANGE 5) gains (DOOM)". Each enemy makes its own Save.
+for (const v of Object.values(C.VESTIGE)) for (const a of v.attacks) {
+  const r = String(a.raw || ''), x = r.match(/^(.+?) \(EXHAUST (\d+)\): ([^\n]*)/); if (!x || v.merc) continue;
+  const t = x[3], m = k => t.match(k), N = (m(/\(RANGE (\d+)\)/) || m(/\(LINE (\d+)\)/) || [0, 1])[1];
+  const k = m(/^each enemy within/) ? 'around' : m(/^each enemy in \(LINE/) ? 'line' : m(/\(BURST (\d+)\)/) ? 'burst' : m(/^an enemy within .* gains \(DOOM\)/) ? 'mark' : null; if (!k) continue;
+  Object.assign(a, { name: x[1], ready: +x[2], range: +N, kind: 'ranged', complex: false, area: { k, n: +((m(/\(BURST (\d+)\)/) || [])[1] || N) } }); delete a.saveFail;
+}
+E.areaHits = function (S, f, a, from, target) {
+  const all = E.monsters(S).filter(m => m.hp > 0), p = m => [m.q, m.r], z = a.area;
+  let l;
+  if (z.k === 'mark') l = [target];
+  else if (z.k === 'around') l = all.filter(m => C.dist(from, p(m)) <= z.n && E.los(S, from, p(m)));
+  else if (z.k === 'burst') l = all.filter(m => C.dist(p(target), p(m)) <= z.n);
+  else { const d = C.DIRS.find(d => { for (let i = 1; i <= z.n; i++) if (from[0] + d[0] * i === target.q && from[1] + d[1] * i === target.r) return true; return false; }); l = d ? all.filter(m => { for (let i = 1; i <= z.n; i++) if (from[0] + d[0] * i === m.q && from[1] + d[1] * i === m.r) return E.los(S, from, p(m)); return false; }) : []; }
+  return !a.dam && /\(DOOM\)/.test(a.raw) ? l.filter(m => !m.deb.doom) : l;   // nothing to gain on an enemy that is Doomed already
+};
+G.vestigeArea = async function (f, a, target, o) {
+  const S = this.S, hits = E.areaHits(S, f, a, [f.q, f.r], target); let any = false;
+  this.log('summon', `${f.name}: ${a.name} (${hits.map(m => m.name).join(', ')}).`);
+  for (const t of hits) {
+    if (!S.figs[f.id] || f.hp <= 0 || S.status !== 'playing') return; if (!S.figs[t.id] || t.hp <= 0) continue;
+    if (a.area.k !== 'mark' && await this.monsterSave(f, t, a) !== 'fail') { this.log('summon', `${t.name} saves: no effect.`); continue; }
+    any = true; const txt = a.area.k === 'mark' ? a.raw : (a.raw.match(/\(FAIL\):[^\n]*/) || [''])[0];
+    if (a.dam) {
+      const spec = this.monsterSpec(f, a); spec.bonusDam = (spec.bonusDam || 0) + (o.dam || 0); this.allyAtkBonus(f, t, spec, o);
+      const sp = (C.MON[t.mname] || { special: {} }).special, ty = a.damType, is = k => (sp[k] || []).includes(ty), arm = E.armour(S, t);
+      let n = Math.max(0, this.doomDouble(t, a.dam + spec.bonusDam, []) - arm); n = is('immune') ? 0 : is('resist') ? Math.floor(n / 2) : is('vulnerable') ? n * 2 : n;
+      this.log('combat', `${t.name} fails its Save: ${a.dam + spec.bonusDam}${ty ? ' ' + ty : ''} minus Armour ${arm} = ${n} damage.`); await this.damage(t, n, { attacker: f, src: f.name, hit: true });
+    }
+    if (!S.figs[t.id] || t.hp <= 0) continue;
+    const fx = []; if (/\(DOOM\)/.test(txt)) fx.push({ k: 'doom' }); const mu = txt.match(/\(MUDDLE (\d+)\)/); if (mu) fx.push({ k: 'muddle', n: +mu[1] });
+    if (fx.length) this.applyDebuffs(f, t, fx);
+  }
+  if (o.out) { o.out.target = target.id; o.out.hit = o.out.hit || any; }
+};
 G.vestigeAttack = async function (f, a, target, o) {
   const S = this.S; o = o || {};
+  if (a.area) { (f.ready = f.ready || {})[a.name] = a.ready; return this.vestigeArea(f, a, target, o); }
   const targets = [target];
   if (/every adjacent enemy/i.test(a.raw || '')) { targets.length = 0; targets.push(...E.monsters(S).filter(m => E.adj(m, f))); }
   const times = /make this attack twice|attacks? twice/i.test(a.raw || '') ? 2 : 1;
@@ -10865,7 +10938,7 @@ G.mercOrder = async function (uid) {
     if (!E.adj(f, hero)) await this.walkNextTo(f, hero);
     if (S.figs[f.id] && E.adj(f, hero)) this.heal(hero, +m[1], `${f.name} (${ord.split(':')[0]})`);
     else this.log('summon', `${f.name} cannot reach ${hero.name}.`);
-  } else this.log('warn', `${f.name}: this Order is read by hand.`);
+  } else if (!(this.mercOrderX && await this.mercOrderX(h, f, ord, md))) this.log('warn', `${f.name}: this Order is read by hand.`);   // src/mercs.js: the D1127 Orders
   this.io.update();
   return true;
 };
@@ -12053,6 +12126,349 @@ G.resolveAttack = async function (att, def, spec, o) {
   return r;
 };
 
+})();
+
+
+/* Drogue playtest – what the D1127 mercenaries do (Jason, 2 Jan).
+   Everything is read from the printed text (SPECIAL, the attacks, ORDER): a mercenary of another level with the same line works too.
+   1  reading the text            2  always-on lines (auras, saves, exploring)     3  what an attack adds
+   4  moving                      5  creatures (Rat, Wolf, Skeleton)               6  (UPKEEP)      7  Orders
+   The engine calls in through small hooks (E.held, E.slips, E.doorMove, E.stashExtra, G.takeHit, G.saveHero, G.noSurprise, G.onReveal,
+   G.trapFocus, G.holdsBack, G.pathValue, G.mercOrderX). Loaded after riders.js, before campaign.js. */
+(function () {
+'use strict';
+const C = window.DC, E = window.DE, G = E.Game.prototype;
+const at = f => [f.q, f.r], dist = (a, b) => C.dist(at(a), at(b)), cap = s => s[0].toUpperCase() + s.slice(1).toLowerCase();
+const alive = (S, f) => !!(f && S.figs[f.id] && f.hp > 0);
+
+// ---------------------------------------------------------------- 1. the text
+const num = (t, re) => { const m = t.match(re); return m ? +m[1] : 0; };
+const has = (t, re) => re.test(t);
+function readLines(t) {
+  return {
+    explore: num(t, /When you reveal a tile within \(RANGE (\d+)\) of it: Gain \(EXPLORE 1\)/),
+    takeHit: has(t, /When an ally adjacent to it is \(HIT\): It may take that \(HIT\) instead/),
+    doors: num(t, /While it is within \(RANGE (\d+)\) of you: You open doors for 0 Move/),
+    trapFocus: num(t, /You gain \(FOCUS (\d+)\) on each \(SAVE\) against a Trap/),
+    hide: has(t, /\(UPKEEP\): If no enemy is adjacent to it, it becomes \*\*Hidden\*\*/),
+    hold: has(t, /Enemies adjacent to it cannot \(MOVE\)/),
+    saveHero: num(t, /When a hero within \(RANGE (\d+)\) of it reaches 0 HP/) || (has(t, /When a hero reaches 0 HP/) ? 99 : 0),
+    saveAt: num(t, /That hero stays at (\d+) HP instead/),
+    saveAlly: num(t, /When another ally that is not a hero reaches 0 HP within \(RANGE (\d+)\) of it/),
+    heroDam: (m => m && { range: +m[1], n: +m[2] })(t.match(/Attacks by each hero within \(AURA (\d+)\) of it: \(DAM \+(\d+)\)/)),
+    falcon: (m => m && { range: +m[1], n: +m[2] })(t.match(/Its falcon circles an enemy within \(RANGE (\d+)\) of it\. Attacks against that enemy gain \(FOCUS (\d+)\)/)),
+    retMiss: has(t, /When an adjacent enemy attacks it and does not \(HIT\): It \*\*Retaliates\*\*/),
+    slips: has(t, /It provokes no \*\*Opportunity Attacks\*\*/),
+    healLow: (m => m && { n: +m[1], range: +m[2] })(t.match(/\(UPKEEP\): \(HEAL (\d+)\) the hero with the lowest HP within \(RANGE (\d+)\) of it/)),
+    overflow: has(t, /\*\*Overflow\.\*\*/),
+    healAll: (m => m && { n: +m[1], range: +m[2] })(t.match(/\(UPKEEP\): \(HEAL (\d+)\) each hero and each other ally within \(AURA (\d+)\) of it/)),
+    approach: has(t, /When an enemy moves adjacent to it: It makes this attack against that enemy/),
+    adjFocus: num(t, /Each ally adjacent to it gains \(FOCUS (\d+)\) on attacks/),
+    noSurprise: num(t, /Each hero within \(RANGE (\d+)\) of it cannot be \*\*Surprised\*\*/),
+    heroArmour: num(t, /Each hero adjacent to it gains \(ARMOUR \+(\d+)\)/),
+    stash: num(t, /When you loot a \(STASH\): Draw (\d+) more treasure cards/),
+    lateFall: has(t, /When it reaches 0 HP: It falls at the end of the round/),
+    chooseSpell: has(t, /You choose which Spell it casts/),
+    rampage: num(t, /\*\*Rampage\*\* — If this attack kills: It may \(MOVE (\d+)\) and make this attack again/),
+    passing: num(t, /It also makes this attack against up to (\d+) other enemies it moved adjacent to this turn/),
+  };
+}
+const READ = {};
+const mx = E.merc = f => { const md = f && f.unit && f.ally && C.VESTIGE[f.cardId]; if (!md || !(md.merc || md.creature)) return null; return READ[f.cardId] || (READ[f.cardId] = readLines([E.vSpecial(f)].concat(md.attacks.map(a => a.raw)).join('\n'))); };
+// the units of the party with this line in play (owner: only this hero's)
+const withLine = (S, k, owner) => E.allyUnits(S, owner).filter(f => { const M = mx(f); return M && M[k]; });
+// a lasting line does not work while its owner is Stunned? It does: Stun only costs actions.
+
+// ---------------------------------------------------------------- 2. always-on lines
+const _armour = E.armour;
+E.armour = (S, f) => _armour(S, f) + (f.side === 'hero' ? withLine(S, 'heroArmour').filter(u => E.adj(u, f)).reduce((n, u) => n + mx(u).heroArmour, 0) : 0);
+E.held = (S, f, pos) => f.side === 'monster' && withLine(S, 'hold').find(u => C.dist(pos, at(u)) === 1) || null;
+E.slips = f => { const M = mx(f); return !!(M && (M.slips || f.deb.hidden)); };
+const _door = E.doorMove;
+E.doorMove = (S, h, k) => h && h.id && withLine(S, 'doors', h.id).some(u => dist(u, h) <= mx(u).doors) ? 0 : _door(S, h, k);
+E.stashExtra = (S, h) => withLine(S, 'stash', h.id).reduce((n, u) => { E.log(S, 'loot', `${u.name}: the Stash gives ${mx(u).stash} more treasure cards to choose from.`); return n + mx(u).stash; }, 0);
+G.trapFocus = function (h) { const u = withLine(this.S, 'trapFocus', h.id).find(u => dist(u, h) <= mx(u).doors); if (!u) return 0; this.log('summon', `${u.name}: (FOCUS ${mx(u).trapFocus}) on the trap Save.`); return mx(u).trapFocus; };
+G.noSurprise = function (h) { const u = withLine(this.S, 'noSurprise').find(u => dist(u, h) <= mx(u).noSurprise); return u ? `${u.name} is near` : null; };
+G.onReveal = function (h, t) {
+  const S = this.S, ks = Object.keys(S.hexes).filter(k => S.hexes[k].tile === t.id).map(C.unkey);
+  for (const u of withLine(S, 'explore', h.id)) if (ks.some(p => C.dist(p, at(u)) <= mx(u).explore)) { E.gainFocus(h, 1, 'explore'); this.log('explore', `${u.name} lights the way: ${h.name} gains 1 Explore token.`); }
+};
+const _partyDam = G.partyDam;
+G.partyDam = function (att, terms) {
+  let n = _partyDam.call(this, att, terms);
+  if (att.side === 'hero') for (const u of withLine(this.S, 'heroDam')) { const M = mx(u).heroDam; if (dist(u, att) <= M.range) { n += M.n; if (terms) terms.push(`+${M.n} ${u.name}`); } }
+  return n;
+};
+// the Squire: asked after the roll, before the damage
+G.takeHit = async function (def, att) {
+  const S = this.S; if (!E.isParty(def) || att.side !== 'monster') return null;
+  for (const u of withLine(S, 'takeHit')) {
+    if (u.id === def.id || !E.adj(u, def) || u.deb.stun || u.hitRound === S.round || !alive(S, u)) continue;
+    const own = S.figs[u.owner] || this.hero;
+    if (!await this.askFor(own, u.name, `${att.name} hits ${def.name} (HP ${def.hp}/${def.maxHp}). Does ${u.name} (HP ${u.hp}/${u.maxHp}, Armour ${E.armour(S, u)}) take the hit instead? Once per round.`, [{ label: `${u.name} takes the hit`, value: true }, { label: 'No', value: false }])) continue;
+    u.hitRound = S.round; this.log('react', `${u.name} takes the hit instead of ${def.name}.`); return u;
+  }
+  return null;
+};
+// the Medics
+G.saveHero = function (f) {
+  const S = this.S, u = withLine(S, 'saveHero').find(u => !u.saved && dist(u, f) <= mx(u).saveHero); if (!u) return false;
+  const M = mx(u); u.saved = true; f.hp = Math.min(f.maxHp, M.saveAt || Math.max(1, Math.floor(f.maxHp / 2)));
+  this.log('heal', `${u.name} saves ${f.name}: it stays at ${f.hp} HP. That was its one time this scenario.`); return true;
+};
+const _destroyed = G.vestigeDestroyed;
+G.vestigeDestroyed = async function (f, by) {
+  const S = this.S, M = mx(f);
+  const u = withLine(S, 'saveAlly').find(u => u.id !== f.id && !u.saved && dist(u, f) <= mx(u).saveAlly);
+  if (u) { u.saved = true; f.hp = Math.max(1, Math.floor(f.maxHp / 2)); this.log('heal', `${u.name} saves ${f.name}: it stays at ${f.hp} HP. That was its one time this scenario.`); this.io.update(); return false; }
+  if (M && M.lateFall && !f.lastStand) { f.lastStand = true; f.hp = 1; this.log('summon', `${f.name} is at 0 HP, but stands until the end of the round.`); this.io.update(); return false; }
+  return _destroyed.call(this, f, by);
+};
+const _endOfRound = G.endOfRound;
+G.endOfRound = async function () { for (const f of E.allyUnits(this.S)) if (f.lastStand) { this.log('summon', `${f.name}'s last stand ends.`); await _destroyed.call(this, f); } return _endOfRound.call(this); };
+const _damage = G.damage;
+G.damage = async function (f, n, o) {
+  if (f.lastStand && n > 0) { this.log('combat', `${f.name} is already at 0 HP: it stands until the end of the round.`); return false; }
+  if (n > 0 && f.deb && f.deb.lulled) { delete f.deb.lulled; this.log('debuff', `${f.name} takes damage and is no longer lulled.`); }
+  if (n > 0 && f.unit && f.deb.hidden) { delete f.deb.hidden; this.log('summon', `${f.name} takes damage: it is no longer Hidden.`); }
+  if (o && o.hit) f._hitN = n;   // the whole damage of the last hit, for "half that damage"
+  return _damage.call(this, f, n, o);
+};
+
+// ---------------------------------------------------------------- 3. attacks
+// the printed check; what stands after the damage is read in engine.js (hitExtras, D1129) ("(STR) vs (REFLEX)")
+const _monsterSpec = G.monsterSpec;
+G.monsterSpec = function (m, a) {
+  const sp = _monsterSpec.call(this, m, a); if (!mx(m) || a.cast) return sp;
+  const raw = String(a.raw || ''), chk = raw.match(/\((STR|DEX|MAG|FLOW|PERC)\) vs \((\w+)\)/);
+  if (chk) sp.check = { a: [chk[1]], d: C.DEFENCE_STATS[chk[2]] || [chk[2]] };
+  return sp;
+};
+// (DAM +N) and (FOCUS N) that depend on who attacks whom. Put on the spec for one roll and taken off again, so a nested attack counts anew.
+G.mercBonus = function (att, def, spec) {
+  const S = this.S, out = { dam: 0, focus: 0 }, M = mx(att), raw = spec.attack && M ? String(spec.attack.raw) : '', tier = def.mname && (C.MON[def.mname] || {}).tier;
+  const dam = (n, why) => { if (n) { out.dam += n; this.log('summon', `${att.name}: (DAM +${n}), ${why}.`); } }, focus = (n, why) => { if (n) { out.focus += n; this.log('summon', `${att.name}: (FOCUS ${n}), ${why}.`); } };
+  if (raw) {
+    if (att.hp <= att.maxHp / 2) dam(num(raw, /If it is \*\*Bloodied\*\*: \(DAM \+(\d+)\)/), 'it is Bloodied');
+    if (att.deb.hidden) dam(num(raw, /If it is \*\*Hidden\*\*: \(DAM \+(\d+)\)/), 'it attacks from hiding');
+    if (def.hp <= def.maxHp / 2) dam(num(raw, /If the target is \*\*Bloodied\*\*: \(DAM \+(\d+)\)/), 'the target is Bloodied');
+    if (tier === 'Elite') dam(num(raw, /If the target is Elite: \(DAM \+(\d+)\)/), 'the target is Elite');
+    if (tier === 'Unique') dam(num(raw, /If it is Unique: \(DAM \+(\d+)\)/), 'the target is Unique');
+    if (!att.movedNow) focus(num(raw, /If it did not move this turn: \(FOCUS (\d+)\) on this attack/), 'it did not move');
+  }
+  if (E.isParty(att) && def.side === 'monster') {
+    for (const u of withLine(S, 'adjFocus')) if (u.id !== att.id && E.adj(u, att)) focus(mx(u).adjFocus, `${u.name} is adjacent`);
+    for (const u of withLine(S, 'falcon')) if (u.falconOn === def.id) focus(mx(u).falcon.n, `${u.name}'s falcon circles ${def.name}`);
+  }
+  return out;
+};
+const withBonus = async function (g, att, def, spec, run, plus) {
+  const old = spec._mx || { dam: 0, focus: 0 }, b = g.mercBonus(att, def, spec); if (plus) b.dam += plus;
+  const put = (a, z) => { spec.bonusDam = (spec.bonusDam || 0) + a.dam - z.dam; spec.focus = (spec.focus || 0) + a.focus - z.focus; spec._mx = a; };
+  put(b, old); try { return await run(); } finally { put(old, b); }
+};
+const _resolve = G.resolveAttack;
+G.resolveAttack = async function (att, def, spec, o) {
+  if (!spec || att.hp <= 0 || def.hp <= 0) return _resolve.call(this, att, def, spec, o);
+  const D = mx(def); if (D && D.retMiss && E.adj(att, def)) def._retOnMiss = def.name;
+  return withBonus(this, att, def, spec, async () => {
+    if (att.unit && att.deb.hidden) { delete att.deb.hidden; this.log('summon', `${att.name} attacks: it is no longer Hidden.`); }
+    return _resolve.call(this, att, def, spec, o);
+  });
+};
+// a hero's Spell is an attack too, rolled as a Cast or a Save: the Banner Carrier's (DAM +1) is not in partyDam there
+for (const nm of ['resolveCastAttack', 'resolveSaveAttack']) { const f0 = G[nm]; G[nm] = function (h, m, spec, step, o) {
+  const plus = h.side === 'hero' ? withLine(this.S, 'heroDam').filter(u => dist(u, h) <= mx(u).heroDam.range).reduce((n, u) => n + mx(u).heroDam.n, 0) : 0;
+  return withBonus(this, h, m, spec, () => f0.call(this, h, m, spec, step, o), plus); }; }
+
+const typed = (g, m, n, type) => { const sp = (C.MON[m.mname] || {}).special || {}, in_ = k => (sp[k] || []).includes(type); return in_('immune') ? 0 : in_('resist') ? Math.floor(n / 2) : in_('vulnerable') ? n * 2 : n; };
+const near = (S, p, n, not) => E.monsters(S).filter(x => x !== not && x.hp > 0 && C.dist(at(x), p) <= n);
+const _riders = G.hitRiders;
+G.hitRiders = async function (att, def, spec, ctx) {
+  await _riders.call(this, att, def, spec, ctx);
+  const S = this.S, M = mx(att), raw = spec.attack && String(spec.attack.raw || ''); if (!M || !raw || raw === ' ' || def.side !== 'monster') return;
+  const type = spec.damType, was = at(def); let m;
+  const spill = async (x, n) => { const k = typed(this, x, n, type); this.log('combat', `${att.name}: ${x.name} takes ${k}${type ? ' ' + type : ''} damage (half).`); await this.damage(x, k, { attacker: att, src: att.name, ignoreArmour: true }); };
+  const half = Math.floor((def._hitN || 0) / 2);
+  if (half && ctx.dealt && (m = raw.match(/Deal half that damage to another enemy within \(RANGE (\d+)\) of the target/))) {
+    const x = near(S, was, +m[1], def).sort((a, b) => a.hp - b.hp)[0]; if (x) await spill(x, half);
+  }
+  if (half && ctx.dealt && /Deal half that damage to each enemy adjacent to the target/.test(raw)) for (const x of near(S, was, 1, def)) { if (S.status !== 'playing') return; await spill(x, half); }
+  if ((m = raw.match(/Each enemy adjacent to the target gains \(SLOW (\d+)\)/))) for (const x of near(S, was, 1, def)) this.applyDebuffs(att, x, [{ k: 'slow', n: +m[1] }]);
+  if (!alive(S, def)) return;
+  if ((m = raw.match(/If a Weak or Standard target has (\d+) HP or less left: It dies/)) && ['Weak', 'Standard'].includes(C.MON[def.mname].tier) && def.hp <= +m[1]) {
+    this.log('combat', `${att.name} finishes ${def.name} (${def.hp} HP left).`); await this.kill(def, att); return;
+  }
+  const hit = (raw.match(/\(HIT\):[^\n]*/) || [''])[0];   // a ranged Strike that moves its target (a melee Push is D978's)
+  if (spec.ranged && !spec.spell) { if ((m = hit.match(/\(PUSH (\d+)\)/))) await this.push(att, def, +m[1], {}); }
+};
+// after an attack of its own activation: Rampage, and the Sword Dancer's passes
+const _attack = G.vestigeAttack;
+G.vestigeAttack = async function (f, a, target, o) {
+  const S = this.S, M = mx(f), rn = this.retN(f), r = await _attack.call(this, f, a, target, o), go = () => alive(S, f) && S.status === 'playing' && this.retN(f) === rn;
+  if (!M || (o && o._more)) return r;
+  const more = (x, a2) => _attack.call(this, f, a2 || a, x, { moved: 0, _more: true });
+  if (M.passing && go()) for (const x of E.monsters(S).filter(x => x.id !== target.id && (f.passed || []).includes(x.id)).slice(0, M.passing)) { if (!go()) break; this.log('summon', `${f.name} strikes ${x.name} in passing.`); await more(x); }
+  if (M.rampage && !alive(S, target) && target.hp <= 0 && f.rampRound !== S.round && go()) {
+    const rc = E.reach(S, f, f.deb.immobilised ? 0 : M.rampage, {}), here = C.key(f.q, f.r), spots = [[here, 0]].concat(Object.entries(rc.ends)); let best = null;
+    for (const x of E.monsters(S)) for (const [k, c] of spots) if (this.canUse(f, a, C.unkey(k), x, c) && (!best || c < best.c || (c === best.c && x.hp < best.x.hp))) best = { x, k, c };
+    if (best) { f.rampRound = S.round; this.log('summon', `${f.name}: Rampage!`); if (best.k !== here) await this.vestigeWalk(f, rc, here, best.k, false); if (go() && alive(S, best.x)) await more(best.x); }
+  }
+  return r;
+};
+
+// ---------------------------------------------------------------- 4. moving
+const _walk = G.vestigeWalk;
+G.vestigeWalk = async function (f, rc, from, to, noOA) {
+  const M = mx(f), path = E.path(rc, from, to);
+  f.movedNow = true;
+  await _walk.call(this, f, rc, from, to, noOA || E.slips(f));
+  if (M && M.passing) { const end = path.indexOf(C.key(f.q, f.r)); f.passed = E.monsters(this.S).filter(x => path.slice(1, end + 1).some(k => C.dist(C.unkey(k), at(x)) === 1)).map(x => x.id); }
+};
+G.pathValue = function (f, rc, here, k, target) {   // the Sword Dancer takes the way past the most enemies
+  const M = mx(f); if (!M || !M.passing || k === here) return 0;
+  const path = E.path(rc, here, k).slice(1); return 10 * Math.min(M.passing, E.monsters(this.S).filter(x => x !== target && path.some(p => C.dist(C.unkey(p), at(x)) === 1)).length);
+};
+G.holdsBack = function (f, md) {
+  if (!mx(f) || md.behaviour !== 'Cautious' || E.monsters(this.S).some(m => E.adj(m, f)) || !md.attacks.some(a => a.kind === 'ranged' && (f.ready || {})[a.name]) || md.attacks.some(a => a.kind !== 'melee' && !(f.ready || {})[a.name])) return false;
+  this.log('summon', `${f.name} reloads and keeps its distance.`); return true;
+};
+const _sentinels = G.sentinels;
+G.sentinels = async function (m, from) {
+  await _sentinels.call(this, m, from);
+  const S = this.S;
+  for (const u of withLine(S, 'approach')) {
+    if (!alive(S, m) || S.status !== 'playing') return;
+    if (u.deb.stun || u.strikeRound === S.round || !E.adj(u, m) || C.dist(from, at(u)) <= 1) continue;
+    const a = C.MON[u.mname].attacks.find(x => this.canUse(u, x, at(u), m, 0)); if (!a) continue;
+    u.strikeRound = S.round; this.log('summon', `${m.name} moves next to ${u.name}: it strikes first.`); await _attack.call(this, u, a, m, { moved: 0, _more: true });
+  }
+};
+// the Exiled Archmage: the player picks the Spell before it acts
+const _canUse = G.canUse;
+G.canUse = function (m, a, from, target, moved) { return !(m._only && a.name !== m._only) && _canUse.call(this, m, a, from, target, moved); };
+const _act = G.vestigeAct;
+G.vestigeAct = async function (f, o) {
+  const S = this.S, M = mx(f); delete f.movedNow; delete f.passed;
+  if (!M) return _act.call(this, f, o);
+  const open = M.chooseSpell ? C.MON[f.mname].attacks.filter(a => ((f.ready || {})[a.name] || 0) <= 1) : [];
+  if (open.length > 1 && E.monsters(S).length && !f.deb.stun) f._only = await this.askFor(S.figs[f.owner] || this.hero, f.name, 'Which Spell does it cast this turn?', open.map(a => ({ label: a.name, value: a.name })));
+  try { return await _act.call(this, f, o); } finally { delete f._only; }
+};
+
+// ---------------------------------------------------------------- 5. creatures: "Place a **Wolf** ...: HP 9, Move 7. Jaws: (MELEE) (STRIKE), (DEX) vs (MARTIAL): (HIT): (DEX) (PIERCING) (DAM)."
+// Each is a Unit of its own with its mercenary's stats. It acts right after it (as a Soldier), and leaves with it.
+for (const md of Object.values(C.VESTIGE)) {
+  const t = (md.merc && md.card && md.card.SPECIAL) || '', p = t.match(/Place a \*\*(\w+)\*\*([^:]*): HP (\d+), Move (\d+)\. (\w+): \(MELEE\) \(STRIKE\), \((\w+)\) vs \((\w+)\): \(HIT\): \((\w+)(?: ([+-]\d+))?\) \((\w+)\) \(DAM\)\.(.*)/);
+  if (!p) continue;
+  const mod = +(p[9] || 0), dam = md[p[8]] + mod, bonus = (p[11].match(/If an ally is adjacent to the target: \(DAM \+(\d+)\)/) || [])[1], id = `${md.id}-${p[1].toUpperCase()}`, name = `${p[1]} (${md.name})`;
+  const c = { id, name, level: md.level, tier: 'Weak', types: 'Beast', behaviour: 'Soldier', traits: [], move: +p[4], hp: +p[3], armour: 0, xp: 0, loot: 0, pool: 0, copies: 1, creature: md.id, def: md.def,
+    attacks: [{ kind: 'melee', name: p[5], range: 1, dam, damStat: p[8], damMod: mod, damType: cap(p[10]), star: '', thrown: false, complex: false, raw: `${p[5]}: (MELEE) (STRIKE)\n(${p[6]}) vs (${p[7]}):\n(HIT): (${p[8]}${p[9] ? ' ' + p[9] : ''}) (${p[10]}) (DAM).` }],
+    special: { raw: '', keywords: [], resist: [], vulnerable: [], immune: [] }, card: { ATT1: '', ATT2: '', ATT3: '', DEFENCE: '', TRAITS: '', SPECIAL: bonus ? `If another ally is adjacent to its target: (DAM +${bonus}).` : '' }, vestige: Object.assign({}, md.vestige) };
+  for (const k of ['STR', 'DEX', 'MAG', 'FLOW', 'PERC']) c[k] = md[k];
+  c.card.ATT1 = c.attacks[0].raw.replace(/\n/g, '<BR>');
+  C.MON[name] = C.MONID[id] = C.VESTIGE[id] = c;
+  md.raises = { id, short: p[1], setup: /\(SETUP\): Place a \*\*/.test(t), onDeath: num(t, /When an enemy dies within \(RANGE (\d+)\) of it: Place a/) };
+}
+const raises = f => (C.VESTIGE[f.cardId] || {}).raises;
+E.creatures = (S, f) => E.allyUnits(S).filter(x => x.master === f.id);
+const freeBeside = (S, f) => C.neighbours(at(f)).filter(n => E.isFloor(S, n[0], n[1]) && !E.occupant(S, n[0], n[1])).map(n => C.key(n[0], n[1]))[0];
+const _place = G.placeAlly;
+G.placeCreature = async function (f, hk) {
+  const R = raises(f), k = hk || freeBeside(this.S, f);
+  if (!k) { this.log('warn', `${f.name}: no empty hex for its ${R.short}.`); return null; }
+  const c = await _place.call(this, this.S.figs[f.owner], { id: R.id, uid: null }, k, f.name);
+  if (c) { c.master = f.id; c.name = R.short; } return c;
+};
+G.placeAlly = function (h, inst, hk, why) {   // no extra wait for the others: the Merchant's shop shows its mercenary at once
+  const R = raises({ cardId: inst.id }), p = _place.call(this, h, inst, hk, why); return R && R.setup ? p.then(async f => { if (f) await this.placeCreature(f); return f; }) : p;
+};
+const dismiss = (g, f) => { for (const c of E.creatures(g.S, f)) { delete g.S.figs[c.id]; g.log('summon', `${c.name} leaves with ${f.name}.`); } };
+const _leaves = G.vestigeLeaves;
+G.vestigeLeaves = async function (f, how, o) { const r = await _leaves.call(this, f, how, o); if (!this.S.figs[f.id]) dismiss(this, f); return r; };
+const _recruit = G.recruit;
+G.recruit = function (h, ...a) { const old = this.mercUnit(h); if (old) dismiss(this, old); return _recruit.call(this, h, ...a); };
+// the Grave Piper: a Skeleton where an enemy dies, until the end of your next turn
+const _deathAuras = G.deathAuras;
+G.deathAuras = async function (f) {
+  const r = await _deathAuras.call(this, f), S = this.S;
+  if (f.side === 'monster') for (const u of E.allyUnits(S)) { const R = raises(u); if (!R || !R.onDeath || dist(u, f) > R.onDeath || !S.figs[u.owner]) continue;
+    const k = C.key(f.q, f.r); if (E.occupant(S, f.q, f.r) || !E.isFloor(S, f.q, f.r)) continue;
+    const c = await this.placeCreature(u, k); if (c) c.turnsLeft = S.activeHero === u.owner && ['actions', 'stunned', 'upkeep'].includes(S.phase) ? 2 : 1; }
+  return r;
+};
+const _unbind = G.unbindMonsters;
+G.unbindMonsters = function (h) {   // the end of your turn
+  for (const c of E.allyUnits(this.S, h.id)) if (c.turnsLeft && !--c.turnsLeft) { delete this.S.figs[c.id]; this.log('summon', `${c.name} crumbles: it is the end of your turn.`); }
+  return _unbind.call(this, h);
+};
+
+// ---------------------------------------------------------------- 6. (UPKEEP)
+const sees = (S, f, x) => dist(f, x) <= 1 || E.los(S, at(f), at(x));
+const pickFig = async (g, list, title) => { if (list.length < 2) return list[0] || null; const k = await g.io.pickHex(title, list.map(x => C.key(x.q, x.r)), false); return list.find(x => C.key(x.q, x.r) === k) || list[0]; };
+const _decay = G.vestigeDecay;
+G.vestigeDecay = async function (h) {
+  await _decay.call(this, h);
+  const S = this.S;
+  for (const f of E.allyUnits(S, h.id)) {
+    const M = mx(f); if (!M || !alive(S, f) || S.status !== 'playing') continue;
+    if (M.hide && !f.deb.hidden && !E.monsters(S).some(m => E.adj(m, f))) { f.deb.hidden = true; this.log('summon', `${f.name} is Hidden: enemies ignore it until it attacks or takes damage.`); }
+    if (M.healLow) { const x = E.heroes(S).filter(x => dist(x, f) <= M.healLow.range).sort((a, b) => a.hp - b.hp)[0];
+      if (x && (x.hp < x.maxHp || E.hasDebuff(x))) { const b = x.hp; this.heal(x, M.healLow.n, f.name); if (M.overflow && x.hp > b && x.hp >= x.maxHp && !(x.tokens.ward > 0)) { x.tokens.ward = 1; this.log('fx', `Overflow: ${x.name} is at full HP and gains a Ward token.`); } } }
+    if (M.healAll) for (const x of E.party(S)) if (x.id !== f.id && x.hp > 0 && (x.side === 'hero' || x.unit) && !x.lastStand && x.hp < x.maxHp && dist(x, f) <= M.healAll.range) this.heal(x, M.healAll.n, f.name);
+    if (M.falcon) { delete f.falconOn; const x = await pickFig(this, E.monsters(S).filter(m => !m.deb.hidden && dist(m, f) <= M.falcon.range && sees(S, f, m)), `${f.name}: which enemy does its falcon circle?`); if (x) { f.falconOn = x.id; this.log('summon', `${f.name}'s falcon circles ${x.name}: attacks against it gain (FOCUS ${M.falcon.n}).`); } }
+  }
+};
+
+// ---------------------------------------------------------------- 7. Orders. `can`: is there anything to do (else the button is off and no card is lost); `run`: do it
+const reachOf = (g, f, m) => E.party(g.S).filter(x => x.id !== f.id && x.hp > 0 && (x.side === 'hero' || x.unit) && dist(x, f) <= +m[1]);
+const foes = (g, f, n) => E.monsters(g.S).filter(x => !x.deb.hidden && dist(x, f) <= n && sees(g.S, f, x));
+const shots = (g, f, md) => E.monsters(g.S).filter(x => x.hp > 0 && !x.deb.hidden).map(x => ({ x, a: md.attacks.find(a => g.canUse(f, a, at(f), x, 0)) })).filter(o => o.a);
+const debs = x => Object.keys(x.deb || {}).filter(k => k !== 'hidden' && x.deb[k]);
+const ORDERS = [
+  { re: /If its (\w+) is gone, place a new one adjacent to it/, can: (g, h, f) => !E.creatures(g.S, f).length && !!freeBeside(g.S, f), run: (g, h, f) => g.placeCreature(f) },
+  { re: /Each hero within \(RANGE (\d+)\) of it gains \(COMBAT FOCUS (\d+)\) and may \(MOVE (\d+)\)/, can: (g, h, f, m) => E.heroes(g.S).some(x => dist(x, f) <= +m[1]),
+    run: async (g, h, f, m) => { for (const x of E.heroes(g.S).filter(x => dist(x, f) <= +m[1])) { E.gainFocus(x, +m[2]); g.log('fx', `${x.name} gains ${m[2]} Combat Focus token.`); if (g.S.status === 'playing') await g.walkFree(x, +m[3], 'March Beat'); } } },
+  { re: /Remove each debuff from a hero within \(RANGE (\d+)\) of it\. \(HEAL (\d+)\) that hero/, can: (g, h, f, m) => reachOf(g, f, m).some(x => x.side === 'hero' && (x.hp < x.maxHp || debs(x).length)),
+    run: async (g, h, f, m) => { const x = await pickFig(g, reachOf(g, f, m).filter(x => x.side === 'hero' && (x.hp < x.maxHp || debs(x).length)), `${f.name}: purge which hero?`); const k = debs(x); for (const d of k) g.removeDebuff(x, d); if (k.length) g.log('fx', `${x.name} loses ${k.join(', ')}.`); g.heal(x, +m[2], f.name); } },
+  { re: /It casts [\w ]+ now, against an enemy and each enemy adjacent to that enemy/, can: (g, h, f, m, md) => shots(g, f, md).length > 0,
+    run: async (g, h, f, m, md) => { const s = shots(g, f, md), x = await pickFig(g, s.map(o => o.x), `${f.name}: choose its target`), a = s.find(o => o.x === x).a, rest = near(g.S, at(x), 1, x); for (const y of [x].concat(rest)) if (alive(g.S, f) && alive(g.S, y) && g.S.status === 'playing') await g.vestigeAttack(f, a, y, { moved: 0 }); } },
+  { re: /Look at the top card of the dungeon deck\. You may put it on the bottom/, can: g => g.S.dungeonDeck.length > 0,
+    run: async (g, h, f) => { const S = g.S, top = E.dungeonTop(S); if (await g.io.ask(f.name, `The top card of the dungeon deck: ${top}.`, [{ label: 'Leave it on top', value: false }, { label: 'Put it on the bottom', value: true }])) { S.dungeonDeck.unshift(S.dungeonDeck.pop()); g.log('summon', `${f.name}: the top dungeon card goes to the bottom.`); } else g.log('summon', `${f.name}: the top dungeon card stays.`); } },
+  { re: /Place a Trap token in an empty hex within \(RANGE (\d+)\) of it\. Deal (\d+) \((\w+)\) damage/, can: (g, h, f, m) => chargeHexes(g, f, +m[1]).length > 0,
+    run: async (g, h, f, m) => { const k = await g.io.pickHex(`${f.name}: place the charge`, chargeHexes(g, f, +m[1]), false); if (k) { g.S.tokens[k] = { kind: 'trap', name: 'Charge', uid: 'merc' + f.id, by: h.id, fx: [], charge: { n: +m[2], type: cap(m[3]) } }; g.log('summon', `${f.name} sets a charge.`); } } },
+  { re: /Remove all exhaust tokens from one of your items/, can: (g, h) => Object.keys(h.exhausted || {}).length > 0,
+    run: async (g, h, f) => { const ids = Object.keys(h.exhausted), id = ids.length > 1 ? await g.io.ask(f.name, 'Which item is ready again?', ids.map(i => ({ label: `${(C.ITEMS[i] || {}).name || i} (${h.exhausted[i]} exhaust token${h.exhausted[i] === 1 ? '' : 's'})`, value: i, item: i }))) : ids[0]; delete h.exhausted[id]; g.log('item', `${f.name}: ${(C.ITEMS[id] || {}).name || id} is ready again.`); } },
+  { re: /\(HEAL (\d+)\) a unit adjacent to it/, can: (g, h, f) => reachOf(g, f, [0, 1]).some(x => x.hp < x.maxHp), run: async (g, h, f, m) => { const x = await pickFig(g, reachOf(g, f, [0, 1]).filter(x => x.hp < x.maxHp), `${f.name}: heal whom?`); g.heal(x, +m[1], f.name); } },
+  { re: /An enemy within \(RANGE (\d+)\) of it\. \(TEST\): \(MAG\) vs \(WILL\): \(SUCCESS\): It does not act on its next turn/, can: (g, h, f, m) => foes(g, f, +m[1]).some(x => !(f.lulled || []).includes(x.id)),
+    run: async (g, h, f, m) => { const S = g.S, x = await pickFig(g, foes(g, f, +m[1]).filter(x => !(f.lulled || []).includes(x.id)), `${f.name}: lull which enemy?`); (f.lulled = f.lulled || []).push(x.id);
+      const w = Math.max(...C.DEFENCE_STATS.WILL.map(s => E.stat(S, x, s))), r = await g.skillCheck(f, E.stat(S, f, 'MAG'), w, { label: `${f.name}: Lull (MAG vs WILL)`, passFail: true, opp: x, vs: x });
+      if (r === 'success') { x.deb.lulled = true; g.log('debuff', `${x.name} is lulled: it does not act on its next turn, unless it takes damage.`); } else g.log('summon', `${x.name} resists.`); } },
+  { re: /It swaps places with you or an ally within \(RANGE (\d+)\) of it, then attacks with \(FOCUS (\d+)\)/, can: (g, h, f, m) => reachOf(g, f, m).length > 0,
+    run: async (g, h, f, m, md) => { const S = g.S, x = await pickFig(g, reachOf(g, f, m), `${f.name}: swap places with whom?`), p = at(x); [x.q, x.r] = at(f); [f.q, f.r] = p; g.log('move', `${f.name} and ${x.name} swap places (no Opportunity Attacks).`); g.io.update();
+      if (x.side === 'hero') { x.movedThisTurn = true; await g.onEnterHex(x); }
+      const s = alive(S, f) && S.status === 'playing' ? shots(g, f, md) : []; if (!s.length) { g.log('summon', `${f.name} has no target in range.`); return; }
+      const y = await pickFig(g, s.map(o => o.x), `${f.name}: choose its target`); await g.vestigeAttack(f, s.find(o => o.x === y).a, y, { moved: 0, focus: +m[2], focusSrc: 'Trade Places' }); } },
+  { re: /Move 1 card from your cooldown pile to your hand/, can: (g, h) => h.cooldown.length > 0,
+    run: async (g, h, f) => { const u = h.cooldown.length > 1 ? await g.io.ask(f.name, 'Return which card from your Cooldown pile to your hand?', h.cooldown.map(c => ({ label: E.card(c).name, value: c.uid, card: c.id }))) : h.cooldown[0].uid, i = h.cooldown.findIndex(c => c.uid === u); if (i >= 0) { const c = h.cooldown.splice(i, 1)[0]; h.hand.push({ uid: c.uid, id: c.id }); g.log('fx', `${f.name}: ${E.card(c).name} returns to ${h.name}'s hand.`); } } },
+  { re: /Each enemy within \(RANGE (\d+)\) of it gains \(ROOTED\)/, can: (g, h, f, m) => near(g.S, at(f), +m[1]).length > 0, run: async (g, h, f, m) => { for (const x of near(g.S, at(f), +m[1])) g.applyDebuffs(f, x, [{ k: 'immobilise' }]); } },
+];
+const chargeHexes = (g, f, n) => Object.keys(g.S.hexes).filter(k => { const p = C.unkey(k), S = g.S; return E.isFloor(S, p[0], p[1]) && !E.occupant(S, p[0], p[1]) && !S.tokens[k] && !S.corpses[k] && !S.hexes[k].feature && !S.doors[k] && C.dist(at(f), p) <= n && (C.dist(at(f), p) <= 1 || E.los(S, at(f), p)); });
+const orderOf = ord => { for (const x of ORDERS) { const m = ord.match(x.re); if (m) return { x, m }; } return null; };
+const _canOrder = G.canOrder;
+G.canOrder = function () {
+  if (!_canOrder.call(this)) return false;
+  const h = this.hero, f = this.mercUnit(h), o = orderOf(this.mercOrderText(f)); return !o || !f.lastStand && !f.deb.stun && !!o.x.can(this, h, f, o.m, C.VESTIGE[f.cardId]);
+};
+G.mercOrderX = async function (h, f, ord, md) { const o = orderOf(ord); if (!o) return false; await o.x.run(this, h, f, o.m, md); return true; };
+const _spring = G.springTrap;
+G.springTrap = async function (m, k) {
+  const S = this.S, c = (S.tokens[k] || {}).charge; if (!c) return _spring.call(this, m, k);
+  const h = S.figs[S.tokens[k].by] || this.hero; delete S.tokens[k];
+  const n = typed(this, m, c.n, c.type); this.log('fx', `${m.name} walks into the charge: ${n} ${c.type} damage.`);
+  await this.damage(m, n, { src: 'a charge', ignoreArmour: true });
+  if (alive(S, m)) this.applyDebuffs(h, m, [{ k: 'prone' }]); this.io.update();
+};
 })();
 
 </script>
@@ -15723,7 +16139,7 @@ function hexUnder(k, bare) {
   const S = G.S, out = [];
   const c = S.corpses[k]; if (c) { const n = (c.under || []).length; out.push(`<b>Corpse: ${esc(c.mname)}</b>${n ? ` (and ${n} more under it: ${c.under.map(x => esc(x.mname)).join(', ')})` : ''}<br>${c.spent ? 'Turned over (spent). ' : ''}Loot ${c.loot} (roll ${c.loot} d6; gold × DL ${S.dungeonLevel}; each 6 = a treasure card). Loot for 1 Move from on or next to it.`); }
   const t = S.tokens[k]; if (t) out.push({ cache: `<b>Stash</b><br>Loot it for 1 Move from on or next to it: draw ${(t.n || 1)} treasure card${t.n > 1 ? 's' : ''}.`, shrine: '<b>Forgotten Shrine</b><br>End a move here: you may lose 2 HP to gain (FOCUS 2) and 1 Explore token. Then it is removed.', altar: '<b>Bloodied Altar</b><br>End a move here: you may lose 3 HP to draw 1 treasure card. Then it is removed.', spring: `<b>Healing Spring</b><br>End a move here: (HEAL) ${3 + S.dungeonLevel}, clears minor debuffs.`, smoke: '<b>Smoke</b><br>Blocks line of sight (its hex and the hexes next to it) until the end of the round.', trap: `<b>${esc(t.name || 'Trap')}</b> (your trap)<br>The first enemy to enter: ${(t.fx || []).map(f => f.k === 'damFig' ? `${f.stat ? `damage equal to your (${f.stat})` : `${f.n} damage`} (ignores Armour)` : f.k === 'immobilise' ? '(ROOTED)' : `(${f.k.toUpperCase()})`).join(', ')}. Then this token is removed.`, caltrops: '<b>Caltrops</b><br>The first enemy to enter takes 1 damage (ignores Armour) and gains (SLOW).', ice: '<b>[Ice]</b> (Black Ice)<br>The first enemy to enter gains (SLOW 2). Then this token is removed.', captive: '<b>Captive</b><br>On or next to it: spend 1 Move to free it. Draw the top card of the ally pool: it is your mercenary until it falls (one per hero).', merchant: '<b>Wandering Merchant</b><br>Monsters ignore it. Any figure may move through it; none may end a move on it. It has a place on the initiative track: on each of its turns it moves 4 hexes towards the dungeon token.<br>Next to it: spend 1 Move to buy and sell (town prices).' }[t.kind] || '');
-  if (S.doors[k]) out.push('<b>Closed door</b><br>Blocks movement, reveals and line of sight. Open it for ' + (1 + ((S.doorCost || {})[k] || 0)) + ' Move from on or next to it. A model cannot end its turn on a closed door.');
+  if (S.doors[k]) out.push('<b>Closed door</b><br>Blocks movement, reveals and line of sight. Open it for ' + E.doorMove(S, G.hero || {}, k) + ' Move from on or next to it. A model cannot end its turn on a closed door.');
   const hx = S.hexes[k];
   if (hx && hx.feature === 'start') out.push('<b>Start tile centre</b><br>Spend your whole turn here to Escape: the scenario is failed, but you keep everything.');
   else if (hx && hx.feature) {
