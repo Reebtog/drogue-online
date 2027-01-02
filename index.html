@@ -12747,25 +12747,26 @@ K.prepare = function (camp, scen) {
   const oldDL = camp.dl;
   if (newDL > camp.dl) {
     camp.dl = newDL;
-    if (!camp.addedLevels.includes(newDL)) {
-      camp.addedLevels.push(newDL);
+    // every level up to the new one joins in turn, so a start at a higher level (or a jump of two) has the same mix as a climb (2 Jan; it used to add only the new level)
+    for (let lv = 2; lv <= newDL; lv++) if (!camp.addedLevels.includes(lv)) {
+      camp.addedLevels.push(lv);
       // D177: shuffle all the new level's monsters into the pool (tutorials: every set)
-      const m = camp.monSupply.filter(x => mon(x).level === newDL);
+      const m = camp.monSupply.filter(x => mon(x).level === lv);
       for (const x of m) { take(camp.monSupply, x); camp.monsterPool.push(x); }
       C.shuffle(camp, camp.monsterPool);
       // D180: that level's items shuffle into the treasure pool
-      const it = camp.trSupply.filter(x => C.ITEMS[x].level === newDL);
+      const it = camp.trSupply.filter(x => C.ITEMS[x].level === lv);
       for (const x of it) { take(camp.trSupply, x); camp.treasurePool.push(x); }
       C.shuffle(camp, camp.treasurePool);
-      K.dungeonLevelUp(camp, newDL);
+      K.dungeonLevelUp(camp, lv);
       // D816: the new level's town cards: DECK ones shuffle into the town deck, POOL ones wait in the town pool
-      const tc = (D.townCards || []).filter(t => t.level === newDL && C.dealHas(camp.cfg, 'town', t.id) && !K.townWhere(camp, t.id));
+      const tc = (D.townCards || []).filter(t => t.level === lv && C.dealHas(camp.cfg, 'town', t.id) && !K.townWhere(camp, t.id));
       for (const t of tc) (t.levelup === 'DECK' ? camp.townDeck : camp.townPool).push(t.id);
       if (tc.length) C.shuffle(K.townR(camp), camp.townDeck);
-      const A = K.ensureAllies(camp), al = A.supply.filter(x => { const l = (K.HIRE(x) || {}).level; return l > oldDL && l <= newDL && !K.tooLow(l, newDL); });   // D808: the ally supply by level (D1130: a jump of two levels brings both)
-      for (const x of al) { take(A.supply, x); A.pool.push(x); }
-      K.log(camp, `Dungeon level ${newDL}: ${m.length} level ${newDL} monster cards and ${it.length} level ${newDL} items join the pools.`);
+      K.log(camp, `Dungeon level ${lv}: ${m.length} level ${lv} monster cards and ${it.length} level ${lv} items join the pools.`);
     }
+    const A = K.ensureAllies(camp), al = A.supply.filter(x => { const l = (K.HIRE(x) || {}).level; return l > oldDL && l <= newDL && !K.tooLow(l, newDL); });   // D808: the ally supply by level (D1130: a jump of two levels brings both)
+    for (const x of al) { take(A.supply, x); A.pool.push(x); }
   }
   K.allyFilter(camp);
   if (K.isRogue(camp)) K.rogueBossIn(camp);   // D911: the boss joins the monster pool at level 10
