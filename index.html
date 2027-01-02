@@ -16581,6 +16581,7 @@ function resumeCampaign() {
 function startGame(camp, S, resumed) {
   closeModal(); UI.screen = 'play';
   CAMP = camp;
+  UI.gen = (UI.gen || 0) + 1; UI.busy = false; UI.held = []; UI.hover = null; MSG.key = ''; MSG.off = null;   // 2 Jan: the game before this one may still wait for an answer; its busy flag froze the new one before "Place your hero"
   UI.sel.clear(); UI.inspect = null; UI.itemMenu = null; UI.pickHex = null; UI.pane = null; briefStop(); PAST.length = 0; UI.view = null; UI.moved = false; UI.anchor = null; UI.whole = false;
   G = new E.Game(S, io, camp);
   root.innerHTML = noD(`<div class="app">
@@ -16624,9 +16625,11 @@ function startGame(camp, S, resumed) {
 }
 async function busy(fn) {
   if (UI.busy) return;
+  const gen = UI.gen;   // a game left behind (New campaign) must not touch the one on screen
   UI.busy = true; render();
-  try { await fn(); if (G) { await G.settleRecovery(); await G.beat('What happened'); } }
-  catch (e) { console.error(e); E.log(G.S, 'warn', 'Engine error: ' + e.message + ' (use Undo, and please report the seed)'); }
+  try { await fn(); if (gen !== UI.gen) return; if (G) { await G.settleRecovery(); await G.beat('What happened'); } }
+  catch (e) { console.error(e); if (gen !== UI.gen || !G) { if (gen === UI.gen) UI.busy = false; return; } E.log(G.S, 'warn', 'Engine error: ' + e.message + ' (use Undo, and please report the seed)'); }
+  if (gen !== UI.gen) return;
   UI.busy = false; render();
   if (G && G.S.status !== 'playing' && !modalEl) endModal();
 }
